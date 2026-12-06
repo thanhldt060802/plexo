@@ -1,12 +1,12 @@
-# Caro_Game_Service
+# plexo-caro-game-service
 
-**BE (Go)** · module `caro-game-service` · route `api-plexo.thanhldt.site/caro-game` (local `http://localhost:8003/caro-game`) · OpenAPI `/caro-game/docs`
+**BE (Go)** · module `plexo-caro-game-service` · route `api-plexo.thanhldt.site/caro-game` (local `http://localhost:8003/caro-game`) · OpenAPI `/caro-game/docs`
 
 Quy ước chung: [`architecture.md` → B](../architecture.md#b-quy-ước). Tài liệu này chỉ nêu phần riêng của repo.
 
 ## Mục đích
 
-Toàn bộ nghiệp vụ game Caro: người chơi (tham chiếu User của `Admin_Service`), engine trận đấu, bot, ghép trận online (hàng chờ / phòng), realtime qua WebSocket, lịch sử trận và thống kê.
+Toàn bộ nghiệp vụ game Caro: người chơi (tham chiếu User của `plexo-admin-service`), engine trận đấu, bot, ghép trận online (hàng chờ / phòng), realtime qua WebSocket, lịch sử trận và thống kê.
 
 ## Tính năng
 
@@ -17,7 +17,7 @@ Toàn bộ nghiệp vụ game Caro: người chơi (tham chiếu User của `Adm
 
 ## API
 
-Mọi API cần đăng nhập (cookie phiên hoặc Bearer, verify qua `Admin_Service`).
+Mọi API cần đăng nhập (cookie phiên hoặc Bearer, verify qua `plexo-admin-service`).
 
 | Method | Path | Mô tả |
 |---|---|---|
@@ -72,7 +72,7 @@ Postgres `plexo_caro_game` (user `user_plexo_caro_game`):
 
 | Bảng | Cột chính |
 |---|---|
-| `players` | `uuid`, `user_uuid` (unique, tham chiếu User của Admin_Service), `created_at` |
+| `players` | `uuid`, `user_uuid` (unique, tham chiếu User của plexo-admin-service), `created_at` |
 | `matches` | `uuid`, `mode` (`pvp` / `bot`), `board_size`, `win_length`, `player_x_uuid`, `player_o_uuid`, `bot_level`, `result` (`x_win` / `o_win` / `draw`), `end_reason` (`five_in_row` / `timeout` / `resign` / `board_full`), `winning_line`, `move_count`, `started_at`, `ended_at` |
 | `match_moves` | `match_uuid`, `seq`, `x`, `y`, `symbol`, `played_at` |
 
@@ -89,9 +89,9 @@ Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu 
 
 | Khóa | Ý nghĩa |
 |---|---|
-| `database.*`, `redis.*` | Kết nối Postgres / Redis bằng user riêng của service (cùng dạng với Admin_Service) |
+| `database.*`, `redis.*` | Kết nối Postgres / Redis bằng user riêng của service (cùng dạng với plexo-admin-service) |
 | `auth.cookie_name` | Khớp cookie phiên của môi trường |
-| `services.admin.base_url`, `timeout` | Gọi `Admin_Service` qua network nội bộ (`http://admin_service:8000/admin/v1` trên server) |
+| `services.admin.base_url`, `timeout` | Gọi `plexo-admin-service` qua network nội bộ (`http://plexo-admin-service:8000/admin/v1` trên server) |
 | `game.*` | `board_size`, `win_length`, `block_both_ends`, `turn_timeout` (30s), `state_ttl` (2h), `room_ttl` (5m) |
 
 ## Cấu trúc riêng

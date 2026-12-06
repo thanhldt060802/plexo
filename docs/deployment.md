@@ -58,7 +58,7 @@ Cloudflare dashboard **Networking → Tunnels → Create Tunnel**, đặt tên `
 
 ### 3. GitHub: secrets và variables
 
-Repo `Plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanhldt060802`; 5 repo source code **private** trong organization `thanhldt-plexo`. Workflow không dùng GitHub Environments (private repo trên GitHub Free không cấu hình được); giá trị theo môi trường phân biệt bằng tiền tố `DEV_` / `PROD_`.
+Repo `plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanhldt060802`; 5 repo source code **private** trong organization `thanhldt-plexo`. Workflow không dùng GitHub Environments (private repo trên GitHub Free không cấu hình được); giá trị theo môi trường phân biệt bằng tiền tố `DEV_` / `PROD_`.
 
 Đặt tại **Settings → Secrets and variables → Actions** của từng repo source code (tab *Secrets* / *Variables*). Organization dùng gói Team trở lên thì có thể đặt một lần ở cấp organization — GitHub Free không cho private repo đọc secrets / variables cấp organization.
 
@@ -67,17 +67,17 @@ Repo `Plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanh
 | Secret | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | Tài khoản + access token Docker Hub (quyền Read & Write) | 5 repo |
 | Secret | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot Telegram nhận thông báo | 5 repo |
 | Variable | `DEV_DEPLOY_DIR` | `/srv/plexo/dev` | 5 repo |
-| Variable | `DEV_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo-dev.thanhldt.site/admin/v1` | `Plexo_UI`, `Caro_Game_UI` |
-| Variable | `PROD_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo.thanhldt.site/admin/v1` | `Plexo_UI`, `Caro_Game_UI` |
-| Variable | `DEV_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo-dev.thanhldt.site/caro-game/v1` | `Caro_Game_UI` |
-| Variable | `PROD_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo.thanhldt.site/caro-game/v1` | `Caro_Game_UI` |
-| Variable | `DEV_NEXT_PUBLIC_CARO_GAME_WS_URL` | `wss://api-plexo-dev.thanhldt.site/caro-game/v1/ws` | `Caro_Game_UI` |
-| Variable | `PROD_NEXT_PUBLIC_CARO_GAME_WS_URL` | `wss://api-plexo.thanhldt.site/caro-game/v1/ws` | `Caro_Game_UI` |
-| Variable | `DEV_NEXT_PUBLIC_PLEXO_UI_URL` | `https://plexo-dev.thanhldt.site` | `Caro_Game_UI` |
-| Variable | `PROD_NEXT_PUBLIC_PLEXO_UI_URL` | `https://plexo.thanhldt.site` | `Caro_Game_UI` |
+| Variable | `DEV_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo-dev.thanhldt.site/admin/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
+| Variable | `PROD_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo.thanhldt.site/admin/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
+| Variable | `DEV_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo-dev.thanhldt.site/caro-game/v1` | `plexo-caro-game-ui` |
+| Variable | `PROD_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo.thanhldt.site/caro-game/v1` | `plexo-caro-game-ui` |
+| Variable | `DEV_NEXT_PUBLIC_CARO_GAME_WS_URL` | `wss://api-plexo-dev.thanhldt.site/caro-game/v1/ws` | `plexo-caro-game-ui` |
+| Variable | `PROD_NEXT_PUBLIC_CARO_GAME_WS_URL` | `wss://api-plexo.thanhldt.site/caro-game/v1/ws` | `plexo-caro-game-ui` |
+| Variable | `DEV_NEXT_PUBLIC_PLEXO_UI_URL` | `https://plexo-dev.thanhldt.site` | `plexo-caro-game-ui` |
+| Variable | `PROD_NEXT_PUBLIC_PLEXO_UI_URL` | `https://plexo.thanhldt.site` | `plexo-caro-game-ui` |
 
 - Build develop dùng biến `DEV_*`, build tag `v*` dùng `PROD_*`. Thiếu biến `NEXT_PUBLIC_*` nào thì bước build image FE báo lỗi (không build ra image thiếu URL).
-- **Docker Hub**: repository `personal-project-plexo-<service>` cho 5 service (`notification_service`, `admin_service`, `caro_game_service`, `plexo_ui`, `caro_game_ui`).
+- **Docker Hub**: mỗi repo source code một repository cùng tên (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`).
 - **Nhánh**: tạo `develop` từ `main` ở 5 repo source code sau khi server dev đã sẵn sàng (push `develop` là deploy ngay).
 
 ### 4. Self-hosted runner
@@ -87,14 +87,14 @@ Runner `homelab-server-01` đăng ký ở **cấp organization** (Settings → A
 - Cài thành service systemd để tự chạy khi boot: trong thư mục runner `sudo ./svc.sh install <user-runner> && sudo ./svc.sh start` (kiểm tra: `systemctl list-units 'actions.runner.*'`).
 - User chạy runner phải dùng được Docker (`sudo usermod -aG docker <user>`) và có quyền đọc / ghi `/srv/plexo/dev`. Nếu repository Docker Hub để private: `docker login` một lần trên server bằng user đó.
 
-### 5. Server: một bản clone repo `Plexo` cho mỗi môi trường
+### 5. Server: một bản clone repo `plexo` cho mỗi môi trường
 
 Thư mục `/srv/plexo` thuộc user chạy runner; clone **bằng chính user đó** (không `sudo`) để job deploy ghi được vào bản clone:
 
 ```bash
 sudo mkdir -p /srv/plexo && sudo chown -R <user-runner> /srv/plexo
-git clone https://github.com/thanhldt060802/PERSONAL-PROJECT-Plexo.git /srv/plexo/dev
-git clone https://github.com/thanhldt060802/PERSONAL-PROJECT-Plexo.git /srv/plexo/prod
+git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/dev
+git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/prod
 ```
 
 **Thiết lập stack bằng `scripts/setup-stack.sh`** — tạo cấu hình và tài khoản Postgres / Redis. **Chạy lại bao nhiêu lần cũng được**: thứ gì đã có thì giữ nguyên, chưa có thì tạo. **File mẫu `*.example` là nguồn sự thật**: config chỉ được tạo từ file mẫu, script không tự thêm / bớt khóa nào. Cần `python3` (có sẵn trên Ubuntu).
@@ -109,9 +109,9 @@ bash scripts/setup-stack.sh dev          # prod: cd /srv/plexo/prod && bash scri
 | File | Nội dung điền |
 |---|---|
 | `infrastructure/.env` | `STACK_NAME`, port Postgres / Redis, mật khẩu `postgres`, `CLOUDFLARE_TUNNEL_TOKEN` |
-| `service/.env` | `STACK_NAME`, `IMAGE_TAG`, `API_DOMAIN` |
+| `service/.env` | `STACK_NAME`, `<SERVICE>_IMAGE_TAG` của từng BE, `API_DOMAIN` |
 | `service/<service>/config/config.json` | Từ `config.json.<env>.example` của **mọi** service; mọi giá trị `change-me…` được điền secret (xem dưới) |
-| `ui/.env` | `STACK_NAME`, `IMAGE_TAG`, `WEB_DOMAIN`, `SESSION_COOKIE_NAME` |
+| `ui/.env` | `STACK_NAME`, `<UI>_IMAGE_TAG` của từng FE, `WEB_DOMAIN`, `SESSION_COOKIE_NAME` |
 
 **2. Tài khoản** — script bật `postgres` + `redis` của stack (nếu chưa chạy) rồi, theo `config.json` của các service:
 
@@ -125,11 +125,11 @@ bash scripts/setup-stack.sh dev          # prod: cd /srv/plexo/prod && bash scri
 |---|---|
 | `database.password` | `postgres.<username>` |
 | `redis.password` | `redis.<username>` — service cùng username dùng chung mật khẩu |
-| `change-me…` khác (`auth.admin_api_key`, `seed.dev_users.<i>.password`…) | `<service>.<đường dẫn JSON>` |
+| `change-me…` khác (`auth.admin_api_key`, `seed.dev_users.<i>.password`…) | `<service>.<đường dẫn JSON>` — `<service>` là tên thư mục `service/<service>/` (ví dụ `plexo-admin-service.auth.admin_api_key`) |
 | `POSTGRES_PASSWORD`, `CLOUDFLARE_TUNNEL_TOKEN` của `infrastructure/.env` | `infrastructure.<biến>` |
 
 - Mỗi lần chạy: lấy secret từ `.env` / config **đang có** (thắng giá trị trong file lưu; hai config khác mật khẩu cho cùng khóa → lỗi), điền vào file còn thiếu (chưa có trong file lưu thì sinh ngẫu nhiên, mật khẩu `seed` ngắn cho dễ gõ), rồi **bỏ khóa không còn trong file mẫu**.
-- **Cập nhật config theo file mẫu mới** (thêm / bớt khối): xóa `config.json` của service, chạy lại script, restart service — secret cũ giữ nguyên, secret mới được sinh và in ra. Config đang có khác cấu trúc file mẫu thì script cảnh báo `! … khác cấu trúc file mẫu`. Sửa tay trong `config.json` (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu.
+- **Cập nhật config theo file mẫu mới** (thêm / bớt khối): xóa `config.json` của service, chạy lại script, restart service — secret cũ giữ nguyên, secret mới được sinh và in ra. Config hoặc `.env` đang có khác cấu trúc file mẫu thì script cảnh báo `! … khác cấu trúc file mẫu` (`.env` cũng tạo lại bằng cách xóa rồi chạy lại; secret trong `infrastructure/.env` được giữ trong file lưu). Sửa tay trong `config.json` (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu.
 - **Sao lưu file lưu cùng dữ liệu stack**: mất cả file lưu lẫn `.env` / config thì không khôi phục được mật khẩu của tài khoản đã có.
 
 Giá trị theo môi trường:
@@ -140,11 +140,11 @@ Giá trị theo môi trường:
 | FE / API | `plexo-dev.thanhldt.site` / `api-plexo-dev.thanhldt.site` | `plexo.thanhldt.site` / `api-plexo.thanhldt.site` |
 | Cookie phiên | `plexo_dev_session` | `plexo_session` |
 | Postgres / Redis (127.0.0.1) | `5433` / `6380` | `5432` / `6379` |
-| `IMAGE_TAG` | `develop-latest` | `latest` |
+| `*_IMAGE_TAG` (mặc định khi tạo `.env`) | `develop-latest` | `latest` |
 | Tài khoản seed | `player1`, `player2` | Không có |
 
 - Secret sinh ngẫu nhiên (hex), chỉ nằm trong các file trên; script in các secret mới không phải mật khẩu tài khoản (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`); tra lại bất cứ lúc nào trong `scripts/.secrets/<env>.env`.
-- **Thêm service mới** (có database / Redis): thêm `service/<service>/config/config.json.<env>.example` (khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo`) và khối compose trong `service/`, rồi chạy lại `bash scripts/setup-stack.sh <env>` → có config, user và database mới; sau đó deploy service.
+- **Thêm service mới** (có database / Redis): thêm `service/<service>/config/config.json.<env>.example` (`<service>` kebab-case, khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo`), khối compose trong `service/` và biến `<SERVICE>_IMAGE_TAG` trong `service/.env.example` (server: thêm vào `service/.env`, hoặc xóa file rồi chạy lại script), rồi chạy lại `bash scripts/setup-stack.sh <env>` → có config, user và database mới; sau đó deploy service.
 - Muốn tạo lại từ đầu cho stack chưa có dữ liệu: dừng hạ tầng, xóa các file trên cùng `scripts/.secrets/<env>.env`, `infrastructure/redis/users.acl`, `infrastructure/postgres/data`, `infrastructure/redis/data`, rồi chạy lại script.
 - Đổi token tunnel về sau: sửa `CLOUDFLARE_TUNNEL_TOKEN` trong `infrastructure/.env`, chạy lại script (cập nhật file lưu) rồi `docker compose --profile server up -d`.
 
@@ -168,7 +168,7 @@ Tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack d
    ```
 
    CI build image `:v1.0.2`, `:latest`, `:<sha>` với cấu hình prod; Telegram báo image sẵn sàng. Chờ build xong rồi mới pull trên server.
-4. Trên server prod (`IMAGE_TAG=latest`, hoặc ghim `v1.0.2` trong `service/.env` / `ui/.env`), BE trước rồi FE:
+4. Trên server prod (`*_IMAGE_TAG=latest`, hoặc ghim từng ứng dụng, ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG=v1.0.2` trong `service/.env` / `ui/.env`), BE trước rồi FE:
 
    ```bash
    cd /srv/plexo/prod/service && docker compose pull && docker compose up -d
@@ -177,7 +177,7 @@ Tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack d
 
    Chỉ phát hành một repo: `docker compose pull <service> && docker compose up -d <service>` trong thư mục tương ứng.
 
-**Rollback**: đặt `IMAGE_TAG` trong `service/.env` / `ui/.env` về phiên bản trước (ví dụ `v1.0.1`, hoặc `develop-<sha>` ở dev) rồi `docker compose pull && docker compose up -d`.
+**Rollback / ghim phiên bản**: đặt `<TÊN>_IMAGE_TAG` của ứng dụng cần đổi trong `service/.env` / `ui/.env` về phiên bản trước (ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG=v1.0.1`, hoặc `develop-<sha>` ở dev) rồi `docker compose pull <tên> && docker compose up -d <tên>` (`<tên>` = service compose, ví dụ `plexo-admin-service`); các ứng dụng khác giữ nguyên. Ở dev, ứng dụng đang ghim tag khác `develop-latest` thì push `develop` vẫn build image nhưng **không** đổi phiên bản đang chạy — đặt lại `develop-latest` khi muốn nhận bản mới.
 
 ## Vận hành
 

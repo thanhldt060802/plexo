@@ -1,12 +1,12 @@
-# Admin_Service
+# plexo-admin-service
 
-**BE (Go)** · module `admin-service` · route `api-plexo.thanhldt.site/admin` (local `http://localhost:8002/admin`) · OpenAPI `/admin/docs`
+**BE (Go)** · module `plexo-admin-service` · route `api-plexo.thanhldt.site/admin` (local `http://localhost:8002/admin`) · OpenAPI `/admin/docs`
 
 Quy ước chung (tầng, lỗi, `common/`…): [`architecture.md` → B](../architecture.md#b-quy-ước). Tài liệu này chỉ nêu phần riêng của repo.
 
 ## Mục đích
 
-Nguồn sự thật duy nhất về **User** của cả hệ sinh thái và **xác thực tập trung**: mọi ứng dụng FE đăng nhập qua đây, mọi service khác verify token qua đây. Đồng thời giữ **resource dùng chung** — danh sách ứng dụng mở rộng (`extension-apps`) hiển thị trên Plexo_UI.
+Nguồn sự thật duy nhất về **User** của cả hệ sinh thái và **xác thực tập trung**: mọi ứng dụng FE đăng nhập qua đây, mọi service khác verify token qua đây. Đồng thời giữ **resource dùng chung** — danh sách ứng dụng mở rộng (`extension-apps`) hiển thị trên plexo-main-ui.
 
 ## Tính năng
 

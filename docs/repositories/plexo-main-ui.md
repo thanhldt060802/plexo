@@ -1,4 +1,4 @@
-# Plexo_UI
+# plexo-main-ui
 
 **FE (Next.js)** · route `plexo.thanhldt.site/` (root) · local `http://localhost:3000`
 
@@ -14,7 +14,7 @@ Quy ước chung (Atomic Design, API client, i18n…): [`architecture.md` → Fr
 |---|---|---|
 | `/login` | `(public)` | Đăng nhập; nhận `?returnTo=` (chỉ đường dẫn tương đối, chống open redirect). Đã đăng nhập → chuyển thẳng tới `returnTo` |
 | `/register` | `(public)` | Đăng ký, xong tự đăng nhập |
-| `/` | `(dashboard)` | Danh sách ứng dụng mở rộng (từ `Admin_Service`). Chưa đăng nhập → `/login` |
+| `/` | `(dashboard)` | Danh sách ứng dụng mở rộng (từ `plexo-admin-service`). Chưa đăng nhập → `/login` |
 
 | Feature | Nội dung |
 |---|---|
@@ -24,16 +24,16 @@ Quy ước chung (Atomic Design, API client, i18n…): [`architecture.md` → Fr
 
 ## Luồng vận hành
 
-- Phiên là cookie `httpOnly` do `Admin_Service` đặt. Trình duyệt gọi API với `credentials: "include"`; Server Component đọc cookie (`SESSION_COOKIE_NAME`) rồi gửi `Authorization: Bearer`.
+- Phiên là cookie `httpOnly` do `plexo-admin-service` đặt. Trình duyệt gọi API với `credentials: "include"`; Server Component đọc cookie (`SESSION_COOKIE_NAME`) rồi gửi `Authorization: Bearer`.
 - Gặp `401` khi đang dùng (phiên hết hạn) → `/login?returnTo=<trang hiện tại>` (`src/lib/query-client.ts`).
 - Mở ứng dụng mở rộng bằng thẻ `<a>` theo `path` của `extension_apps` (app Next.js khác, cùng origin).
-- **Local**: `CARO_GAME_UI_DEV_URL` bật `rewrites` chuyển tiếp `/games/caro` sang `Caro_Game_UI` (port 3001) để cùng origin như production; trên server để trống, Traefik định tuyến.
+- **Local**: `CARO_GAME_UI_DEV_URL` bật `rewrites` chuyển tiếp `/games/caro` sang `plexo-caro-game-ui` (port 3001) để cùng origin như production; trên server để trống, Traefik định tuyến.
 
 ## Cấu hình (`.env`)
 
 | Biến | Ý nghĩa |
 |---|---|
-| `NEXT_PUBLIC_ADMIN_API_URL` | URL API `Admin_Service` (gắn vào bundle lúc build — CI lấy từ `DEV_` / `PROD_` variables) |
-| `ADMIN_API_INTERNAL_URL` | URL nội bộ cho Server Component trên server (`http://admin_service:8000/admin/v1`) |
+| `NEXT_PUBLIC_ADMIN_API_URL` | URL API `plexo-admin-service` (gắn vào bundle lúc build — CI lấy từ `DEV_` / `PROD_` variables) |
+| `ADMIN_API_INTERNAL_URL` | URL nội bộ cho Server Component trên server (`http://plexo-admin-service:8000/admin/v1`) |
 | `SESSION_COOKIE_NAME` | Tên cookie phiên của môi trường (đọc lúc chạy) |
 | `CARO_GAME_UI_DEV_URL` | Chỉ local |

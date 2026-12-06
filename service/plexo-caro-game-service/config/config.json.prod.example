@@ -1,6 +1,6 @@
 {
     "app": {
-        "name": "caro-game-service",
+        "name": "plexo-caro-game-service",
         "env": "prod"
     },
     "http": {
@@ -35,7 +35,7 @@
     },
     "services": {
         "admin": {
-            "base_url": "http://admin_service:8000/admin/v1",
+            "base_url": "http://plexo-admin-service:8000/admin/v1",
             "timeout": "3s"
         }
     },

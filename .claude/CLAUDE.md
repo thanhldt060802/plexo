@@ -1,20 +1,20 @@
 # CLAUDE.md — Plexo Workspace
 
-Phạm vi, quy trình và bản đồ tài liệu cho mọi session Claude Code trong workspace Plexo. Thư mục gốc workspace chính là repo `Plexo` (file này: `.claude/CLAUDE.md`). **Đọc toàn bộ trước khi thực hiện bất kỳ thay đổi nào.**
+Phạm vi, quy trình và bản đồ tài liệu cho mọi session Claude Code trong workspace Plexo. Thư mục gốc workspace chính là repo `plexo` (file này: `.claude/CLAUDE.md`). **Đọc toàn bộ trước khi thực hiện bất kỳ thay đổi nào.**
 
-Plexo là dự án cá nhân, đang ở giai đoạn đầu; phạm vi gồm **Backend (BE), Frontend (FE) và DevOps**. Các repository source code nằm trong `src/` của repo `Plexo` (thư mục bị ignore, mỗi repo một git riêng): `src/Admin_Service/`, `src/Caro_Game_Service/`, `src/Notification_Service/`, `src/Plexo_UI/`, `src/Caro_Game_UI/`.
+Plexo là dự án cá nhân, đang ở giai đoạn đầu; phạm vi gồm **Backend (BE), Frontend (FE) và DevOps**. Các repository source code nằm trong `src/` của repo `plexo` (thư mục bị ignore, mỗi repo một git riêng): `src/plexo-admin-service/`, `src/plexo-caro-game-service/`, `src/plexo-notification-service/`, `src/plexo-main-ui/`, `src/plexo-caro-game-ui/`.
 
 ---
 
 ## 1. Bản đồ tài liệu (nguồn sự thật)
 
-Mọi kiến thức về dự án nằm trong repo `Plexo` — **đọc tài liệu liên quan trước khi làm**, không suy đoán từ trí nhớ.
+Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài liệu liên quan trước khi làm**, không suy đoán từ trí nhớ.
 
 | Khi cần | Đọc |
 |---|---|
 | Kiến trúc tổng thể, routing, môi trường, xác thực, dữ liệu | [`docs/architecture.md`](../docs/architecture.md) — phần A |
 | **Quy ước code / hạ tầng** (BE Go, FE Next.js, CI/CD, đặt tên…) | [`docs/architecture.md`](../docs/architecture.md) — phần B (**nguồn duy nhất của quy ước**) |
-| Làm việc với một repo cụ thể (mục đích, API, luồng, dữ liệu, cấu hình) | [`docs/services/<repo>.md`](../docs/services/) |
+| Làm việc với một repo cụ thể (mục đích, API, luồng, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
 | Chạy local | [`docs/development.md`](../docs/development.md) |
 | Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
 | Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`docs/backlog.md`](../docs/backlog.md) |
@@ -23,8 +23,8 @@ Mọi kiến thức về dự án nằm trong repo `Plexo` — **đọc tài li�
 
 Đọc tối thiểu theo loại việc:
 
-- **BE**: `architecture.md` (A + mục 8–13) → `docs/services/<repo>.md` → code liên quan.
-- **FE**: `architecture.md` (A + mục 8, 14) → `docs/services/<repo>.md` (cả service BE mà nó gọi) → code liên quan.
+- **BE**: `architecture.md` (A + mục 8–13) → `docs/repositories/<repo>.md` → code liên quan.
+- **FE**: `architecture.md` (A + mục 8, 14) → `docs/repositories/<repo>.md` (cả repo BE mà nó gọi) → code liên quan.
 - **DevOps**: `architecture.md` (mục 3, 9–11) → `deployment.md` → file trong `infrastructure|service|ui|scripts`.
 - **Phase mới**: spec của phase trong `Task phases/` → tổng kết phase trước → các tài liệu trên.
 
@@ -34,16 +34,16 @@ Mọi kiến thức về dự án nằm trong repo `Plexo` — **đọc tài li�
 
 | Repository | Loại | Trạng thái | Vai trò |
 |---|---|---|---|
-| `Plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh`. |
-| `Notification_Service` | BE (Go) | Đã khởi tạo, chưa có nghiệp vụ | Các tính năng liên quan đến thông báo. |
-| `Admin_Service` | BE (Go) | Hoàn thành Phase 1 | User dùng chung, xác thực tập trung (login / logout / verify), resource dùng chung (`extension-apps`). |
-| `Caro_Game_Service` | BE (Go) | Hoàn thành Phase 1 | Game Caro: tham chiếu User, trận đấu, bot, matchmaking, realtime, lịch sử, API thống kê. |
-| `Plexo_UI` | FE (Next.js) | Hoàn thành Phase 1 | Ứng dụng chính: đăng nhập, đăng ký, đăng xuất, danh sách ứng dụng mở rộng. |
-| `Caro_Game_UI` | FE (Next.js) | Hoàn thành Phase 1 | Giao diện game Caro: chơi với bot, chơi online, lịch sử trận. |
+| `plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh`. |
+| `plexo-notification-service` | BE (Go) | Đã khởi tạo, chưa có nghiệp vụ | Các tính năng liên quan đến thông báo. |
+| `plexo-admin-service` | BE (Go) | Hoàn thành Phase 1 | User dùng chung, xác thực tập trung (login / logout / verify), resource dùng chung (`extension-apps`). |
+| `plexo-caro-game-service` | BE (Go) | Hoàn thành Phase 1 | Game Caro: tham chiếu User, trận đấu, bot, matchmaking, realtime, lịch sử, API thống kê. |
+| `plexo-main-ui` | FE (Next.js) | Hoàn thành Phase 1 | Ứng dụng chính: đăng nhập, đăng ký, đăng xuất, danh sách ứng dụng mở rộng. |
+| `plexo-caro-game-ui` | FE (Next.js) | Hoàn thành Phase 1 | Giao diện game Caro: chơi với bot, chơi online, lịch sử trận. |
 
 - **Không đọc, không sửa** repository nào ngoài bảng trên khi chưa được hỏi ý kiến.
-- `Plexo` public (tài khoản cá nhân `thanhldt060802`) — **không đưa secret, mật khẩu, token, dữ liệu cá nhân vào bất kỳ file nào của repo này**, kể cả `.claude/`. 5 repo còn lại private trong organization `thanhldt-plexo`.
-- Nhánh: repo source code làm việc trên `develop` (push là tự deploy lên dev); `main` chỉ nhận merge từ `develop` và tag `v*`. Repo `Plexo` làm việc trực tiếp trên `main` (server clone từ `main`). User tự commit / push, trừ khi được yêu cầu.
+- `plexo` public (tài khoản cá nhân `thanhldt060802`) — **không đưa secret, mật khẩu, token, dữ liệu cá nhân vào bất kỳ file nào của repo này**, kể cả `.claude/`. 5 repo còn lại private trong organization `thanhldt-plexo`.
+- Nhánh: repo source code làm việc trên `develop` (push là tự deploy lên dev); `main` chỉ nhận merge từ `develop` và tag `v*`. Repo `plexo` làm việc trực tiếp trên `main` (server clone từ `main`). User tự commit / push, trừ khi được yêu cầu.
 
 ---
 
@@ -54,7 +54,7 @@ Không tự ý tạo repository / service mới. Quy trình:
 1. **Đề xuất** — lý do, vai trò, loại (BE / FE / DevOps / …), tên và vị trí trong kiến trúc.
 2. **Chờ xác nhận** về kiến trúc và tên.
 3. **Tạo repo** theo đúng nội dung đã xác nhận.
-4. **Cập nhật**: bảng ở **mục 2** file này; `docs/architecture.md` (thành phần, routing, dữ liệu); thêm `docs/services/<repo>.md`; hạ tầng nếu cần (`service/` hoặc `ui/` compose, `config.json.<env>.example` có khối `database` / `redis` rồi chạy lại `scripts/setup-stack.sh` — xem `deployment.md`).
+4. **Cập nhật**: bảng ở **mục 2** file này; `docs/architecture.md` (thành phần, routing, dữ liệu); thêm `docs/repositories/<repo>.md`; hạ tầng nếu cần (`service/` hoặc `ui/` compose, `config.json.<env>.example` có khối `database` / `redis` rồi chạy lại `scripts/setup-stack.sh` — xem `deployment.md`).
 
 ---
 

@@ -17,11 +17,11 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 
 | Việc | Vùng | Lý do / ghi chú |
 |---|---|---|
-| Chạy nhiều instance `Caro_Game_Service` | `Caro_Game_Service` | Khóa trận, hẹn giờ lượt, WebSocket nằm trong bộ nhớ instance. Hướng: khóa lạc quan theo `version` + pub/sub Redis. |
-| Job thử lại định kỳ khi lưu trận vào Postgres lỗi | `Caro_Game_Service` | Hiện chỉ thử lại khi khởi động lại service. |
-| `match.state` mang trạng thái kết nối của đối thủ | `Caro_Game_Service`, `Caro_Game_UI` | Tải lại trang khi đối thủ offline không thấy thông báo; tải lại trang làm đối thủ thấy thông báo mất kết nối chớp nhanh. |
-| Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `Caro_Game_Service` | Nhỏ nhưng tăng dần theo số trận. |
-| Đồng hồ lượt phía client theo độ lệch giờ server | `Caro_Game_UI` | Đang tính theo giờ máy người chơi → lệch giờ máy thì lệch vài giây hiển thị. |
-| Phân quyền / quản lý API key | `Admin_Service` | API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng một `X-Admin-Key` chung. |
-| Package UI dùng chung | `Plexo_UI`, `Caro_Game_UI` | Component trùng giữa hai FE; cân nhắc khi có thêm ứng dụng. |
+| Chạy nhiều instance `plexo-caro-game-service` | `plexo-caro-game-service` | Khóa trận, hẹn giờ lượt, WebSocket nằm trong bộ nhớ instance. Hướng: khóa lạc quan theo `version` + pub/sub Redis. |
+| Job thử lại định kỳ khi lưu trận vào Postgres lỗi | `plexo-caro-game-service` | Hiện chỉ thử lại khi khởi động lại service. |
+| `match.state` mang trạng thái kết nối của đối thủ | `plexo-caro-game-service`, `plexo-caro-game-ui` | Tải lại trang khi đối thủ offline không thấy thông báo; tải lại trang làm đối thủ thấy thông báo mất kết nối chớp nhanh. |
+| Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `plexo-caro-game-service` | Nhỏ nhưng tăng dần theo số trận. |
+| Đồng hồ lượt phía client theo độ lệch giờ server | `plexo-caro-game-ui` | Đang tính theo giờ máy người chơi → lệch giờ máy thì lệch vài giây hiển thị. |
+| Phân quyền / quản lý API key | `plexo-admin-service` | API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng một `X-Admin-Key` chung. |
+| Package UI dùng chung | `plexo-main-ui`, `plexo-caro-game-ui` | Component trùng giữa hai FE; cân nhắc khi có thêm ứng dụng. |
 | Tách `common/` thành repository chung | 3 repo BE | Đang copy thủ công giữa các service (phải giữ giống hệt, kiểm tra bằng `diff -r`). |

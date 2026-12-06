@@ -8,55 +8,56 @@
 name: ${STACK_NAME}-service
 
 services:
-  notification_service:
-    image: ${DOCKERHUB_USERNAME}/personal-project-plexo-notification_service:${IMAGE_TAG}
-    container_name: ${STACK_NAME}-notification_service
+  plexo-notification-service:
+    image: ${DOCKERHUB_USERNAME}/plexo-notification-service:${PLEXO_NOTIFICATION_SERVICE_IMAGE_TAG}
+    container_name: ${STACK_NAME}-plexo-notification-service
     restart: unless-stopped
     volumes:
-      - ./notification_service/config:/app/config
-      - ./notification_service/tmp:/app/tmp
+      - ./plexo-notification-service/config:/app/config
+      - ./plexo-notification-service/tmp:/app/tmp
     labels:
       - "plexo.stack=${STACK_NAME}"
       - "traefik.enable=true"
-      - "traefik.http.routers.${STACK_NAME}-notification.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/notification`)"
-      - "traefik.http.routers.${STACK_NAME}-notification.entrypoints=web"
-      - "traefik.http.services.${STACK_NAME}-notification.loadbalancer.server.port=8000"
+      - "traefik.http.routers.${STACK_NAME}-plexo-notification-service.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/notification`)"
+      - "traefik.http.routers.${STACK_NAME}-plexo-notification-service.entrypoints=web"
+      - "traefik.http.services.${STACK_NAME}-plexo-notification-service.loadbalancer.server.port=8000"
     networks:
       - stack
 
-  admin_service:
-    image: ${DOCKERHUB_USERNAME}/personal-project-plexo-admin_service:${IMAGE_TAG}
-    container_name: ${STACK_NAME}-admin_service
+  plexo-admin-service:
+    image: ${DOCKERHUB_USERNAME}/plexo-admin-service:${PLEXO_ADMIN_SERVICE_IMAGE_TAG}
+    container_name: ${STACK_NAME}-plexo-admin-service
     restart: unless-stopped
     volumes:
-      - ./admin_service/config:/app/config
-      - ./admin_service/tmp:/app/tmp
+      - ./plexo-admin-service/config:/app/config
+      - ./plexo-admin-service/tmp:/app/tmp
     labels:
       - "plexo.stack=${STACK_NAME}"
       - "traefik.enable=true"
-      - "traefik.http.routers.${STACK_NAME}-admin.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/admin`)"
-      - "traefik.http.routers.${STACK_NAME}-admin.entrypoints=web"
-      - "traefik.http.services.${STACK_NAME}-admin.loadbalancer.server.port=8000"
+      - "traefik.http.routers.${STACK_NAME}-plexo-admin-service.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/admin`)"
+      - "traefik.http.routers.${STACK_NAME}-plexo-admin-service.entrypoints=web"
+      - "traefik.http.services.${STACK_NAME}-plexo-admin-service.loadbalancer.server.port=8000"
     networks:
       - stack
 
-  caro_game_service:
-    image: ${DOCKERHUB_USERNAME}/personal-project-plexo-caro_game_service:${IMAGE_TAG}
-    container_name: ${STACK_NAME}-caro_game_service
+  plexo-caro-game-service:
+    image: ${DOCKERHUB_USERNAME}/plexo-caro-game-service:${PLEXO_CARO_GAME_SERVICE_IMAGE_TAG}
+    container_name: ${STACK_NAME}-plexo-caro-game-service
     restart: unless-stopped
     volumes:
-      - ./caro_game_service/config:/app/config
-      - ./caro_game_service/tmp:/app/tmp
+      - ./plexo-caro-game-service/config:/app/config
+      - ./plexo-caro-game-service/tmp:/app/tmp
     labels:
       - "plexo.stack=${STACK_NAME}"
       - "traefik.enable=true"
-      - "traefik.http.routers.${STACK_NAME}-caro-game.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/caro-game`)"
-      - "traefik.http.routers.${STACK_NAME}-caro-game.entrypoints=web"
-      - "traefik.http.services.${STACK_NAME}-caro-game.loadbalancer.server.port=8000"
+      - "traefik.http.routers.${STACK_NAME}-plexo-caro-game-service.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/caro-game`)"
+      - "traefik.http.routers.${STACK_NAME}-plexo-caro-game-service.entrypoints=web"
+      - "traefik.http.services.${STACK_NAME}-plexo-caro-game-service.loadbalancer.server.port=8000"
     networks:
       - stack
 
-  # Thêm service mới: copy một khối BE ở trên, đổi tên service / image / PathPrefix / tên router.
+  # Thêm service mới: copy một khối BE ở trên, đổi tên service / image / PathPrefix / tên router,
+  # thêm biến <TÊN>_IMAGE_TAG vào .env.example (và .env trên server).
 
 networks:
   stack:

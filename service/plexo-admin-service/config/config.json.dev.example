@@ -1,13 +1,13 @@
 {
     "app": {
-        "name": "admin-service",
-        "env": "prod"
+        "name": "plexo-admin-service",
+        "env": "dev"
     },
     "http": {
         "port": 8000,
         "base_path": "/admin",
         "cors_allowed_origins": [
-            "https://plexo.thanhldt.site"
+            "https://plexo-dev.thanhldt.site"
         ]
     },
     "log": {
@@ -31,7 +31,7 @@
         "db": 0
     },
     "auth": {
-        "cookie_name": "plexo_session",
+        "cookie_name": "plexo_dev_session",
         "cookie_domain": "thanhldt.site",
         "cookie_secure": true,
         "session_idle_ttl": "168h",
@@ -39,6 +39,17 @@
         "admin_api_key": "change-me-admin-key"
     },
     "seed": {
-        "dev_users": []
+        "dev_users": [
+            {
+                "username": "player1",
+                "display_name": "Player 1",
+                "password": "change-me-123"
+            },
+            {
+                "username": "player2",
+                "display_name": "Player 2",
+                "password": "change-me-123"
+            }
+        ]
     }
 }

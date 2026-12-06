@@ -18,7 +18,7 @@
 #    - khối "redis":    ACL user trong infrastructure/redis/users.acl (thêm user → restart redis).
 #    Tài khoản đã có không bị đổi mật khẩu, không bao giờ bị xóa; cuối cùng thử đăng nhập bằng mật khẩu trong config.
 #
-# Chi tiết: docs/deployment.md — mục "Server: một bản clone repo Plexo cho mỗi môi trường".
+# Chi tiết: docs/deployment.md — mục "Server: một bản clone repo plexo cho mỗi môi trường".
 set -euo pipefail
 
 ENV=${1:-}
@@ -91,11 +91,18 @@ def value_for(key, nbytes, ask=None):
 
 # ── .env ──
 def render_env(example, out, values):
+    # Biến <ỨNG DỤNG>_IMAGE_TAG của mọi ứng dụng nhận tag mặc định của môi trường
     lines = []
     for line in Path(example).read_text().splitlines():
         k = line.split("=", 1)[0]
-        lines.append(f"{k}={values[k]}" if "=" in line and not line.startswith("#") and k in values else line)
+        v = values.get(k, st.get("tag") if k.endswith("_IMAGE_TAG") else None)
+        lines.append(f"{k}={v}" if "=" in line and not line.startswith("#") and v is not None else line)
     write_private(Path(out), "\n".join(lines) + "\n"); log(f"+ {out}")
+
+def check_env(example, out):
+    # .env đã có mà khác biến của file mẫu → nhắc tạo lại (secret được giữ trong file lưu)
+    if out.exists() and (diff := sorted(set(read_env(Path(example))) ^ set(read_env(out)))):
+        log(f"! {out} khác cấu trúc file mẫu ({', '.join(diff[:5])}{'…' if len(diff) > 5 else ''}) — xóa file rồi chạy lại để tạo theo file mẫu")
 
 INFRA_SECRETS = ["POSTGRES_PASSWORD"] + (["CLOUDFLARE_TUNNEL_TOKEN"] if env != "local" else [])
 infra = Path("infrastructure/.env")
@@ -118,15 +125,16 @@ if env != "local":
     # Chỉ hỏi token khi tạo mới .env; .env đã có mà token trống thì nhắc ở cuối
     tunnel = value_for("infrastructure.CLOUDFLARE_TUNNEL_TOKEN", 0, ask_tunnel if not infra.exists() else lambda: "")
     if not tunnel: used.discard("infrastructure.CLOUDFLARE_TUNNEL_TOKEN"); store.pop("infrastructure.CLOUDFLARE_TUNNEL_TOKEN", None)
+check_env("infrastructure/.env.example", infra)
 if not infra.exists():
     render_env("infrastructure/.env.example", infra, dict(STACK_NAME=stack, POSTGRES_PORT=st["pg"], REDIS_PORT=st["rd"],
                POSTGRES_PASSWORD=pg_pw, CLOUDFLARE_TUNNEL_TOKEN=tunnel))
 if env != "local":
     if read_env(infra).get("CLOUDFLARE_TUNNEL_TOKEN", "") in ("", "?"): print("notunnel")
-    if not Path("service/.env").exists():
-        render_env("service/.env.example", "service/.env", dict(STACK_NAME=stack, IMAGE_TAG=st["tag"], API_DOMAIN=st["api"]))
-    if not Path("ui/.env").exists():
-        render_env("ui/.env.example", "ui/.env", dict(STACK_NAME=stack, IMAGE_TAG=st["tag"], WEB_DOMAIN=st["web"], SESSION_COOKIE_NAME=st["cookie"]))
+    for d, values in (("service", dict(STACK_NAME=stack, API_DOMAIN=st["api"])),
+                      ("ui", dict(STACK_NAME=stack, WEB_DOMAIN=st["web"], SESSION_COOKIE_NAME=st["cookie"]))):
+        check_env(f"{d}/.env.example", Path(f"{d}/.env"))
+        if not Path(f"{d}/.env").exists(): render_env(f"{d}/.env.example", f"{d}/.env", values)
     configs = sorted(p.parent / "config.json" for p in Path("service").glob(f"*/config/config.json.{env}.example"))
 
 # ── config.json ──

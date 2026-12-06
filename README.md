@@ -27,33 +27,33 @@
 ## Kiến trúc tổng quan
 
 ```
- Người dùng ──HTTPS──▶ Cloudflare ──Tunnel──▶ Traefik ─┬─▶ plexo.thanhldt.site       /             Plexo_UI (Next.js)
-                                                       │                           /games/caro   Caro_Game_UI (Next.js)
-                                                       └─▶ api-plexo.thanhldt.site   /admin        Admin_Service (Go)
-                                                                                   /caro-game    Caro_Game_Service (Go)
-                                                                                   /notification Notification_Service (Go)
+ Người dùng ──HTTPS──▶ Cloudflare ──Tunnel──▶ Traefik ─┬─▶ plexo.thanhldt.site       /             plexo-main-ui (Next.js)
+                                                       │                           /games/caro   plexo-caro-game-ui (Next.js)
+                                                       └─▶ api-plexo.thanhldt.site   /admin        plexo-admin-service (Go)
+                                                                                   /caro-game    plexo-caro-game-service (Go)
+                                                                                   /notification plexo-notification-service (Go)
                                                            PostgreSQL + Redis (mỗi service dữ liệu riêng)
 ```
 
-Microservice nhỏ, mỗi service một repository, dữ liệu riêng và giao tiếp qua API; `Admin_Service` là nguồn sự thật duy nhất về User và xác thực tập trung. Mỗi môi trường (prod / dev) là một stack độc lập trên cùng server.
+Microservice nhỏ, mỗi service một repository, dữ liệu riêng và giao tiếp qua API; `plexo-admin-service` là nguồn sự thật duy nhất về User và xác thực tập trung. Mỗi môi trường (prod / dev) là một stack độc lập trên cùng server.
 
 | Repository | Vai trò |
 |---|---|
-| `Plexo` (repo này) | Tài liệu, hạ tầng (`infrastructure/`) và cấu hình deploy (`service/` cho BE, `ui/` cho FE) |
-| `Admin_Service` | User, đăng nhập / xác thực tập trung, ứng dụng mở rộng |
-| `Caro_Game_Service` | Engine game Caro, bot, ghép trận, realtime, lịch sử, thống kê |
-| `Notification_Service` | Thông báo (đang phát triển) |
-| `Plexo_UI` | Ứng dụng chính: đăng nhập, đăng ký, danh sách ứng dụng |
-| `Caro_Game_UI` | Giao diện game Caro |
+| `plexo` (repo này) | Tài liệu, hạ tầng (`infrastructure/`) và cấu hình deploy (`service/` cho BE, `ui/` cho FE) |
+| `plexo-admin-service` | User, đăng nhập / xác thực tập trung, ứng dụng mở rộng |
+| `plexo-caro-game-service` | Engine game Caro, bot, ghép trận, realtime, lịch sử, thống kê |
+| `plexo-notification-service` | Thông báo (đang phát triển) |
+| `plexo-main-ui` | Ứng dụng chính: đăng nhập, đăng ký, danh sách ứng dụng |
+| `plexo-caro-game-ui` | Giao diện game Caro |
 
-Repo `Plexo` public; 5 repo source code private trong organization `thanhldt-plexo`. Khi phát triển, repo `Plexo` là thư mục workspace và 5 repo source code được clone vào `src/` của nó (đã ignore) — xem [`docs/development.md`](docs/development.md).
+Repo `plexo` public; 5 repo source code private trong organization `thanhldt-plexo`. Khi phát triển, repo `plexo` là thư mục workspace và 5 repo source code được clone vào `src/` của nó (đã ignore) — xem [`docs/development.md`](docs/development.md).
 
 ## Tài liệu
 
 | Tài liệu | Nội dung |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Kiến trúc chung và mọi quy ước code / hạ tầng |
-| [`docs/services/`](docs/services/) | Từng repo: mục đích, tính năng, luồng vận hành, API, dữ liệu |
+| [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, tính năng, luồng vận hành, API, dữ liệu |
 | [`docs/development.md`](docs/development.md) | Chạy local |
 | [`docs/deployment.md`](docs/deployment.md) | Dựng môi trường trên server, phát hành, vận hành |
 | [`docs/backlog.md`](docs/backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |

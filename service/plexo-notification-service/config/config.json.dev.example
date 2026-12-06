@@ -1,6 +1,6 @@
 {
     "app": {
-        "name": "notification-service",
+        "name": "plexo-notification-service",
         "env": "dev"
     },
     "http": {

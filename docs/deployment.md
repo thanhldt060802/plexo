@@ -58,15 +58,19 @@ Cloudflare dashboard **Networking → Tunnels → Create Tunnel**, đặt tên `
 
 ### 3. GitHub: secrets và variables
 
-Repo `plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanhldt060802`; 5 repo source code **private** trong organization `thanhldt-plexo`. Workflow không dùng GitHub Environments (private repo trên GitHub Free không cấu hình được); giá trị theo môi trường phân biệt bằng tiền tố `DEV_` / `PROD_`.
+Repo `plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanhldt060802`; 5 repo source code và thư viện `plexo-common-go` **private** trong organization `thanhldt-plexo`. Workflow không dùng GitHub Environments (private repo trên GitHub Free không cấu hình được); giá trị theo môi trường phân biệt bằng tiền tố `DEV_` / `PROD_`.
 
-Đặt tại **Settings → Secrets and variables → Actions** của từng repo source code (tab *Secrets* / *Variables*). Organization dùng gói Team trở lên thì có thể đặt một lần ở cấp organization — GitHub Free không cho private repo đọc secrets / variables cấp organization.
+Đặt tại **Settings → Secrets and variables → Actions** của từng repo source code (tab *Secrets* / *Variables*). Chỉ giá trị cho quyền truy cập (token, key, mật khẩu) mới là secret; giá trị chỉ để nhận diện (username, chat ID, App ID…) là variable — secret bị che thành `***` ở mọi chỗ trong log. Tên không được bắt đầu bằng `GITHUB_`. Organization dùng gói Team trở lên thì có thể đặt một lần ở cấp organization — GitHub Free không cho private repo đọc secrets / variables cấp organization.
 
 | Loại | Tên | Giá trị | Repo |
 |---|---|---|---|
-| Secret | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | Tài khoản + access token Docker Hub (quyền Read & Write) | 5 repo |
-| Secret | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Bot Telegram nhận thông báo | 5 repo |
+| Variable | `DOCKERHUB_USERNAME` | Tài khoản Docker Hub (`thanhldt060802`) | 5 repo |
+| Secret | `DOCKERHUB_TOKEN` | Access token Docker Hub (quyền Read & Write) | 5 repo |
+| Variable | `TELEGRAM_BOT_CHAT_ID` | Chat nhận thông báo | 5 repo + `plexo-common-go` |
+| Secret | `TELEGRAM_BOT_TOKEN` | Token bot Telegram | 5 repo + `plexo-common-go` |
 | Variable | `DEV_DEPLOY_DIR` | `/srv/plexo/dev` | 5 repo |
+| Variable | `GHAPP_PLEXO_CI_APP_ID` | App ID của GitHub App `plexo-ci` (xem dưới) | 3 repo BE |
+| Secret | `GHAPP_PLEXO_CI_PRIVATE_KEY` | Nội dung file private key (`.pem`) của GitHub App `plexo-ci` | 3 repo BE |
 | Variable | `DEV_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo-dev.thanhldt.site/admin/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
 | Variable | `PROD_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo.thanhldt.site/admin/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
 | Variable | `DEV_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo-dev.thanhldt.site/caro-game/v1` | `plexo-caro-game-ui` |
@@ -78,6 +82,14 @@ Repo `plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanh
 
 - Build develop dùng biến `DEV_*`, build tag `v*` dùng `PROD_*`. Thiếu biến `NEXT_PUBLIC_*` nào thì bước build image FE báo lỗi (không build ra image thiếu URL).
 - **Docker Hub**: mỗi repo source code một repository cùng tên (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`).
+- **GitHub App `plexo-ci`** — để CI của repo BE tải module private `plexo-common-go` (token ngắn hạn mỗi job, không phải gia hạn như PAT):
+  1. Organization `thanhldt-plexo` → **Settings → Developer settings → GitHub Apps → New GitHub App**: tên `plexo-ci`, Homepage URL bất kỳ (ví dụ URL của organization), **bỏ chọn Webhook → Active**; *Repository permissions*: **Contents → Read-only** (Metadata tự là Read-only), không cấp quyền nào khác; *Where can this GitHub App be installed*: **Only on this account** → **Create GitHub App**.
+  2. Trang của app: ghi lại **App ID**; **Generate a private key** → tải file `.pem` (giữ riêng, không commit, không gửi qua chat).
+  3. **Install App** → organization `thanhldt-plexo` → **Only select repositories** → chọn `plexo-common-go` → **Install**.
+     Không thấy organization ở bước này → app đã bị tạo dưới tài khoản cá nhân: trang app → **Advanced → Transfer ownership of this GitHub App** → `thanhldt-plexo` (giữ nguyên App ID và key), rồi cài lại. Không chuyển app sang public (*Any account*).
+  4. Ở 3 repo BE: variable `GHAPP_PLEXO_CI_APP_ID` = App ID, secret `GHAPP_PLEXO_CI_PRIVATE_KEY` = toàn bộ nội dung file `.pem`.
+  - Workflow lấy token bằng `actions/create-github-app-token` (giới hạn `repositories: plexo-common-go`) cho `go mod download` và truyền vào Docker build qua BuildKit secret `github_token`. Đổi key: tạo key mới trên trang app, cập nhật secret, xóa key cũ.
+- **Repo `plexo-common-go`**: chỉ dùng `main` + tag `v*`, CI kiểm tra code (không build image); secret `TELEGRAM_BOT_TOKEN` + variable `TELEGRAM_BOT_CHAT_ID` cho thông báo commit.
 - **Nhánh**: tạo `develop` từ `main` ở 5 repo source code sau khi server dev đã sẵn sàng (push `develop` là deploy ngay).
 
 ### 4. Self-hosted runner

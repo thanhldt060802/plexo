@@ -1,0 +1,57 @@
+# plexo-common-go
+
+**Thư viện Go** · module `github.com/thanhldt-plexo/plexo-common-go` · repo private, không build image, không deploy
+
+Quy ước chung: [`architecture.md` → B](../architecture.md#b-quy-ước) (mục 13 — *Thư viện chung `plexo-common-go`*).
+
+## Mục đích
+
+Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service` và service sau này), để các service chỉ chứa nghiệp vụ. Không chứa nghiệp vụ của service nào, không import code của service.
+
+## Package
+
+| Package | Nội dung |
+|---|---|
+| `apperror` | Lỗi chuẩn RFC 9457 (`application/problem+json`) kèm `code` |
+| `auth` | Lấy token từ cookie / `Authorization: Bearer`, middleware `RequireSession(cfg, verifier)`, `RequireAdminKey(cfg)`, `UserFrom(ctx)` / `TokenFrom(ctx)` |
+| `clients/admin` | Client gọi `plexo-admin-service` bằng token của User (verify, lấy User); cũng là `auth.Verifier` của service khác |
+| `config` | Đọc `config.json` bằng viper |
+| `database` | Kết nối Postgres bằng bun (ghép DSN từ từng trường, escape mật khẩu) + chạy migration |
+| `httpserver` | HTTP server Huma (`humago`): middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw` cho endpoint không qua Huma |
+| `logger` | `log/slog` (JSON / text, ghi file tùy chọn) |
+| `pagination` | Tham số / kết quả phân trang `{items, page, page_size, total}` |
+| `redis` | Kết nối Redis (go-redis, ACL user) — trong service import với tên `commonredis` |
+| `repository`, `repository/db` | `Repository[T]` generic, `ErrNotFound`, `ErrUniqueViolation`; triển khai bun `Base[T]` |
+| `runner` | Chạy song song các thành phần dài hạn (HTTP server, worker…), dừng theo context |
+| `ws` | `OriginPatterns` kiểm tra `Origin` cho WebSocket |
+
+## Dùng trong service
+
+```bash
+go get github.com/thanhldt-plexo/plexo-common-go@<tag> && go mod tidy   # kèm các biến GOPRIVATE / GIT_CONFIG_* / GOWORK=off, xem development.md
+```
+
+```go
+import "github.com/thanhldt-plexo/plexo-common-go/httpserver"
+```
+
+- Repo private: lệnh tải module chạy kèm `GOPRIVATE=github.com/thanhldt-plexo/*` và git qua SSH (đặt theo từng lệnh, không dùng `go env -w` / `git config --global`) — cách làm ở [`development.md`](../development.md). `GOWORK=off` để cập nhật `go.mod` / `go.sum` theo tag thật thay vì bản trong `src/go.work`.
+- CI / Docker của service tải bằng token GitHub App — xem [`deployment.md`](../deployment.md) (*GitHub: secrets và variables*).
+- `.golangci.yml` của service khai báo module này trong `goimports.local-prefixes` (nhóm import riêng).
+- Package trùng tên với package của service hoặc thư viện ngoài thì import với alias `common<tên>` (chữ thường): `commonauth`, `commonconfig`, `commonrepo` (`repository`), `commonredis` (`redis`, trùng `go-redis` và `internal/repository/redis`).
+
+## Phát triển và phát hành
+
+- Làm việc trên `main` (không có nhánh `develop`, không deploy). CI (`.github/workflows/ci.yaml`) chạy build / vet / lint / test trên push `main`, pull request và tag.
+- Sửa cùng lúc với service ở local: `src/go.work` của workspace `plexo` `use` thư viện và các service — service build bằng bản đang sửa, không cần tag (xem [`development.md`](../development.md)). Trước khi phát hành, chạy kiểm tra của **mọi** service.
+- Phát hành: tag semver `v0.MINOR.PATCH` trên `main` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`), rồi cập nhật từng service bằng `go get …@<tag> && go mod tidy` và push `develop` của service đó.
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+## Kiểm tra code
+
+```bash
+go build ./... && go vet ./... && go test ./... && golangci-lint run ./...
+```

@@ -70,7 +70,7 @@ Chạy trực tiếp, không qua Traefik:
   - `service/i<tên>.go` và `repository/i<tên>.go` khai báo interface; file cùng tên không có tiền tố `i` (hoặc thư mục con theo công nghệ với repository) là triển khai.
   - Mọi phụ thuộc inject qua constructor trong `internal/app/app.go`.
 - **Repository generic** trong `common/repository`: interface `Repository[T]` (Create, GetByUUID, Update, DeleteByUUID, List) và `db.Base[T]` triển khai bằng bun. Interface repository cụ thể nhúng `Repository[T]` rồi thêm hàm đặc thù.
-- **`common/`**: code hạ tầng dùng chung, **giống hệt nhau ở mọi service**, không import `internal/`. Là module Go riêng `plexo-common`, nối vào service bằng `replace plexo-common => ./common` — khi tách repository common chỉ cần đổi `replace`.
+- **`common/`**: code hạ tầng dùng chung, **giống hệt nhau ở mọi service**, không import `internal/`. Là module Go riêng `plexo-common`, nối vào service bằng `replace plexo-common => ./common` — khi tách repository common chỉ cần đổi `replace`. **Cập nhật** (2026-12-07): đã tách thành repo thư viện `plexo-common-go` (module `github.com/thanhldt-plexo/plexo-common-go`, phát hành bằng tag; package `redisx` đổi tên thành `redis`, import trong service là `commonredis`); service không còn thư mục `common/` — xem `docs/repositories/plexo-common-go.md`.
 - **`internal/caro/`** (riêng Caro): domain thuần — bàn cờ, luật, bot — không IO, test độc lập.
 - **API có phiên bản**: handler trong `api/v1/` đăng ký dưới `<base_path>/v1`; `/health`, `/docs`, `/openapi.json` ở gốc `<base_path>`.
 
@@ -134,7 +134,7 @@ plexo-notification-service/internal/   # Chưa có nghiệp vụ → chỉ app/ 
 ```
 
 - Mục nào service không dùng thì bỏ (ví dụ `plexo-notification-service` không có `database`, `redis`).
-- **Cập nhật** (2026-12-02 → 2026-12-07): `database` khai báo từng trường thay cho chuỗi `dsn` (`plexo-common/database` tự ghép DSN); Redis dùng chung ACL user `user_plexo`; secret trong file mẫu ghi placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` — xem `docs/architecture.md` mục 8, 11 và `docs/deployment.md`.
+- **Cập nhật** (2026-12-02 → 2026-12-07): `database` khai báo từng trường thay cho chuỗi `dsn` (`plexo-common-go/database` tự ghép DSN); Redis dùng chung ACL user `user_plexo`; secret trong file mẫu ghi placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` — xem `docs/architecture.md` mục 8, 11 và `docs/deployment.md`.
 - Phần riêng: `plexo-admin-service` có thêm `auth.cookie_domain`, `auth.cookie_secure`, `auth.session_idle_ttl`, `auth.session_max_age`, `seed.dev_users`; `plexo-caro-game-service` có thêm `auth.cookie_name`, `services.admin` (`base_url`, `timeout`) và `game` (`board_size`, `win_length`, `block_both_ends`, `turn_timeout`, `state_ttl`; bước 6 thêm `room_ttl`).
 - `log.file`: nếu đặt (ví dụ `/app/tmp/console.log`) thì ghi thêm ra file — giữ tương thích với volume `tmp` đang mount trong compose.
 - `database.auto_migrate: true` → chạy migration khi khởi động.

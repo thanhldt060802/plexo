@@ -13,13 +13,14 @@ Tài liệu chung của hệ sinh thái Plexo: kiến trúc tổng thể (phần
 | Repository | Loại | Trách nhiệm | Route (prod) | Tài liệu |
 |---|---|---|---|---|
 | `plexo` | Tài liệu / DevOps | Tài liệu chung, docker-compose hạ tầng (`infrastructure/`) và deploy: BE (`service/`), FE (`ui/`) | — | [deployment](deployment.md) |
+| `plexo-common-go` | Thư viện Go | Code hạ tầng dùng chung cho mọi BE (cấu hình, HTTP server, lỗi, xác thực, Postgres / Redis, repository generic, WebSocket) | — | [plexo-common-go](repositories/plexo-common-go.md) |
 | `plexo-admin-service` | BE (Go) | Nguồn sự thật duy nhất về User; đăng ký / đăng nhập / đăng xuất / verify; danh sách ứng dụng mở rộng | `api-plexo.thanhldt.site/admin/v1` | [plexo-admin-service](repositories/plexo-admin-service.md) |
 | `plexo-caro-game-service` | BE (Go) | Game Caro: tham chiếu User, engine trận đấu, bot, hàng chờ / phòng, WebSocket, lịch sử, thống kê | `api-plexo.thanhldt.site/caro-game/v1` | [plexo-caro-game-service](repositories/plexo-caro-game-service.md) |
 | `plexo-notification-service` | BE (Go) | Thông báo (chưa có nghiệp vụ) | `api-plexo.thanhldt.site/notification/v1` | [plexo-notification-service](repositories/plexo-notification-service.md) |
 | `plexo-main-ui` | FE (Next.js) | Ứng dụng chính: đăng nhập, đăng ký, danh sách ứng dụng mở rộng | `plexo.thanhldt.site/` | [plexo-main-ui](repositories/plexo-main-ui.md) |
 | `plexo-caro-game-ui` | FE (Next.js) | Giao diện game Caro | `plexo.thanhldt.site/games/caro` | [plexo-caro-game-ui](repositories/plexo-caro-game-ui.md) |
 
-Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 5 repo source code private trong GitHub organization `thanhldt-plexo`.
+Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 5 repo source code và thư viện `plexo-common-go` private trong GitHub organization `thanhldt-plexo`.
 
 ```
               plexo.thanhldt.site (cùng origin)                     api-plexo.thanhldt.site
@@ -73,7 +74,7 @@ Domain `thanhldt.site` dùng chung cho mọi dự án cá nhân: mỗi app / mô
 - **Token**: 32 byte ngẫu nhiên (opaque) do `plexo-admin-service` sinh khi đăng nhập. Redis lưu phiên theo SHA-256 của token (`admin:session:<hash>`).
 - **Hết hạn**: không dùng quá `session_idle_ttl` (mặc định 7 ngày, gia hạn mỗi lần verify), hoặc quá `session_max_age` (mặc định 30 ngày) kể từ lúc đăng nhập.
 - **Vận chuyển**: cookie `httpOnly` dùng chung cho mọi ứng dụng FE (cùng origin) và gửi kèm tới API (cùng site). Service nhận token từ cookie hoặc `Authorization: Bearer` (Server Component của FE, service gọi service).
-- **Verify**: `GET /admin/v1/auth/verify` trả đầy đủ thông tin User. Service khác verify mỗi request (và mỗi nước đi / mỗi 60s với WebSocket) bằng client chung `plexo-common/clients/admin`.
+- **Verify**: `GET /admin/v1/auth/verify` trả đầy đủ thông tin User. Service khác verify mỗi request (và mỗi nước đi / mỗi 60s với WebSocket) bằng client chung `plexo-common-go/clients/admin`.
 - **Đăng xuất**: xóa phiên trong Redis → mọi ứng dụng mất phiên ngay ở request tiếp theo; WebSocket đang mở bị đóng (mã `4401`) chậm nhất ~60 giây.
 - **Chưa có phân quyền**: API ghi dành cho quản trị (`extension-apps`) yêu cầu header `X-Admin-Key` (giá trị trong `config.json`).
 - **CSRF / WebSocket hijacking**: `SameSite=Lax` + CORS chỉ cho phép origin cấu hình (kèm credentials); WebSocket kiểm tra header `Origin` trước khi upgrade.
@@ -137,7 +138,7 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
 - **Không commit secret** (key, token, mật khẩu, `.env` thật).
 - **Đường dẫn trong tài liệu**: ở `docs/repositories/<repo>.md` và các quy ước BE / FE, đường dẫn file tính từ **gốc repo đó** (ví dụ `src/lib/api-client.ts` của `plexo-main-ui` nằm ở `src/plexo-main-ui/src/lib/api-client.ts` trong workspace). Ở `development.md`, `deployment.md`, đường dẫn tính từ gốc repo `plexo`, nơi `src/` là thư mục chứa các repo source code.
 - **Tên field JSON**: snake_case cho request, response, message WebSocket và query param (đồng nhất với cột DB).
-- **Kết nối Postgres / Redis** khai báo theo từng trường trong `config.json`, không dùng chuỗi DSN: `database` gồm `host`, `port`, `username`, `password`, `name`, `ssl_mode` (`disable` trong stack — Postgres chỉ ở network nội bộ; `require` / `verify-full` khi dùng database bên ngoài), `auto_migrate`; `redis` gồm `addr`, `username`, `password`, `db`. `plexo-common/database` tự ghép DSN (escape mật khẩu).
+- **Kết nối Postgres / Redis** khai báo theo từng trường trong `config.json`, không dùng chuỗi DSN: `database` gồm `host`, `port`, `username`, `password`, `name`, `ssl_mode` (`disable` trong stack — Postgres chỉ ở network nội bộ; `require` / `verify-full` khi dùng database bên ngoài), `auto_migrate`; `redis` gồm `addr`, `username`, `password`, `db`. `plexo-common-go/database` tự ghép DSN (escape mật khẩu).
 - **Tên tài khoản**: Postgres user `user_plexo_<service>` và database `plexo_<service>` theo tên repo bỏ tiền tố `plexo-` và hậu tố `-service`, viết snake_case (`plexo-caro-game-service` → `caro_game`), ví dụ `user_plexo_admin` / `plexo_admin`. Redis dùng chung ACL user `user_plexo`; prefix key ngắn theo service (`admin:`, `caro:`).
 
 ## 9. Routing, môi trường và hạ tầng
@@ -154,8 +155,9 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
 
 ## 10. GitHub và CI/CD
 
-- **Tên repository**: kebab-case, chữ thường. Repo tài liệu / DevOps là `plexo`; repo source code là `plexo-<tên>-service` (BE) hoặc `plexo-<tên>-ui` (FE), riêng ứng dụng chính là `plexo-main-ui`. Tên repo dùng nguyên cho: repo GitHub, thư mục `src/<repo>`, `docs/repositories/<repo>.md`, image Docker Hub, tên trong compose (mục 9), Go module / `name` trong `package.json`, `app.name` trong config, tên workflow (`<repo> | CI/CD`). Trong tài liệu và comment, nhắc tới repo bằng tên này (ví dụ `plexo-admin-service`).
+- **Tên repository**: kebab-case, chữ thường. Repo tài liệu / DevOps là `plexo`; repo source code là `plexo-<tên>-service` (BE) hoặc `plexo-<tên>-ui` (FE), riêng ứng dụng chính là `plexo-main-ui`; repo thư viện dùng chung là `plexo-common-<nền tảng>` (hiện có `plexo-common-go` cho BE — không build image, không deploy). Tên repo dùng nguyên cho: repo GitHub, thư mục `src/<repo>`, `docs/repositories/<repo>.md`, image Docker Hub, tên trong compose (mục 9), Go module / `name` trong `package.json`, `app.name` trong config, tên workflow (`<repo> | CI/CD`). Trong tài liệu và comment, nhắc tới repo bằng tên này (ví dụ `plexo-admin-service`).
 - Không dùng GitHub Environments (private repo trên GitHub Free không có): secrets (`DOCKERHUB_*`, `TELEGRAM_*`) và variables đặt ở **từng repo**; variable theo môi trường có tiền tố `DEV_` / `PROD_`.
+- **Module private `plexo-common-go`**: CI của repo BE lấy token ngắn hạn của GitHub App (quyền chỉ đọc `plexo-common-go`) bằng `actions/create-github-app-token` từ variable `GHAPP_PLEXO_CI_APP_ID` + secret `GHAPP_PLEXO_CI_PRIVATE_KEY` (đặt ở từng repo BE), dùng cho `go mod download` (git `insteadOf` + `GOPRIVATE`) và truyền vào Docker build bằng BuildKit secret `github_token` (không nằm trong image).
 - `.github/workflows/release.yaml`, cùng một khuôn ở mọi repo source code:
   - Pull request vào `main` / `develop` → chỉ CI (build, lint, test).
   - Push `develop` → CI + image `:develop-latest`, `:develop-<sha>` (variables `DEV_*`) + CD lên dev bằng self-hosted runner `[self-hosted, homelab-server-01]`: `docker compose pull/up <service>` trong `${DEV_DEPLOY_DIR}/<COMPOSE_DIR>` (`DEV_DEPLOY_DIR=/srv/plexo/dev`; `COMPOSE_DIR` = `service` với BE, `ui` với FE).
@@ -177,35 +179,38 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
 
 - Token **opaque tự generate**; payload phiên lưu trong Redis của `plexo-admin-service` (key theo hash của token, hết hạn bằng TTL).
 - Token nằm trong **cookie `httpOnly` dùng chung** giữa các ứng dụng FE.
-- Service nhận token từ `Authorization: Bearer <token>` hoặc cookie. Middleware chung `plexo-common/auth`: `RequireSession(cfg, verifier)` cho API cần đăng nhập, `RequireAdminKey(cfg)` cho API quản trị; lấy User / token trong handler bằng `auth.UserFrom(ctx)` / `auth.TokenFrom(ctx)`.
+- Service nhận token từ `Authorization: Bearer <token>` hoặc cookie. Middleware chung `plexo-common-go/auth`: `RequireSession(cfg, verifier)` cho API cần đăng nhập, `RequireAdminKey(cfg)` cho API quản trị; lấy User / token trong handler bằng `auth.UserFrom(ctx)` / `auth.TokenFrom(ctx)`.
 - Chưa có phân quyền: API ghi dành cho quản trị yêu cầu header **`X-Admin-Key`** (giá trị trong `config.json` của service). Sau này thay bằng tính năng quản lý API key riêng.
 
 ## 13. Backend (Go)
 
 **Nền tảng**
 
-- **Go 1.26** — đồng nhất giữa `go.mod` (directive `go 1.26.x`, cả service lẫn `common/`), `Dockerfile` (`golang:1.26-alpine`) và CI (`actions/setup-go`, `go-version: "1.26.x"`). Khi Go ra bản mới, giữ BE ở một trong hai bản Go còn được hỗ trợ.
-- **Module name**: trùng tên repo (`plexo-notification-service`); `common/` là module `plexo-common`.
+- **Go 1.26** — đồng nhất giữa `go.mod` (directive `go 1.26.x`, cả service lẫn `plexo-common-go`), `Dockerfile` (`golang:1.26-alpine`) và CI (`actions/setup-go`, `go-version: "1.26.x"`). Khi Go ra bản mới, giữ BE ở một trong hai bản Go còn được hỗ trợ.
+- **Module name**: trùng tên repo (`plexo-notification-service`); thư viện chung là `github.com/thanhldt-plexo/plexo-common-go`.
 - **API**: Huma v2 (adapter `humago`, `ServeMux` chuẩn), đường dẫn kiểu REST. Thành công trả thẳng resource; danh sách phân trang `{"items", "page", "page_size", "total"}`; lỗi RFC 9457 (`application/problem+json`) kèm field `code` (`<NGHIỆP_VỤ>_<LỖI>`), lỗi 5xx không trả chi tiết nội bộ.
 - **ORM**: bun. **Logging**: `log/slog` (JSON, mỗi request có `X-Request-ID`).
 - **ID**: UUID v7 sinh trong Go bằng `uuid.NewV7()` khi tạo bản ghi; cột `uuid` (khóa chính) không có default.
-- **Thư viện đã duyệt**: `github.com/coder/websocket`, `github.com/redis/go-redis/v9`, `golang.org/x/crypto/bcrypt`, `github.com/google/uuid` (cùng các thư viện nền đang dùng trong `common/`). Thêm thư viện khác phải hỏi trước.
+- **Thư viện đã duyệt**: `github.com/coder/websocket`, `github.com/redis/go-redis/v9`, `golang.org/x/crypto/bcrypt`, `github.com/google/uuid` (cùng các thư viện nền đang dùng trong `plexo-common-go`). Thêm thư viện khác phải hỏi trước.
 - **Lint / test**: `golangci-lint`; test dùng package `testing` chuẩn.
-- **Version thư viện**: `go get -u ./...` + `go mod tidy` (làm ở `common/` trước rồi đồng bộ); directive `go` chỉ trong 1.26.x — thư viện nào đòi Go mới hơn thì giữ bản cũ.
+- **Version thư viện**: `go get -u ./...` + `go mod tidy` (làm ở `plexo-common-go` trước, phát hành tag, rồi tới từng service); directive `go` chỉ trong 1.26.x — thư viện nào đòi Go mới hơn thì giữ bản cũ.
 - **Migration**: cặp `migrations/<yyyyMMddHHmmss>_<tên>.up.sql` / `.down.sql`, tự chạy khi khởi động nếu `database.auto_migrate = true`.
 - **Docker**: build `golang:1.26-alpine`, runtime `alpine:3.23`; config mount vào `/app/config`, log vào `/app/tmp`.
 
-**Code dùng chung `common/`**
+**Thư viện chung `plexo-common-go`**
 
-- Thư mục `common/` ở gốc mỗi service là module Go riêng `plexo-common`, nối bằng `replace plexo-common => ./common` trong `go.mod`; **nội dung giống hệt ở mọi service**, không import `internal/`. Sửa ở một service thì copy sang **tất cả** service và kiểm tra bằng `diff -r`. Sau này tách thành repository common chỉ cần đổi `replace`.
-- Gồm: `apperror` (lỗi RFC 9457), `auth` (token, `RequireSession`, `RequireAdminKey`), `clients/admin` (gọi plexo-admin-service, cũng là `Verifier`), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redisx`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
+- Repo riêng `thanhldt-plexo/plexo-common-go`, module `github.com/thanhldt-plexo/plexo-common-go`, private. Mọi code hạ tầng dùng chung giữa các BE nằm ở đây, không import code của service. Chi tiết: [`repositories/plexo-common-go.md`](repositories/plexo-common-go.md).
+- Gồm: `apperror` (lỗi RFC 9457), `auth` (token, `RequireSession`, `RequireAdminKey`), `clients/admin` (gọi plexo-admin-service, cũng là `Verifier`), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redis`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
+- **Import trong service**: package trùng tên với package của service hoặc thư viện ngoài dùng alias `common<tên>` chữ thường — `commonauth`, `commonconfig`, `commonrepo` (`repository`), `commonredis` (`redis`); trong chính thư viện, `go-redis` import với tên `goredis`.
+- **Phát hành**: làm việc trên `main`, phát hành bằng tag semver `v0.MINOR.PATCH` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`); service ghim version trong `go.mod` và cập nhật bằng `go get github.com/thanhldt-plexo/plexo-common-go@<tag> && go mod tidy`.
+- **Repo private**: `GOPRIVATE=github.com/thanhldt-plexo/*` (tải thẳng qua git, không qua proxy / sumdb) — local dùng quyền git của người dùng, CI / Docker dùng token GitHub App (mục 10).
+- **Sửa cùng lúc với service ở local**: `src/go.work` (không commit) `use` cả thư viện lẫn các service → service build bằng bản thư viện đang sửa, không cần tag (xem [`development.md`](development.md)). Thư viện thay đổi thì chạy lại kiểm tra của mọi service trước khi phát hành.
 
 **Cấu trúc service — chia theo tầng**
 
 ```
 cmd/server/            # Entry: đọc config → logger → app.New → app.Run (tắt graceful khi SIGINT/SIGTERM)
 config/                # config.json.example
-common/                # plexo-common (giống hệt mọi service)
 internal/app/          # Wiring: repository → service → api (inject qua constructor, phụ thuộc interface)
 internal/config/       # Struct config của service
 internal/model/        # Model (bun, payload Redis…)
@@ -219,16 +224,15 @@ migrations/            # SQL, bun/migrate
 
 - **Hướng phụ thuộc**: `api` → `service` (interface) → `repository` (interface) ← `repository/db|redis|…`. `service` không import bun / Redis. Handler không chứa nghiệp vụ.
 - **Inject qua constructor** (`NewXxxService(repo …) XxxService`), mọi thứ nối trong `internal/app/app.go`.
-- **Repository generic**: interface nhúng `plexo-common/repository.Repository[T]` (Create, GetByUUID, Update, DeleteByUUID, List) rồi thêm hàm đặc thù; triển khai bun nhúng `plexo-common/repository/db.Base[T]`. Repository trả `ErrNotFound` / `ErrUniqueViolation`; service đổi sang lỗi nghiệp vụ trong `service/errors.go`.
+- **Repository generic**: interface nhúng `plexo-common-go/repository.Repository[T]` (Create, GetByUUID, Update, DeleteByUUID, List) rồi thêm hàm đặc thù; triển khai bun nhúng `plexo-common-go/repository/db.Base[T]`. Repository trả `ErrNotFound` / `ErrUniqueViolation`; service đổi sang lỗi nghiệp vụ trong `service/errors.go`.
 - **Test nghiệp vụ** ở `service/*_test.go` với fake repository / fake service (không cần database).
-- Gọi `plexo-admin-service` từ service khác qua `plexo-common/clients/admin`, truyền token của User đang đăng nhập.
-- Endpoint không qua Huma (WebSocket) đăng ký bằng `httpserver.Server.HandleRaw`; kiểm tra `Origin` bằng `plexo-common/ws.OriginPatterns`.
+- Gọi `plexo-admin-service` từ service khác qua `plexo-common-go/clients/admin`, truyền token của User đang đăng nhập.
+- Endpoint không qua Huma (WebSocket) đăng ký bằng `httpserver.Server.HandleRaw`; kiểm tra `Origin` bằng `plexo-common-go/ws.OriginPatterns`.
 
 **Kiểm tra code** (trước khi báo xong):
 
 ```bash
-go build ./... && go vet ./... && go test ./... && golangci-lint run ./...
-cd common && go vet ./... && go test ./... && golangci-lint run --config ../.golangci.yml ./...
+go build ./... && go vet ./... && go test ./... && golangci-lint run ./...   # trong mỗi service và trong plexo-common-go
 ```
 
 ## 14. Frontend (Next.js)
@@ -275,6 +279,7 @@ src/
 - Lỗi validate của field chỉ hiện **từ lần submit đầu tiên** (rời field trước đó không báo đỏ), sau đó cập nhật theo giá trị đang nhập — hook `useFieldError` (`src/hooks/useFieldError.ts`); lỗi từ API hiện dưới form sau khi submit.
 - Gọi API qua `apiRequest` (`src/lib/api-client.ts`): trình duyệt dùng cookie (`credentials: "include"`), server truyền `token`; lỗi ném `ApiError` có `code` — dịch qua `useErrorMessage` (key trong `errors`).
 - Điều hướng sang app FE khác dùng thẻ `<a>` / `window.location`, không dùng `next/link`; `returnTo` luôn qua `safeReturnTo` (chỉ đường dẫn tương đối).
+- **Mỗi UI một bản sắc riêng**: không có package UI dùng chung — mỗi repo FE tự quản lý bộ giao diện (layout, component, theme) phù hợp ngữ cảnh của mình (ví dụ game có layout giải trí riêng); component giống nhau giữa các repo ở giai đoạn đầu được chấp nhận. Thứ các UI phải thống nhất là **hợp đồng chung**: API của BE, cookie phiên (`SESSION_COOKIE_NAME`), đăng nhập tập trung ở `plexo-main-ui` (`/login?returnTo=`).
 - Ứng dụng mở rộng không có trang đăng nhập riêng: `middleware.ts` (chưa có cookie) và layout (phiên hết hạn) chuyển sang `plexo-main-ui` `/login?returnTo=<basePath + đường dẫn hiện tại>`.
 - Đếm ngược theo mốc thời gian server gửi dùng chung `src/hooks/useCountdown`.
 - Realtime qua `src/lib/realtime` (`GameSocket` tự kết nối lại + `RealtimeProvider`, một kết nối mỗi tab); logic nghiệp vụ ở hook trong `features/<tính năng>/hooks`.

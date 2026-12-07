@@ -22,5 +22,3 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `plexo-caro-game-service` | Nhỏ nhưng tăng dần theo số trận. |
 | Đồng hồ lượt phía client theo độ lệch giờ server | `plexo-caro-game-ui` | Đang tính theo giờ máy người chơi → lệch giờ máy thì lệch vài giây hiển thị. |
 | Phân quyền / quản lý API key | `plexo-admin-service` | API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng một `X-Admin-Key` chung. |
-| Package UI dùng chung | `plexo-main-ui`, `plexo-caro-game-ui` | Component trùng giữa hai FE; cân nhắc khi có thêm ứng dụng. |
-| Tách `common/` thành repository chung | 3 repo BE | Đang copy thủ công giữa các service (phải giữ giống hệt, kiểm tra bằng `diff -r`). |

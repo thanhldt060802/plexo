@@ -40,13 +40,14 @@ Microservice nhỏ, mỗi service một repository, dữ liệu riêng và giao 
 | Repository | Vai trò |
 |---|---|
 | `plexo` (repo này) | Tài liệu, hạ tầng (`infrastructure/`) và cấu hình deploy (`service/` cho BE, `ui/` cho FE) |
+| `plexo-common-go` | Thư viện Go dùng chung cho các BE (cấu hình, HTTP server, xác thực, Postgres / Redis…) |
 | `plexo-admin-service` | User, đăng nhập / xác thực tập trung, ứng dụng mở rộng |
 | `plexo-caro-game-service` | Engine game Caro, bot, ghép trận, realtime, lịch sử, thống kê |
 | `plexo-notification-service` | Thông báo (đang phát triển) |
 | `plexo-main-ui` | Ứng dụng chính: đăng nhập, đăng ký, danh sách ứng dụng |
 | `plexo-caro-game-ui` | Giao diện game Caro |
 
-Repo `plexo` public; 5 repo source code private trong organization `thanhldt-plexo`. Khi phát triển, repo `plexo` là thư mục workspace và 5 repo source code được clone vào `src/` của nó (đã ignore) — xem [`docs/development.md`](docs/development.md).
+Repo `plexo` public; các repo source code và thư viện private trong organization `thanhldt-plexo`. Khi phát triển, repo `plexo` là thư mục workspace và các repo đó được clone vào `src/` của nó (đã ignore) — xem [`docs/development.md`](docs/development.md).
 
 ## Tài liệu
 

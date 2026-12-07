@@ -2,7 +2,7 @@
 
 **BE (Go)** · module `plexo-admin-service` · route `api-plexo.thanhldt.site/admin` (local `http://localhost:8002/admin`) · OpenAPI `/admin/docs`
 
-Quy ước chung (tầng, lỗi, `common/`…): [`architecture.md` → B](../architecture.md#b-quy-ước). Tài liệu này chỉ nêu phần riêng của repo.
+Quy ước chung (tầng, lỗi, thư viện `plexo-common-go`…): [`architecture.md` → B](../architecture.md#b-quy-ước). Tài liệu này chỉ nêu phần riêng của repo.
 
 ## Mục đích
 

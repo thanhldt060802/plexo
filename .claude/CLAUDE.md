@@ -2,7 +2,7 @@
 
 Phạm vi, quy trình và bản đồ tài liệu cho mọi session Claude Code trong workspace Plexo. Thư mục gốc workspace chính là repo `plexo` (file này: `.claude/CLAUDE.md`). **Đọc toàn bộ trước khi thực hiện bất kỳ thay đổi nào.**
 
-Plexo là dự án cá nhân, đang ở giai đoạn đầu; phạm vi gồm **Backend (BE), Frontend (FE) và DevOps**. Các repository source code nằm trong `src/` của repo `plexo` (thư mục bị ignore, mỗi repo một git riêng): `src/plexo-admin-service/`, `src/plexo-caro-game-service/`, `src/plexo-notification-service/`, `src/plexo-main-ui/`, `src/plexo-caro-game-ui/`.
+Plexo là dự án cá nhân, đang ở giai đoạn đầu; phạm vi gồm **Backend (BE), Frontend (FE) và DevOps**. Các repository source code nằm trong `src/` của repo `plexo` (thư mục bị ignore, mỗi repo một git riêng): `src/plexo-common-go/`, `src/plexo-admin-service/`, `src/plexo-caro-game-service/`, `src/plexo-notification-service/`, `src/plexo-main-ui/`, `src/plexo-caro-game-ui/`.
 
 ---
 
@@ -35,6 +35,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Repository | Loại | Trạng thái | Vai trò |
 |---|---|---|---|
 | `plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh`. |
+| `plexo-common-go` | Thư viện Go | Đang dùng | Code hạ tầng dùng chung cho mọi repo BE (module `github.com/thanhldt-plexo/plexo-common-go`, phát hành bằng tag). |
 | `plexo-notification-service` | BE (Go) | Đã khởi tạo, chưa có nghiệp vụ | Các tính năng liên quan đến thông báo. |
 | `plexo-admin-service` | BE (Go) | Hoàn thành Phase 1 | User dùng chung, xác thực tập trung (login / logout / verify), resource dùng chung (`extension-apps`). |
 | `plexo-caro-game-service` | BE (Go) | Hoàn thành Phase 1 | Game Caro: tham chiếu User, trận đấu, bot, matchmaking, realtime, lịch sử, API thống kê. |
@@ -42,8 +43,8 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | `plexo-caro-game-ui` | FE (Next.js) | Hoàn thành Phase 1 | Giao diện game Caro: chơi với bot, chơi online, lịch sử trận. |
 
 - **Không đọc, không sửa** repository nào ngoài bảng trên khi chưa được hỏi ý kiến.
-- `plexo` public (tài khoản cá nhân `thanhldt060802`) — **không đưa secret, mật khẩu, token, dữ liệu cá nhân vào bất kỳ file nào của repo này**, kể cả `.claude/`. 5 repo còn lại private trong organization `thanhldt-plexo`.
-- Nhánh: repo source code làm việc trên `develop` (push là tự deploy lên dev); `main` chỉ nhận merge từ `develop` và tag `v*`. Repo `plexo` làm việc trực tiếp trên `main` (server clone từ `main`). User tự commit / push, trừ khi được yêu cầu.
+- `plexo` public (tài khoản cá nhân `thanhldt060802`) — **không đưa secret, mật khẩu, token, dữ liệu cá nhân vào bất kỳ file nào của repo này**, kể cả `.claude/`. Các repo còn lại private trong organization `thanhldt-plexo`.
+- Nhánh: repo source code làm việc trên `develop` (push là tự deploy lên dev); `main` chỉ nhận merge từ `develop` và tag `v*`. `plexo-common-go` làm việc trên `main`, phát hành bằng tag `v*`. Repo `plexo` làm việc trực tiếp trên `main` (server clone từ `main`). User tự commit / push, trừ khi được yêu cầu.
 
 ---
 

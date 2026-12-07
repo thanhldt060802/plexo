@@ -6,8 +6,36 @@ Workspace là repo `plexo`; clone các repository source code vào `src/` (đã 
 
 ```bash
 git clone https://github.com/thanhldt060802/plexo.git && cd plexo
-git clone https://github.com/thanhldt-plexo/<tên-repo>.git src/<tên-repo>   # plexo-admin-service, plexo-caro-game-service, plexo-notification-service, plexo-main-ui, plexo-caro-game-ui
+git clone https://github.com/thanhldt-plexo/<tên-repo>.git src/<tên-repo>   # plexo-common-go, plexo-admin-service, plexo-caro-game-service, plexo-notification-service, plexo-main-ui, plexo-caro-game-ui
 ```
+
+Thư viện chung `plexo-common-go` là repo private: lệnh Go cần tải module (`go mod tidy`, `go get`, `go mod download`) phải cho Go tải thẳng qua git (`GOPRIVATE`, không qua proxy / sumdb) bằng SSH key của tài khoản GitHub có quyền vào organization — Go tắt hỏi mật khẩu của git nên HTTPS không có credential lưu sẵn sẽ lỗi `could not read Username`. Mọi thứ đặt theo từng lệnh, không ghi vào cấu hình Go / git chung (`go env -w`, `git config --global`) để không ảnh hưởng dự án khác.
+
+Khai báo host SSH riêng trong `~/.ssh/config` (key file quyền `600`; kiểm tra: `ssh -T personal-github` → `Hi <username>!`):
+
+```
+Host personal-github
+   HostName github.com
+   User git
+   IdentityFile ~/.ssh/<private-key>
+   IdentitiesOnly yes
+```
+
+Trong mỗi repo BE (chuyển URL HTTPS của org sang host SSH trên, chỉ cho lệnh này):
+
+```bash
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.personal-github:thanhldt-plexo/.insteadOf GIT_CONFIG_VALUE_0=https://github.com/thanhldt-plexo/ GOPRIVATE=github.com/thanhldt-plexo/* GOWORK=off go mod tidy
+```
+
+Module đã tải nằm trong cache Go (`~/go/pkg/mod`), build / test sau đó không cần các biến này cho tới khi đổi tag.
+
+Tạo Go workspace để các service dùng bản thư viện trong `src/` (sửa thư viện thấy ngay ở service, không cần tag):
+
+```bash
+cd src && go work init ./plexo-common-go ./plexo-admin-service ./plexo-caro-game-service ./plexo-notification-service && go work edit -go=1.26.10 && cd ..
+```
+
+`src/go.work` không commit (nằm trong `src/`); thêm repo BE mới thì `go work use ./<repo>`. Chi tiết thư viện: [`repositories/plexo-common-go.md`](repositories/plexo-common-go.md).
 
 Lệnh trong tài liệu này chạy từ gốc repo `plexo` (trừ khi ghi "trong mỗi repo"). Yêu cầu: Docker, Go 1.26+, Node 22 + pnpm 12.
 
@@ -60,7 +88,7 @@ Mở `http://localhost:3000`; game Caro mở qua `http://localhost:3000/games/ca
 
 ## 4. Kiểm tra code
 
-- BE: `go build ./... && go vet ./... && go test ./... && golangci-lint run ./...` (và trong `common/`).
+- BE: `go build ./... && go vet ./... && go test ./... && golangci-lint run ./...` trong mỗi service; sửa `plexo-common-go` thì chạy cả trong thư viện lẫn **mọi** service.
 - FE: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build`; `pnpm format` để tự format.
 
 ## 5. Quy trình làm việc

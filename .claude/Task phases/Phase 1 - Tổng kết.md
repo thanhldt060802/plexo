@@ -55,12 +55,12 @@
 8. Đồng hồ lượt phía client tính theo giờ máy người chơi (lệch giờ máy → lệch vài giây hiển thị).
 9. Chưa có phân quyền: API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng `X-Admin-Key` (kế hoạch: tính năng quản lý API key).
 10. Component UI trùng giữa `plexo-main-ui` và `plexo-caro-game-ui` → cân nhắc package UI chung khi có thêm ứng dụng.
-11. Thư mục `common/` được copy thủ công giữa các service → tách thành repository chung khi ổn định.
+11. Thư mục `common/` được copy thủ công giữa các service → tách thành repository chung khi ổn định. **Cập nhật**: đã làm (2026-12-07) — repo `plexo-common-go`. Mục 10 (package UI chung): quyết định không làm — mỗi UI một bản sắc riêng (`docs/architecture.md` mục 14).
 
 ## 5. Việc của chủ dự án
 
 > **Cập nhật**: đã làm xong — repo GitHub (`plexo` ở tài khoản cá nhân, 5 repo source code trong organization `thanhldt-plexo`), repository Docker Hub cùng tên repo, secrets / variables CI (`docs/deployment.md`).
 
 - Commit / push 5 repo mới (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-main-ui`, `plexo-caro-game-ui`) và thay đổi trong `plexo`, `plexo-notification-service` (chưa commit gì trong Phase 1).
-- Tạo repo GitHub (private), repository Docker Hub (`<tên repo>`), secrets CI (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) cho các repo mới.
+- Tạo repo GitHub (private), repository Docker Hub (`<tên repo>`), secrets / variables CI (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_CHAT_ID` — xem `deployment.md` §3) cho các repo mới.
 - Dữ liệu test trong database local (user `alice_01`, `tester_ui`, `refactor_u` và các trận thử) có thể xóa bằng cách dừng Postgres và xóa `infrastructure/postgres/data` của repo `plexo` (mất toàn bộ dữ liệu local).

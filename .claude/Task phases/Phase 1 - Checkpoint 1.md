@@ -1,43 +1,45 @@
 # PHASE 1 — Checkpoint 1: Thiết kế
 
-> **Lưu trữ** — ảnh chụp tại thời điểm Phase 1, không cập nhật theo thay đổi sau này (tham chiếu tới `CLAUDE.md` mục 6, `Plexo/README.md`, `Plexo/infrastructure`… là bố cục cũ). Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`; khi mâu thuẫn, `docs/` thắng.
+> **Lưu trữ** — tài liệu của Phase 1, giữ nội dung như lúc duyệt; tên repo / thư mục / đường dẫn và tham chiếu tài liệu đã cập nhật đến **2026-12-07** (repo `plexo`, `plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`), chỗ thiết kế đã thay đổi về sau có ghi chú **Cập nhật**. Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`, tồn đọng `docs/backlog.md`; khi mâu thuẫn, `docs/` thắng.
 
-> Tài liệu thiết kế cho `Phase 1.md` — **đã duyệt ngày 2026-11-20**. Đọc kèm `.claude/CLAUDE.md` (mục 6 — các quy ước đã chốt).
+> Tài liệu thiết kế cho `Phase 1.md` — **đã duyệt ngày 2026-11-20**. Đọc kèm `docs/architecture.md` phần B (các quy ước đã chốt; lúc duyệt nằm ở `.claude/CLAUDE.md` mục 6).
 
 ---
 
 ## 0. Tóm tắt quyết định & điểm lệch so với `Phase 1.md`
 
-Các quyết định đã chốt trong trao đổi (chi tiết ở `CLAUDE.md` mục 6). Những điểm **thay đổi so với spec gốc**:
+Các quyết định đã chốt trong trao đổi (chi tiết ở `docs/architecture.md` phần B). Những điểm **thay đổi so với spec gốc**:
 
 | Spec `Phase 1.md` | Quyết định | Lý do |
 |---|---|---|
 | 5.2 — BE cấu hình bằng biến môi trường | BE dùng `config/config.json` + `config.json.example` | Chốt ở A2. FE vẫn dùng `.env`. |
 | 4.2 — Truyền đăng nhập giữa hai app khác origin (mã dùng một lần) | Hai FE **cùng origin**, dùng chung cookie `httpOnly` → không cần mã dùng một lần | Routing theo path (mục 6). |
 | 3.1 — `/verify`, `/get-user-by-id` | `GET /admin/v1/auth/verify`, `GET /admin/v1/users/{uuid}`, thêm `GET /admin/v1/users?uuids=` | Đặt tên kiểu REST (A5). |
-| 8 — "Chạy toàn hệ thống bằng một lệnh" | Chạy trực tiếp từng thành phần theo README; Postgres/Redis từ `Plexo/infrastructure` | Chốt ở A6. |
-| 9.5 — Danh sách ứng dụng | Resource `extension-apps` lưu trong DB của `Admin_Service` | Chốt ở C5. |
+| 8 — "Chạy toàn hệ thống bằng một lệnh" | Chạy trực tiếp từng thành phần theo `docs/development.md`; Postgres/Redis từ `infrastructure/` của repo `plexo` | Chốt ở A6. |
+| 9.5 — Danh sách ứng dụng | Resource `extension-apps` lưu trong DB của `plexo-admin-service` | Chốt ở C5. |
 | — | Thêm **Redis**: phiên đăng nhập (Admin), trạng thái trận / hàng chờ (Caro) | Chốt ở B2, B8. |
-| 5.1 — "mọi service hiện tại" | `Notification_Service` refactor theo kiến trúc chung | Chốt ở A3. |
+| 5.1 — "mọi service hiện tại" | `plexo-notification-service` refactor theo kiến trúc chung | Chốt ở A3. |
 
 ---
 
 ## 1. Kiến trúc tổng thể
 
 ```
-                         plexo.com (cùng origin)                         api.plexo.com
-                ┌───────────────────────────────────────┐      ┌──────────────────────────────┐
- Người dùng ──▶ │ Traefik                               │      │ Traefik                      │
-                │  /games/caro/* ──▶ Caro_Game_UI :3000 │      │  /admin/*     ──▶ Admin_Service      :8000
-                │  /*            ──▶ Plexo_UI     :3000 │      │  /caro-game/* ──▶ Caro_Game_Service  :8000
-                └───────────────────────────────────────┘      │  /notification/* ─▶ Notification_Service :8000
-                                                               └──────────────────────────────┘
+                           plexo.com (cùng origin)                                   api.plexo.com
+                ┌──────────────────────────────────────────────┐      ┌──────────────────────────────────────────────────────┐
+ Người dùng ──▶ │ Traefik                                      │      │ Traefik                                              │
+                │  /games/caro/* ──▶ plexo-caro-game-ui  :3000 │      │  /admin/*        ──▶ plexo-admin-service        :8000 │
+                │  /*            ──▶ plexo-main-ui       :3000 │      │  /caro-game/*    ──▶ plexo-caro-game-service    :8000 │
+                └──────────────────────────────────────────────┘      │  /notification/* ──▶ plexo-notification-service :8000 │
+                                                                      └──────────────────────────────────────────────────────┘
                  Cookie plexo_session (httpOnly, Domain=.plexo.com) gửi kèm tới cả hai domain
 
-   Caro_Game_Service ──(network nội bộ)──▶ Admin_Service  : verify token, lấy User
-   Admin_Service     ──▶ Postgres (db: plexo_admin)     + Redis (prefix admin:)
-   Caro_Game_Service ──▶ Postgres (db: plexo_caro_game) + Redis (prefix caro:)
+   plexo-caro-game-service ──(network nội bộ)──▶ plexo-admin-service : verify token, lấy User
+   plexo-admin-service     ──▶ Postgres (db: plexo_admin)     + Redis (prefix admin:)
+   plexo-caro-game-service ──▶ Postgres (db: plexo_caro_game) + Redis (prefix caro:)
 ```
+
+> **Cập nhật**: domain thật là `plexo[-dev].thanhldt.site` (FE) / `api-plexo[-dev].thanhldt.site` (BE), cookie đặt ở domain `thanhldt.site`, tên cookie theo môi trường (`plexo_session` / `plexo_dev_session`); Traefik đứng sau Cloudflare Tunnel — xem `docs/architecture.md` mục 9.
 
 ### 1.1 Port chạy local
 
@@ -45,15 +47,15 @@ Chạy trực tiếp, không qua Traefik:
 
 | Thành phần | URL local |
 |---|---|
-| `Plexo_UI` | `http://localhost:3000` |
-| `Caro_Game_UI` | `http://localhost:3001/games/caro` |
-| `Notification_Service` | `http://localhost:8001/notification` |
-| `Admin_Service` | `http://localhost:8002/admin` |
-| `Caro_Game_Service` | `http://localhost:8003/caro-game` |
-| Postgres / Redis | `localhost:5432` / `localhost:6379` (từ `Plexo/infrastructure`) |
+| `plexo-main-ui` | `http://localhost:3000` |
+| `plexo-caro-game-ui` | `http://localhost:3001/games/caro` |
+| `plexo-notification-service` | `http://localhost:8001/notification` |
+| `plexo-admin-service` | `http://localhost:8002/admin` |
+| `plexo-caro-game-service` | `http://localhost:8003/caro-game` |
+| Postgres / Redis | `localhost:5432` / `localhost:6379` (từ `infrastructure/` của repo `plexo`) |
 
-- Cookie trên `localhost` **không phân biệt port**, nên cookie do `Admin_Service` (`:8002`) đặt sẽ được gửi tới cả `:3000`, `:3001`, `:8003` → luồng đăng nhập liên ứng dụng hoạt động y như production.
-- Ở local, `Plexo_UI` dùng `rewrites` của Next.js (pattern "multi-zones") để chuyển tiếp `/games/caro/*` sang `Caro_Game_UI` (`:3001`) khi biến `CARO_GAME_UI_DEV_URL` được đặt. Nhờ vậy ở local người dùng chỉ thao tác trên `localhost:3000`, giống hệt production. Trên production biến này để trống, Traefik lo routing.
+- Cookie trên `localhost` **không phân biệt port**, nên cookie do `plexo-admin-service` (`:8002`) đặt sẽ được gửi tới cả `:3000`, `:3001`, `:8003` → luồng đăng nhập liên ứng dụng hoạt động y như production.
+- Ở local, `plexo-main-ui` dùng `rewrites` của Next.js (pattern "multi-zones") để chuyển tiếp `/games/caro/*` sang `plexo-caro-game-ui` (`:3001`) khi biến `CARO_GAME_UI_DEV_URL` được đặt. Nhờ vậy ở local người dùng chỉ thao tác trên `localhost:3000`, giống hệt production. Trên production biến này để trống, Traefik lo routing.
 
 ---
 
@@ -72,10 +74,10 @@ Chạy trực tiếp, không qua Traefik:
 - **`internal/caro/`** (riêng Caro): domain thuần — bàn cờ, luật, bot — không IO, test độc lập.
 - **API có phiên bản**: handler trong `api/v1/` đăng ký dưới `<base_path>/v1`; `/health`, `/docs`, `/openapi.json` ở gốc `<base_path>`.
 
-### 2.2 Cây thư mục mẫu (`Caro_Game_Service`)
+### 2.2 Cây thư mục mẫu (`plexo-caro-game-service`)
 
 ```
-Caro_Game_Service/
+plexo-caro-game-service/
 ├── cmd/server/main.go           # Entry: đọc config → logger → app.New → app.Run (graceful shutdown)
 ├── config/config.json.example   # config.json thật không commit
 ├── common/                      # ── GIỐNG HỆT ở mọi service ──
@@ -102,7 +104,7 @@ Caro_Game_Service/
 ### 2.3 Các service khác
 
 ```
-Admin_Service/internal/
+plexo-admin-service/internal/
 ├── app/  config/
 ├── model/        user.go  extension_app.go  session.go
 ├── dto/          auth.go  user.go  extension_app.go
@@ -112,27 +114,28 @@ Admin_Service/internal/
 │   └── redis/    session.go
 └── api/v1/       v1.go  auth.go  user.go  extension_app.go
 
-Notification_Service/internal/   # Chưa có nghiệp vụ → chỉ app/ + config/ (HTTP server + /health)
+plexo-notification-service/internal/   # Chưa có nghiệp vụ → chỉ app/ + config/ (HTTP server + /health)
 ```
 
-- Trong `Admin_Service`, middleware `common/auth` dùng `Verifier` là chính `service.AuthService` (verify tại chỗ); ở các service khác `Verifier` là client gọi `Admin_Service`.
+- Trong `plexo-admin-service`, middleware `common/auth` dùng `Verifier` là chính `service.AuthService` (verify tại chỗ); ở các service khác `Verifier` là client gọi `plexo-admin-service`.
 
 ### 2.4 `config.json` (khung chung)
 
 ```json
 {
-  "app":      { "name": "caro-game-service", "env": "local" },
+  "app":      { "name": "plexo-caro-game-service", "env": "local" },
   "http":     { "port": 8003, "base_path": "/caro-game", "cors_allowed_origins": ["http://localhost:3000", "http://localhost:3001"] },
   "log":      { "level": "info", "format": "json", "file": "" },
-  "database": { "dsn": "postgres://caro_game:***@localhost:5432/plexo_caro_game?sslmode=disable", "auto_migrate": true },
-  "redis":    { "addr": "localhost:6379", "username": "caro", "password": "***", "db": 0 },
+  "database": { "host": "localhost", "port": 5432, "username": "user_plexo_caro_game", "password": "***", "name": "plexo_caro_game", "ssl_mode": "disable", "auto_migrate": true },
+  "redis":    { "addr": "localhost:6379", "username": "user_plexo", "password": "***", "db": 0 },
   "auth":     { "cookie_name": "plexo_session", "admin_api_key": "***" },
   "services": { "admin": { "base_url": "http://localhost:8002/admin", "timeout": "3s" } }
 }
 ```
 
-- Mục nào service không dùng thì bỏ (ví dụ `Notification_Service` không có `database`, `redis`).
-- Phần riêng: `Admin_Service` có thêm `auth.cookie_domain`, `auth.cookie_secure`, `auth.session_idle_ttl`, `auth.session_max_age`, `seed.dev_users`; `Caro_Game_Service` có thêm `auth.cookie_name`, `services.admin` (`base_url`, `timeout`) và `game` (`board_size`, `win_length`, `block_both_ends`, `turn_timeout`, `state_ttl`; bước 6 thêm `room_ttl`).
+- Mục nào service không dùng thì bỏ (ví dụ `plexo-notification-service` không có `database`, `redis`).
+- **Cập nhật** (2026-12-02 → 2026-12-07): `database` khai báo từng trường thay cho chuỗi `dsn` (`plexo-common/database` tự ghép DSN); Redis dùng chung ACL user `user_plexo`; secret trong file mẫu ghi placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` — xem `docs/architecture.md` mục 8, 11 và `docs/deployment.md`.
+- Phần riêng: `plexo-admin-service` có thêm `auth.cookie_domain`, `auth.cookie_secure`, `auth.session_idle_ttl`, `auth.session_max_age`, `seed.dev_users`; `plexo-caro-game-service` có thêm `auth.cookie_name`, `services.admin` (`base_url`, `timeout`) và `game` (`board_size`, `win_length`, `block_both_ends`, `turn_timeout`, `state_ttl`; bước 6 thêm `room_ttl`).
 - `log.file`: nếu đặt (ví dụ `/app/tmp/console.log`) thì ghi thêm ra file — giữ tương thích với volume `tmp` đang mount trong compose.
 - `database.auto_migrate: true` → chạy migration khi khởi động.
 
@@ -187,7 +190,7 @@ Mã lỗi nghiệp vụ theo dạng `<MODULE>_<LỖI>`, liệt kê ở mục 5.
 - **Redis 8**: phiên đăng nhập (TTL tự nhiên), trạng thái trận đang chơi, hàng chờ, phòng chờ.
   - Bật AOF để restart Redis không làm mất phiên đăng nhập / trận đang chơi.
 
-### 3.2 Bố trí trong `Plexo/infrastructure`
+### 3.2 Bố trí trong `infrastructure/` của repo `plexo`
 
 - Thêm `plexo-postgres` và `plexo-redis` vào `infrastructure/docker-compose.yaml`, mở port cho local.
 - `infrastructure/postgres/init/*.sql`: tạo database + user cho từng service (file thật chứa mật khẩu → không commit; commit file `.example`).
@@ -199,10 +202,12 @@ Mã lỗi nghiệp vụ theo dạng `<MODULE>_<LỖI>`, liệt kê ở mục 5.
 
 | Service | Postgres database / user | Redis user / prefix |
 |---|---|---|
-| `Admin_Service` | `plexo_admin` / `admin` | `admin` / `admin:` |
-| `Caro_Game_Service` | `plexo_caro_game` / `caro_game` | `caro` / `caro:` |
+| `plexo-admin-service` | `plexo_admin` / `admin` | `admin` / `admin:` |
+| `plexo-caro-game-service` | `plexo_caro_game` / `caro_game` | `caro` / `caro:` |
 
-### 3.3 Schema `Admin_Service` (`plexo_admin`)
+> **Cập nhật** (2026-12-03): không còn file init SQL / ACL mẫu. Container đặt theo stack (`<STACK_NAME>-postgres`, `<STACK_NAME>-redis`); `scripts/setup-stack.sh` tạo user / database Postgres và ACL user Redis từ khối `database` / `redis` trong config của từng service. Tài khoản hiện tại: Postgres `user_plexo_admin` / `user_plexo_caro_game` (database giữ nguyên), Redis dùng chung `user_plexo` (`~* &* +@all -@dangerous`), prefix key giữ nguyên `admin:` / `caro:` — xem `docs/architecture.md` mục 11, `docs/deployment.md`.
+
+### 3.3 Schema `plexo-admin-service` (`plexo_admin`)
 
 ```sql
 CREATE TABLE users (
@@ -241,12 +246,12 @@ CREATE TABLE extension_apps (
 - Lưu **hash** của token làm key → lộ dữ liệu Redis không lộ token.
 - `user_sessions` phục vụ "đăng xuất mọi thiết bị" sau này.
 
-### 3.4 Schema `Caro_Game_Service` (`plexo_caro_game`)
+### 3.4 Schema `plexo-caro-game-service` (`plexo_caro_game`)
 
 ```sql
 CREATE TABLE players (
   uuid       uuid PRIMARY KEY,
-  user_uuid  uuid        NOT NULL UNIQUE,         -- tham chiếu Admin_Service
+  user_uuid  uuid        NOT NULL UNIQUE,         -- tham chiếu plexo-admin-service
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -299,20 +304,20 @@ CREATE TABLE match_moves (
 ### 4.1 Thiết kế token / phiên
 
 - Token: 32 byte ngẫu nhiên (`crypto/rand`), mã hóa base64url. Không chứa thông tin, chỉ là khóa tra phiên trong Redis.
-- Cookie do `Admin_Service` đặt khi login:
+- Cookie do `plexo-admin-service` đặt khi login:
   - Tên `plexo_session`, `HttpOnly`, `SameSite=Lax`, `Path=/`.
   - `Secure` và `Domain=.plexo.com` trên production (từ config); để trống ở local (cookie gắn với `localhost`).
 - Service nhận token từ **cookie** hoặc header **`Authorization: Bearer <token>`** (dùng khi service gọi service, khi FE render phía server, hoặc Postman).
 - Chống CSRF: `SameSite=Lax` + CORS chỉ cho phép đúng các origin trong config (kèm `credentials`) + API ghi chỉ nhận `application/json`.
 - `returnTo` khi chuyển hướng đăng nhập chỉ chấp nhận **đường dẫn tương đối** (bắt đầu bằng `/`, không bắt đầu bằng `//`) → chống open redirect.
 
-### 4.2 Luồng 1 — Đăng nhập tại `Plexo_UI`
+### 4.2 Luồng 1 — Đăng nhập tại `plexo-main-ui`
 
 ```mermaid
 sequenceDiagram
   actor U as Người dùng
-  participant P as Plexo_UI
-  participant A as Admin_Service
+  participant P as plexo-main-ui
+  participant A as plexo-admin-service
   participant DB as Postgres (admin)
   participant R as Redis
   U->>P: Mở /login, nhập username + password
@@ -324,15 +329,15 @@ sequenceDiagram
   P->>U: Chuyển tới returnTo (nếu hợp lệ) hoặc /
 ```
 
-### 4.3 Luồng 2 & 4 — Từ `Plexo_UI` sang Caro, lần đầu vào game
+### 4.3 Luồng 2 & 4 — Từ `plexo-main-ui` sang Caro, lần đầu vào game
 
 ```mermaid
 sequenceDiagram
   actor U as Người dùng
-  participant P as Plexo_UI
-  participant C as Caro_Game_UI
-  participant G as Caro_Game_Service
-  participant A as Admin_Service
+  participant P as plexo-main-ui
+  participant C as plexo-caro-game-ui
+  participant G as plexo-caro-game-service
+  participant A as plexo-admin-service
   participant GDB as Postgres (caro)
   U->>P: Bấm "Caro" trong danh sách ứng dụng (path /games/caro)
   P->>C: Điều hướng cùng origin, cookie tự gửi kèm
@@ -344,14 +349,14 @@ sequenceDiagram
   C-->>U: Hiển thị sảnh game ở trạng thái đã đăng nhập
 ```
 
-### 4.4 Luồng 3 — Vào `Caro_Game_UI` khi chưa đăng nhập
+### 4.4 Luồng 3 — Vào `plexo-caro-game-ui` khi chưa đăng nhập
 
 ```mermaid
 sequenceDiagram
   actor U as Người dùng
-  participant C as Caro_Game_UI
-  participant G as Caro_Game_Service
-  participant P as Plexo_UI
+  participant C as plexo-caro-game-ui
+  participant G as plexo-caro-game-service
+  participant P as plexo-main-ui
   U->>C: GET /games/caro/history
   C->>G: [Server Component] GET /caro-game/v1/me
   G-->>C: 401 AUTH_UNAUTHENTICATED
@@ -367,8 +372,8 @@ sequenceDiagram
 sequenceDiagram
   actor X as Người chơi 1
   actor O as Người chơi 2
-  participant G as Caro_Game_Service
-  participant A as Admin_Service
+  participant G as plexo-caro-game-service
+  participant A as plexo-admin-service
   participant R as Redis
   participant GDB as Postgres (caro)
   X->>G: WebSocket /caro-game/v1/ws (cookie)
@@ -401,7 +406,7 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor X as Người chơi
-  participant G as Caro_Game_Service
+  participant G as plexo-caro-game-service
   participant B as Bot (trong service)
   participant R as Redis
   participant GDB as Postgres (caro)
@@ -423,10 +428,10 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   actor U as Người dùng
-  participant P as Plexo_UI / Caro_Game_UI
-  participant A as Admin_Service
+  participant P as plexo-main-ui / plexo-caro-game-ui
+  participant A as plexo-admin-service
   participant R as Redis
-  participant G as Caro_Game_Service
+  participant G as plexo-caro-game-service
   U->>P: Bấm Đăng xuất
   P->>A: POST /admin/v1/auth/logout (cookie)
   A->>R: DEL admin:session:<hash>, SREM user_sessions
@@ -447,7 +452,7 @@ API nghiệp vụ nằm dưới `/<prefix>/v1`. Mọi service có thêm `GET /<p
 
 Cột **Auth**: `—` không yêu cầu · `Session` cookie hoặc Bearer · `AdminKey` header `X-Admin-Key`.
 
-### 5.1 `Admin_Service` (`/admin`)
+### 5.1 `plexo-admin-service` (`/admin`)
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
@@ -478,7 +483,7 @@ type ExtensionAppInput = Omit<ExtensionApp, "uuid">;
 
 Mã lỗi: `AUTH_INVALID_CREDENTIALS` (401), `USER_USERNAME_TAKEN` (409), `USER_NOT_FOUND` (404), `EXTENSION_APP_NOT_FOUND` (404), `EXTENSION_APP_CODE_TAKEN` (409).
 
-### 5.2 `Caro_Game_Service` (`/caro-game`)
+### 5.2 `plexo-caro-game-service` (`/caro-game`)
 
 | Method | Path | Auth | Request | Response |
 |---|---|---|---|---|
@@ -518,7 +523,7 @@ type StatsOverview = {
 
 Mã lỗi: `MATCH_NOT_FOUND`, `MATCH_NOT_YOUR_TURN`, `MATCH_CELL_OCCUPIED`, `MATCH_OUT_OF_BOUNDS`, `MATCH_STALE_STATE`, `MATCH_ALREADY_ENDED`, `PLAYER_ALREADY_IN_MATCH`, `PLAYER_ALREADY_IN_QUEUE`, `ROOM_NOT_FOUND`, `ROOM_SELF_JOIN`.
 
-### 5.3 `Notification_Service` (`/notification`)
+### 5.3 `plexo-notification-service` (`/notification`)
 
 Chỉ có `GET /notification/health`.
 
@@ -531,7 +536,7 @@ Chỉ có `GET /notification/health`.
 - Endpoint: `GET /caro-game/v1/ws` (local: `ws://localhost:8003/caro-game/v1/ws`; production: `wss://api.plexo.com/caro-game/v1/ws`).
 - Trình duyệt tự gửi cookie khi mở WebSocket (cùng site). Server **trước khi upgrade**:
   1. Kiểm tra header `Origin` nằm trong `cors_allowed_origins` (chống Cross-Site WebSocket Hijacking).
-  2. Verify token với `Admin_Service`. Lỗi → trả HTTP 401, không upgrade.
+  2. Verify token với `plexo-admin-service`. Lỗi → trả HTTP 401, không upgrade.
 - Sau khi kết nối: verify lại **mỗi nước đi** và **mỗi 60 giây**. Thất bại → gửi `error {code: "AUTH_UNAUTHENTICATED"}` rồi đóng với close code `4401`.
 - Server gửi WebSocket ping mỗi 20 giây; không nhận pong trong 10 giây → coi là mất kết nối.
 - Một user có thể mở nhiều tab: mọi kết nối của user đều nhận sự kiện của trận. Mỗi user chỉ có **một trận đang chơi** tại một thời điểm.
@@ -613,10 +618,10 @@ Mọi message là JSON text frame:
 - **i18n**: `messages/vi.json`, `messages/en.json`; locale lưu ở cookie `NEXT_LOCALE` (mặc định `vi`). Hai app cùng origin nên **dùng chung lựa chọn ngôn ngữ**.
 - **Dark mode**: `next-themes` (class strategy). Cũng dùng chung giữa hai app (cùng origin → cùng `localStorage`).
 - **Component dùng chung** (atoms…) bị lặp ở hai repo trong phase 1 (spec không cho tạo thư mục `shared/`). Đã chấp nhận; có thể tách thành package UI chung sau này.
-- **Biến `NEXT_PUBLIC_*`** được gắn vào lúc build → image Docker gắn với một môi trường. Chấp nhận ở phase 1 (chỉ chạy local); ghi chú để xử lý khi deploy.
+- **Biến `NEXT_PUBLIC_*`** được gắn vào lúc build → image Docker gắn với một môi trường. Chấp nhận ở phase 1 (chỉ chạy local); ghi chú để xử lý khi deploy. **Cập nhật**: CI build image riêng cho dev / prod, truyền build-arg từ Variables `DEV_NEXT_PUBLIC_*` / `PROD_NEXT_PUBLIC_*` (`docs/deployment.md`).
 - Mỗi feature có thể có thêm `schemas.ts` (schema `yup` cho form) ngoài `api.ts`, `queries.ts`, `types.ts`.
 
-### 7.2 `Plexo_UI`
+### 7.2 `plexo-main-ui`
 
 **Route**
 
@@ -632,7 +637,7 @@ Mọi message là JSON text frame:
 **Cây thư mục**
 
 ```
-Plexo_UI/
+plexo-main-ui/
 ├── messages/            vi.json  en.json
 ├── public/
 ├── src/
@@ -685,7 +690,7 @@ ADMIN_API_INTERNAL_URL=http://localhost:8002/admin   # dùng khi render phía se
 CARO_GAME_UI_DEV_URL=http://localhost:3001           # chỉ dùng ở local (rewrites)
 ```
 
-### 7.3 `Caro_Game_UI` (`basePath: /games/caro`)
+### 7.3 `plexo-caro-game-ui` (`basePath: /games/caro`)
 
 **Route** (đường dẫn đầy đủ có tiền tố `/games/caro`)
 
@@ -702,7 +707,7 @@ CARO_GAME_UI_DEV_URL=http://localhost:3001           # chỉ dùng ở local (re
 **Cây thư mục**
 
 ```
-Caro_Game_UI/
+plexo-caro-game-ui/
 ├── messages/            vi.json  en.json
 ├── src/
 │   ├── app/
@@ -727,7 +732,7 @@ Caro_Game_UI/
 │   │   ├── history/         api.ts  queries.ts  types.ts
 │   │   │   ├── hooks/       useReplay.ts
 │   │   │   └── components/  HistoryList.tsx  ReplayView.tsx
-│   │   └── preferences/     (giống Plexo_UI)
+│   │   └── preferences/     (giống plexo-main-ui)
 │   ├── hooks/               useMediaQuery.ts
 │   ├── lib/                 api-client.ts  env.ts  cn.ts  constants.ts  query-client.ts
 │   │   ├── i18n/
@@ -766,7 +771,7 @@ CARO_GAME_API_INTERNAL_URL=http://localhost:8003/caro-game # dùng khi render ph
 | 2 | Luật Caro | 15×15, ≥ 5 liên tiếp thắng, không áp dụng chặn hai đầu (có sẵn trong code, tắt). Hòa khi đầy bàn. |
 | 3 | Bot | 1 mức (`normal`), heuristic; interface `Bot` cho phép thêm mức. |
 | 4 | Chơi online | Hàng chờ ngẫu nhiên + phòng bằng mã. 30 giây / lượt, hết giờ thua. Có đầu hàng. |
-| 5 | Danh sách ứng dụng | Resource `extension-apps` trong `Admin_Service`; đọc cần đăng nhập, ghi cần `X-Admin-Key`. |
+| 5 | Danh sách ứng dụng | Resource `extension-apps` trong `plexo-admin-service`; đọc cần đăng nhập, ghi cần `X-Admin-Key`. |
 | 6 | Bảo vệ API thống kê | Cần đăng nhập, chỉ số liệu tổng hợp; gom trong module `stats` (`/caro-game/v1/stats/*`) để sau gắn phân quyền. |
 | 7 | Logout | Có hiệu lực ngay ở mọi app (phiên server-side + cookie chung). Giới hạn với WS đang mở: mục 4.7. |
 
@@ -774,12 +779,12 @@ CARO_GAME_API_INTERNAL_URL=http://localhost:8003/caro-game # dùng khi render ph
 
 ## 9. Thay đổi ở repository hiện có (thực hiện ở bước 1)
 
-- **`Plexo`**
-  - `infrastructure/`: thêm Postgres + Redis (kèm file init / ACL dạng `.example`); tách `TRAEFIK_DOMAIN` thành domain FE và domain API.
-  - `service/`: thêm 4 service mới vào `docker-compose.yaml` (theo pattern hiện có, Caro_Game_UI có router ưu tiên cao hơn Plexo_UI cho `/games/caro`); **không chạy deploy**.
-  - `README.md`: kiến trúc, hướng dẫn chạy local từng thành phần.
-- **`Notification_Service`**: refactor theo mục 2 (cấu trúc, `common/`, slog, `/health`), Dockerfile + CI theo mục 2.6.
-- **`.claude/CLAUDE.md`**: thêm 4 repository vào bảng mục 2; bổ sung quy ước được duyệt từ tài liệu này vào mục 6.
+- **`plexo`**
+  - `infrastructure/`: thêm Postgres + Redis (kèm file init / ACL dạng `.example` — **Cập nhật**: đã thay bằng `scripts/setup-stack.sh`, xem mục 3.2); tách `TRAEFIK_DOMAIN` thành domain FE và domain API.
+  - `service/`: thêm 4 service mới vào `docker-compose.yaml` (theo pattern hiện có, plexo-caro-game-ui có router ưu tiên cao hơn plexo-main-ui cho `/games/caro`); **không chạy deploy**.
+  - `README.md`: kiến trúc, hướng dẫn chạy local từng thành phần (**Cập nhật**: nay tách thành `docs/architecture.md`, `docs/development.md`).
+- **`plexo-notification-service`**: refactor theo mục 2 (cấu trúc, `common/`, slog, `/health`), Dockerfile + CI theo mục 2.6.
+- **`.claude/CLAUDE.md`**: thêm 4 repository vào bảng mục 2; bổ sung quy ước được duyệt từ tài liệu này vào mục 6 (**Cập nhật**: quy ước nay nằm ở `docs/architecture.md` phần B).
 
 ---
 

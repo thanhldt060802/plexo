@@ -1,6 +1,6 @@
 # PHASE 1 — Nền tảng hệ sinh thái Plexo & Game Caro
 
-> **Lưu trữ** — ảnh chụp tại thời điểm Phase 1, không cập nhật theo thay đổi sau này (tham chiếu tới `CLAUDE.md` mục 6, `Plexo/README.md`, `Plexo/infrastructure`… là bố cục cũ). Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`; khi mâu thuẫn, `docs/` thắng.
+> **Lưu trữ** — tài liệu của Phase 1, giữ nội dung như lúc duyệt; tên repo / thư mục / đường dẫn và tham chiếu tài liệu đã cập nhật đến **2026-12-07** (repo `plexo`, `plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`), chỗ thiết kế đã thay đổi về sau có ghi chú **Cập nhật**. Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`, tồn đọng `docs/backlog.md`; khi mâu thuẫn, `docs/` thắng.
 
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md` của workspace Plexo. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 
@@ -21,10 +21,10 @@
 
 | Repository | Loại | Vai trò |
 |---|---|---|
-| `Admin_Service` | BE (Go) | Quản lý User dùng chung, xác thực (login / logout / verify), và các resource dùng chung phát sinh sau này. |
-| `Caro_Game_Service` | BE (Go) | Quản lý phiên chơi, tham chiếu User, lịch sử trận, bot, matchmaking, API thống kê. |
-| `Plexo_UI` | FE (Next.js) | Giao diện ứng dụng chính. Phase 1 gồm: login, logout, danh sách ứng dụng mở rộng (hiện chỉ có Caro). |
-| `Caro_Game_UI` | FE (Next.js) | Giao diện game Caro. |
+| `plexo-admin-service` | BE (Go) | Quản lý User dùng chung, xác thực (login / logout / verify), và các resource dùng chung phát sinh sau này. |
+| `plexo-caro-game-service` | BE (Go) | Quản lý phiên chơi, tham chiếu User, lịch sử trận, bot, matchmaking, API thống kê. |
+| `plexo-main-ui` | FE (Next.js) | Giao diện ứng dụng chính. Phase 1 gồm: login, logout, danh sách ứng dụng mở rộng (hiện chỉ có Caro). |
+| `plexo-caro-game-ui` | FE (Next.js) | Giao diện game Caro. |
 
 Sau khi tên và kiến trúc được duyệt ở **Checkpoint 1** (mục 7), cập nhật bảng repository trong `.claude/CLAUDE.md` theo quy trình ở mục 3 của file đó.
 
@@ -33,27 +33,27 @@ Sau khi tên và kiến trúc được duyệt ở **Checkpoint 1** (mục 7), c
 ## 2. Kiến trúc tổng thể
 
 ```
-                 ┌──────────────┐   login/logout   ┌─────────────────┐
-   Người dùng ─▶ │  Plexo_UI    │ ───────────────▶ │  Admin_Service  │
-                 └──────┬───────┘                  │  (User + Auth)  │
-                        │ chuyển sang app          └────────▲────────┘
-                        │ kèm thông tin đăng nhập           │ /verify
-                        ▼                                   │ /get-user-by-id
-                 ┌──────────────┐  REST + realtime ┌────────┴────────┐
-                 │ Caro_Game_UI │ ───────────────▶ │Caro_Game_Service│
-                 └──────────────┘                  └─────────────────┘
+                 ┌─────────────────────┐   login/logout   ┌─────────────────────────┐
+   Người dùng ─▶ │    plexo-main-ui    │ ───────────────▶ │   plexo-admin-service   │
+                 └──────────┬──────────┘                  │      (User + Auth)      │
+                            │ chuyển sang app             └────────────▲────────────┘
+                            │ kèm thông tin đăng nhập                  │ /verify
+                            ▼                                          │ /get-user-by-id
+                 ┌─────────────────────┐ REST + realtime  ┌────────────┴────────────┐
+                 │ plexo-caro-game-ui  │ ───────────────▶ │ plexo-caro-game-service │
+                 └─────────────────────┘                  └─────────────────────────┘
 ```
 
 **Nguyên tắc:**
 - **Mỗi service một database độc lập.** Không service nào đọc trực tiếp database của service khác. Mọi trao đổi dữ liệu đi qua API.
-- `Admin_Service` là **nguồn sự thật duy nhất** về thông tin User.
+- `plexo-admin-service` là **nguồn sự thật duy nhất** về thông tin User.
 - Các service khác chỉ lưu **tham chiếu** (`user_uuid`) cùng dữ liệu nghiệp vụ của riêng mình.
 
 ---
 
 ## 3. Yêu cầu chi tiết
 
-### 3.1 `Admin_Service`
+### 3.1 `plexo-admin-service`
 
 **User**
 - Quản lý User dùng chung cho toàn hệ sinh thái. User đăng nhập ở một ứng dụng thì khi chuyển sang ứng dụng khác không phải tạo lại tài khoản hay đăng nhập lại.
@@ -67,15 +67,15 @@ Sau khi tên và kiến trúc được duyệt ở **Checkpoint 1** (mục 7), c
 
 **Mở rộng sau này:** cấu trúc code phải dễ thêm các resource dùng chung khác.
 
-### 3.2 `Caro_Game_Service`
+### 3.2 `plexo-caro-game-service`
 
 **Tham chiếu User**
-- Lần đầu một User đã đăng nhập vào game Caro, service tạo một bản ghi tham chiếu (`user_uuid` từ `Admin_Service`) trong database của mình.
+- Lần đầu một User đã đăng nhập vào game Caro, service tạo một bản ghi tham chiếu (`user_uuid` từ `plexo-admin-service`) trong database của mình.
 - Mọi dữ liệu game của User (trận đấu, kết quả, thống kê) gắn với tham chiếu này để dễ truy vết và báo cáo.
 
 **Lấy thông tin User (cross-service)**
-- Cần thông tin đầy đủ của User đang đăng nhập (để hiển thị trên UI) → gọi `/verify` của `Admin_Service` bằng token của request.
-- Cần thông tin của User khác (ví dụ đối thủ, User trong lịch sử trận) → lấy `user_uuid` rồi gọi `/get-user-by-id` của `Admin_Service`.
+- Cần thông tin đầy đủ của User đang đăng nhập (để hiển thị trên UI) → gọi `/verify` của `plexo-admin-service` bằng token của request.
+- Cần thông tin của User khác (ví dụ đối thủ, User trong lịch sử trận) → lấy `user_uuid` rồi gọi `/get-user-by-id` của `plexo-admin-service`.
 
 **Gameplay**
 - Quản lý phiên chơi (session / trận đấu).
@@ -91,16 +91,16 @@ Sau khi tên và kiến trúc được duyệt ở **Checkpoint 1** (mục 7), c
 - Expose API xem thông tin và thống kê (số trận, số người chơi, kết quả…), phục vụ giao diện Admin giám sát sau này.
 - Phase này **không làm** giao diện Admin.
 
-### 3.3 `Plexo_UI`
+### 3.3 `plexo-main-ui`
 
 - **Login**, **Logout**.
-- **Danh sách ứng dụng mở rộng**: phase này chỉ có game Caro. Bấm vào thì chuyển sang `Caro_Game_UI` ở trạng thái đã đăng nhập.
+- **Danh sách ứng dụng mở rộng**: phase này chỉ có game Caro. Bấm vào thì chuyển sang `plexo-caro-game-ui` ở trạng thái đã đăng nhập.
 - Chat, bạn bè, bài viết, video, gán ứng dụng… là tính năng tương lai, **không làm** ở phase này.
 
-### 3.4 `Caro_Game_UI`
+### 3.4 `plexo-caro-game-ui`
 
 - Giao diện chơi Caro: **chơi với bot**, **chơi online ghép với người**, **lịch sử trận đấu**.
-- Truy cập khi **chưa đăng nhập** → chuyển hướng sang `Plexo_UI` để đăng nhập → quay lại `Caro_Game_UI` ở trạng thái đã đăng nhập và được liên kết User (mục 3.2).
+- Truy cập khi **chưa đăng nhập** → chuyển hướng sang `plexo-main-ui` để đăng nhập → quay lại `plexo-caro-game-ui` ở trạng thái đã đăng nhập và được liên kết User (mục 3.2).
 
 ---
 
@@ -108,11 +108,11 @@ Sau khi tên và kiến trúc được duyệt ở **Checkpoint 1** (mục 7), c
 
 Claude Code mô tả chi tiết các luồng này (kèm sơ đồ tuần tự) ở Checkpoint 1.
 
-1. **Đăng nhập tại `Plexo_UI`** → `Admin_Service` trả token → `Plexo_UI` lưu phiên.
-2. **Chuyển từ `Plexo_UI` sang `Caro_Game_UI`** → `Caro_Game_UI` nhận được trạng thái đăng nhập.
+1. **Đăng nhập tại `plexo-main-ui`** → `plexo-admin-service` trả token → `plexo-main-ui` lưu phiên.
+2. **Chuyển từ `plexo-main-ui` sang `plexo-caro-game-ui`** → `plexo-caro-game-ui` nhận được trạng thái đăng nhập.
    - Nêu rõ cách truyền thông tin đăng nhập giữa hai ứng dụng (khác origin / port). **Không truyền token dài hạn qua query string.** Ví dụ, có thể dùng mã dùng một lần rồi đổi lấy token.
-3. **Truy cập `Caro_Game_UI` khi chưa đăng nhập** → chuyển sang `Plexo_UI` kèm địa chỉ quay lại → đăng nhập → quay về.
-4. **Lần đầu vào game** → `Caro_Game_Service` tạo tham chiếu User.
+3. **Truy cập `plexo-caro-game-ui` khi chưa đăng nhập** → chuyển sang `plexo-main-ui` kèm địa chỉ quay lại → đăng nhập → quay về.
+4. **Lần đầu vào game** → `plexo-caro-game-service` tạo tham chiếu User.
 5. **Chơi online**: ghép cặp → tạo trận → trao đổi nước đi → kết thúc trận → lưu lịch sử.
 6. **Chơi với bot**: tạo trận → người đi → bot đi → kết thúc trận → lưu lịch sử.
 7. **Logout** → phiên vô hiệu ở mọi ứng dụng (hoặc nêu rõ giới hạn nếu không làm được ở phase này).
@@ -147,7 +147,7 @@ Claude Code **tự đề xuất** cấu trúc project Go (ở Checkpoint 1) theo
 
 ---
 
-## 6. Tiêu chuẩn Frontend (áp dụng cho `Plexo_UI` và `Caro_Game_UI`)
+## 6. Tiêu chuẩn Frontend (áp dụng cho `plexo-main-ui` và `plexo-caro-game-ui`)
 
 ### 6.1 Công nghệ (bắt buộc)
 
@@ -215,16 +215,16 @@ Trình bày:
 
 ### Các bước triển khai (sau khi duyệt)
 1. Khởi tạo 4 repository và cấu hình chung (lint, format, env, Dockerfile, docker-compose). Cập nhật `.claude/CLAUDE.md`.
-2. `Admin_Service`: User + login / logout / verify / get-user-by-id.
-3. `Plexo_UI`: khởi tạo (lint / prettier / tailwind / i18n / react-query), login, logout, danh sách ứng dụng.
-4. `Caro_Game_Service`: tham chiếu User, logic Caro, chơi với bot, lịch sử trận.
-5. `Caro_Game_UI`: luồng đăng nhập qua `Plexo_UI`, chơi với bot, lịch sử trận.
+2. `plexo-admin-service`: User + login / logout / verify / get-user-by-id.
+3. `plexo-main-ui`: khởi tạo (lint / prettier / tailwind / i18n / react-query), login, logout, danh sách ứng dụng.
+4. `plexo-caro-game-service`: tham chiếu User, logic Caro, chơi với bot, lịch sử trận.
+5. `plexo-caro-game-ui`: luồng đăng nhập qua `plexo-main-ui`, chơi với bot, lịch sử trận.
 6. Chơi online: matchmaking + realtime (BE và FE).
-7. API thống kê của `Caro_Game_Service`.
+7. API thống kê của `plexo-caro-game-service`.
 8. Kiểm thử tích hợp toàn luồng trên local.
 9. Tài liệu (mục 8).
 
-Sau mỗi bước, báo cáo theo mục 8 của `.claude/CLAUDE.md` và **chờ xác nhận** trước khi sang bước tiếp theo.
+Sau mỗi bước, báo cáo theo mục 7 của `.claude/CLAUDE.md` và **chờ xác nhận** trước khi sang bước tiếp theo.
 
 ### Kiểm tra sau mỗi bước
 - **FE:** `pnpm tsc --noEmit`, `pnpm lint`, `pnpm build`. Phải sạch lỗi.
@@ -235,14 +235,14 @@ Sau mỗi bước, báo cáo theo mục 8 của `.claude/CLAUDE.md` và **chờ 
 ## 8. Tiêu chí hoàn thành (Definition of Done)
 
 - [ ] Chạy được toàn hệ thống ở local bằng một lệnh theo hướng dẫn.
-- [ ] Đăng nhập ở `Plexo_UI` → mở Caro → vào game không cần đăng nhập lại.
-- [ ] Mở `Caro_Game_UI` khi chưa đăng nhập → được chuyển sang đăng nhập → quay lại đúng game.
+- [ ] Đăng nhập ở `plexo-main-ui` → mở Caro → vào game không cần đăng nhập lại.
+- [ ] Mở `plexo-caro-game-ui` khi chưa đăng nhập → được chuyển sang đăng nhập → quay lại đúng game.
 - [ ] Chơi trọn một trận với bot. Chơi trọn một trận online giữa hai trình duyệt.
 - [ ] Lịch sử trận hiển thị đúng. API thống kê trả về số liệu đúng.
 - [ ] Mọi bước kiểm tra ở mục 7 đều sạch.
 - [ ] Mỗi repo có `README`: cách chạy, cấu trúc thư mục, quy tắc kiến trúc (với FE: quy tắc atomic), để người và Claude về sau làm theo đúng chuẩn.
-- [ ] Tài liệu kiến trúc trong repo `Plexo` và bảng repository trong `.claude/CLAUDE.md` đã cập nhật.
-- [ ] Các quy ước đã chốt được ghi vào mục "Quy ước đã thống nhất" của `.claude/CLAUDE.md`.
+- [ ] Tài liệu kiến trúc trong repo `plexo` và bảng repository trong `.claude/CLAUDE.md` đã cập nhật.
+- [ ] Các quy ước đã chốt được ghi vào mục "Quy ước đã thống nhất" của `.claude/CLAUDE.md` (**Cập nhật**: quy ước nay nằm ở `docs/architecture.md` phần B).
 
 ---
 
@@ -252,7 +252,7 @@ Sau mỗi bước, báo cáo theo mục 8 của `.claude/CLAUDE.md` và **chờ 
 2. **Luật Caro**: kích thước bàn cờ? Thắng khi đủ 5 quân liên tiếp, hay áp dụng luật chặn hai đầu?
 3. **Bot**: một mức độ hay nhiều mức độ khó?
 4. **Chơi online**: ghép ngẫu nhiên theo hàng chờ, mời bạn bằng mã phòng, hay cả hai? Có giới hạn thời gian mỗi nước không?
-5. **Danh sách ứng dụng mở rộng** trên `Plexo_UI`: cấu hình tĩnh, hay lưu thành resource trong `Admin_Service`?
+5. **Danh sách ứng dụng mở rộng** trên `plexo-main-ui`: cấu hình tĩnh, hay lưu thành resource trong `plexo-admin-service`?
 6. **API thống kê**: phase này chưa có authorization, vậy bảo vệ các API này thế nào (tạm thời chỉ yêu cầu đăng nhập, hay chỉ mở nội bộ)?
 7. **Logout**: đăng xuất ở một ứng dụng có cần đăng xuất ở mọi ứng dụng ngay lập tức không?
 

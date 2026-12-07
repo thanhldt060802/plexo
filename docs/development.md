@@ -21,11 +21,11 @@ bash scripts/setup-stack.sh local src/plexo-admin-service/config/config.json src
 
 Script (chạy lại được, thứ gì đã có thì giữ nguyên):
 
-- tạo `infrastructure/.env` (`STACK_NAME=plexo-local`, port 5432 / 6379) nếu chưa có;
-- tạo `config/config.json` của từng repo từ `config.json.example` nếu chưa có (giá trị `change-me…` được điền secret, Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env` — file mẫu đổi thì xóa `config.json` rồi chạy lại, secret giữ nguyên;
+- tạo `infrastructure/.env` từ `infrastructure/.env.local.example` (`STACK_NAME=plexo-local`, port 5432 / 6379) nếu chưa có;
+- tạo `config/config.json` của từng repo từ `config.json.example` nếu chưa có (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env` — file mẫu đổi thì xóa `config.json` rồi chạy lại, secret giữ nguyên;
 - bật `postgres` + `redis` (không cần Traefik / cloudflared), tạo user / database Postgres và ACL user Redis theo khối `database` / `redis` của các config.
 
-Luôn truyền đủ `config.json` của các repo BE (secret của repo không được truyền sẽ bị bỏ khỏi file lưu). Thêm repo BE mới có database: thêm đường dẫn `config.json` của nó vào lệnh trên rồi chạy lại. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
+Truyền `config.json` của mọi repo BE có database / Redis (repo không được truyền thì không được tạo config / tài khoản; secret của nó vẫn giữ trong file lưu). Thêm repo BE mới có database: thêm đường dẫn `config.json` của nó vào lệnh trên rồi chạy lại. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 
 ## 2. Backend
 

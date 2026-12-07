@@ -46,7 +46,7 @@ services:
       - stack
 
   # Thêm ứng dụng mới: copy một khối ở trên, đổi tên / image / PathPrefix / tên router,
-  # thêm biến <TÊN>_IMAGE_TAG vào .env.example (và .env trên server).
+  # thêm biến PLEXO_<REPO>_IMAGE_TAG vào .env.<env>.example (và .env trên server).
 
 networks:
   stack:

@@ -19,7 +19,7 @@
         "host": "postgres",
         "port": 5432,
         "username": "user_plexo_admin",
-        "password": "change-me",
+        "password": "{private.service.plexo-admin-service.database.user_plexo_admin.password}",
         "name": "plexo_admin",
         "ssl_mode": "disable",
         "auto_migrate": true
@@ -27,7 +27,7 @@
     "redis": {
         "addr": "redis:6379",
         "username": "user_plexo",
-        "password": "change-me",
+        "password": "{shared.service.redis.user_plexo.password}",
         "db": 0
     },
     "auth": {
@@ -36,7 +36,7 @@
         "cookie_secure": true,
         "session_idle_ttl": "168h",
         "session_max_age": "720h",
-        "admin_api_key": "change-me-admin-key"
+        "admin_api_key": "{private.service.plexo-admin-service.auth.admin_api_key}"
     },
     "seed": {
         "dev_users": []

@@ -54,7 +54,7 @@ Không tự ý tạo repository / service mới. Quy trình:
 1. **Đề xuất** — lý do, vai trò, loại (BE / FE / DevOps / …), tên và vị trí trong kiến trúc.
 2. **Chờ xác nhận** về kiến trúc và tên.
 3. **Tạo repo** theo đúng nội dung đã xác nhận.
-4. **Cập nhật**: bảng ở **mục 2** file này; `docs/architecture.md` (thành phần, routing, dữ liệu); thêm `docs/repositories/<repo>.md`; hạ tầng nếu cần (`service/` hoặc `ui/` compose, `config.json.<env>.example` có khối `database` / `redis` rồi chạy lại `scripts/setup-stack.sh` — xem `deployment.md`).
+4. **Cập nhật**: bảng ở **mục 2** file này; `docs/architecture.md` (thành phần, routing, dữ liệu); thêm `docs/repositories/<repo>.md`; hạ tầng nếu cần (`service/` hoặc `ui/` compose, `config.json.<env>.example` có khối `database` / `redis`, khai báo placeholder secret trong `scripts/placeholders.reqvar`, rồi chạy lại `scripts/setup-stack.sh` — xem `deployment.md`).
 
 ---
 

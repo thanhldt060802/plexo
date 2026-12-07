@@ -1,0 +1,27 @@
+# Placeholder do scripts/setup-stack.sh điền — chi tiết: docs/deployment.md (mục "File lưu secret").
+#
+# Mỗi dòng: <tên> <loại>. Trong file mẫu (*.example) placeholder là NGUYÊN giá trị "{<tên>}";
+# chuỗi "{…}" không có trong danh sách này được giữ nguyên.
+#
+#   Tên  : <phạm vi>.<tầng>.<chủ sở hữu>.<đường dẫn>
+#          phạm vi = shared (nhiều nơi dùng chung một giá trị) | private (chỉ một chủ sở hữu)
+#          tầng    = infrastructure | service | ui (thư mục trong repo plexo)
+#          private.service.<repo>.*  chỉ dùng trong config của <repo>; private.<tầng>.* khác chỉ dùng trong <tầng>/.env
+#          mật khẩu khối database / redis: tên kết thúc bằng .<username>.password
+#   Loại : gen     sinh ngẫu nhiên 24 byte (hex)
+#          gen:<n> sinh ngẫu nhiên n byte (hex) — mật khẩu seed ngắn cho dễ gõ
+#          input   hỏi người dùng (không hiện khi gõ), không bao giờ tự sinh
+#
+# Đổi / bỏ một tên khi stack đã chạy: script dừng và liệt kê khóa lệch — tự đổi tên / xóa khóa trong scripts/.secrets/<env>.env.
+
+# ── infrastructure ──
+private.infrastructure.postgres.password                                        gen
+private.infrastructure.cloudflare.tunnel_token                                  input
+
+# ── service ──
+shared.service.redis.user_plexo.password                                        gen
+private.service.plexo-admin-service.database.user_plexo_admin.password          gen
+private.service.plexo-admin-service.auth.admin_api_key                          gen
+private.service.plexo-admin-service.seed.dev_users.0.password                   gen:8
+private.service.plexo-admin-service.seed.dev_users.1.password                   gen:8
+private.service.plexo-caro-game-service.database.user_plexo_caro_game.password  gen

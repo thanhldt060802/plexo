@@ -97,21 +97,23 @@ git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/dev
 git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/prod
 ```
 
-**Thiết lập stack bằng `scripts/setup-stack.sh`** — tạo cấu hình và tài khoản Postgres / Redis. **Chạy lại bao nhiêu lần cũng được**: thứ gì đã có thì giữ nguyên, chưa có thì tạo. **File mẫu `*.example` là nguồn sự thật**: config chỉ được tạo từ file mẫu, script không tự thêm / bớt khóa nào. Cần `python3` (có sẵn trên Ubuntu).
+**Thiết lập stack bằng `scripts/setup-stack.sh`** — tạo cấu hình và tài khoản Postgres / Redis. **Chạy lại bao nhiêu lần cũng được**: thứ gì đã có thì giữ nguyên, chưa có thì tạo. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. Cần `python3` (có sẵn trên Ubuntu).
 
 ```bash
 cd /srv/plexo/dev
 bash scripts/setup-stack.sh dev          # prod: cd /srv/plexo/prod && bash scripts/setup-stack.sh prod
 ```
 
-**1. Cấu hình** (chỉ tạo file chưa có; lần đầu script hỏi token tunnel `plexo-dev` / `plexo-prod`, không hiện khi gõ, để trống nếu chưa có):
+**1. Cấu hình** — chỉ tạo file chưa có, từ file mẫu của đúng môi trường; file đã có **không bị sửa** (khác cấu trúc file mẫu thì script cảnh báo `! … khác cấu trúc file mẫu`):
 
-| File | Nội dung điền |
-|---|---|
-| `infrastructure/.env` | `STACK_NAME`, port Postgres / Redis, mật khẩu `postgres`, `CLOUDFLARE_TUNNEL_TOKEN` |
-| `service/.env` | `STACK_NAME`, `<SERVICE>_IMAGE_TAG` của từng BE, `API_DOMAIN` |
-| `service/<service>/config/config.json` | Từ `config.json.<env>.example` của **mọi** service; mọi giá trị `change-me…` được điền secret (xem dưới) |
-| `ui/.env` | `STACK_NAME`, `<UI>_IMAGE_TAG` của từng FE, `WEB_DOMAIN`, `SESSION_COOKIE_NAME` |
+| File tạo ra | File mẫu | Nội dung |
+|---|---|---|
+| `infrastructure/.env` | `infrastructure/.env.<env>.example` | `STACK_NAME`, port Postgres / Redis, mật khẩu `postgres`, `CLOUDFLARE_TUNNEL_TOKEN` |
+| `service/.env` | `service/.env.<env>.example` | `STACK_NAME`, `PLEXO_<REPO>_IMAGE_TAG` của từng BE, `API_DOMAIN` |
+| `ui/.env` | `ui/.env.<env>.example` | `STACK_NAME`, `PLEXO_<REPO>_IMAGE_TAG` của từng FE, `WEB_DOMAIN`, `SESSION_COOKIE_NAME` |
+| `service/<repo>/config/config.json` | `config.json.<env>.example` của **mọi** service | Cấu hình service |
+
+Giá trị theo môi trường (domain, port, cookie, tag…) nằm sẵn trong file mẫu của môi trường đó; muốn đổi thì sửa file mẫu. Placeholder trong file mẫu được điền theo mục 3 (lần đầu script hỏi token tunnel, không hiện khi gõ, để trống nếu chưa có).
 
 **2. Tài khoản** — script bật `postgres` + `redis` của stack (nếu chưa chạy) rồi, theo `config.json` của các service:
 
@@ -119,20 +121,29 @@ bash scripts/setup-stack.sh dev          # prod: cd /srv/plexo/prod && bash scri
 - Khối `redis` → thêm ACL user còn thiếu vào `infrastructure/redis/users.acl` (do script quản lý, không commit; có `user default off`), rồi restart redis để nạp. Mặc định mọi service dùng chung `user_plexo`; service cần tài khoản riêng chỉ việc khai báo `redis.username` khác trong file mẫu.
 - Tài khoản đã có không bị đổi mật khẩu, và script **không bao giờ xóa** user / database / ACL user (bỏ tài khoản thì tự xóa tay). Cuối cùng script thử đăng nhập superuser `postgres` và từng tài khoản bằng mật khẩu trong `.env` / config, báo lỗi nếu không khớp.
 
-**3. File lưu secret `scripts/.secrets/<env>.env`** (quyền `600`, không commit) — mọi secret của stack, để tạo lại config mà không đổi mật khẩu:
+**3. Placeholder và file lưu secret.** Secret trong file mẫu ghi dạng `{<tên>}` (chiếm **nguyên** giá trị), và mọi tên phải khai báo trong `scripts/placeholders.reqvar` — mỗi dòng `<tên> <loại>`:
 
-| Giá trị | Khóa trong file lưu |
-|---|---|
-| `database.password` | `postgres.<username>` |
-| `redis.password` | `redis.<username>` — service cùng username dùng chung mật khẩu |
-| `change-me…` khác (`auth.admin_api_key`, `seed.dev_users.<i>.password`…) | `<service>.<đường dẫn JSON>` — `<service>` là tên thư mục `service/<service>/` (ví dụ `plexo-admin-service.auth.admin_api_key`) |
-| `POSTGRES_PASSWORD`, `CLOUDFLARE_TUNNEL_TOKEN` của `infrastructure/.env` | `infrastructure.<biến>` |
+```
+shared.service.redis.user_plexo.password                                gen
+private.infrastructure.cloudflare.tunnel_token                          input
+private.service.plexo-admin-service.seed.dev_users.0.password           gen:8
+```
 
-- Mỗi lần chạy: lấy secret từ `.env` / config **đang có** (thắng giá trị trong file lưu; hai config khác mật khẩu cho cùng khóa → lỗi), điền vào file còn thiếu (chưa có trong file lưu thì sinh ngẫu nhiên, mật khẩu `seed` ngắn cho dễ gõ), rồi **bỏ khóa không còn trong file mẫu**.
-- **Cập nhật config theo file mẫu mới** (thêm / bớt khối): xóa `config.json` của service, chạy lại script, restart service — secret cũ giữ nguyên, secret mới được sinh và in ra. Config hoặc `.env` đang có khác cấu trúc file mẫu thì script cảnh báo `! … khác cấu trúc file mẫu` (`.env` cũng tạo lại bằng cách xóa rồi chạy lại; secret trong `infrastructure/.env` được giữ trong file lưu). Sửa tay trong `config.json` (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu.
+- **Tên**: `<phạm vi>.<tầng>.<chủ sở hữu>.<đường dẫn>`.
+  - Phạm vi `shared` — nhiều nơi dùng chung **một** giá trị (ví dụ mật khẩu Redis `user_plexo` của mọi service); `private` — chỉ một chủ sở hữu.
+  - Tầng = thư mục trong repo `plexo`: `infrastructure`, `service`, `ui`. `private.service.<repo>.*` chỉ được dùng trong config của `<repo>`; placeholder tầng nào chỉ dùng trong file của tầng đó.
+  - Mật khẩu khối `database` / `redis`: tên kết thúc bằng `.<username>.password` (ví dụ `private.service.plexo-admin-service.database.user_plexo_admin.password`).
+- **Loại**: `gen` sinh ngẫu nhiên 24 byte (hex); `gen:<n>` sinh `n` byte (mật khẩu seed ngắn cho dễ gõ); `input` hỏi người dùng khi tạo file chứa nó, không bao giờ tự sinh (để trống thì file nhận giá trị rỗng, script nhắc ở cuối).
+- Chuỗi `{…}` không có trong danh sách được giữ nguyên (giá trị thật như `"{abc}"` không bị thay). Chuỗi bắt đầu bằng `{shared.` / `{private.` mà không khai báo → lỗi (thường là gõ nhầm). Tên khai báo mà không file mẫu nào dùng → cảnh báo.
+
+File lưu `scripts/.secrets/<env>.env` (quyền `600`, không commit) giữ giá trị đã điền, **khóa là tên placeholder**:
+
+- Mỗi lần chạy: lấy giá trị từ `.env` / config **đang có** ở đúng vị trí placeholder (thắng file lưu, có báo `~`; hai file khác giá trị cho cùng một tên → lỗi), rồi điền file còn thiếu từ file lưu, chưa có thì theo loại `gen` / `input`.
+- **Script không bao giờ tự xóa hay đổi tên khóa.** File lưu có khóa không còn trong `placeholders.reqvar` → script dừng trước khi ghi gì và liệt kê khóa đó cùng các placeholder chưa có giá trị (thường là tên mới). Đổi tên khóa trong file lưu nếu là cùng secret (ví dụ chuyển `private.…` sang `shared.…`), xóa dòng nếu không dùng nữa, rồi chạy lại.
+- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị không phải secret): xóa file cấu hình đó, chạy lại script, restart service — secret giữ nguyên từ file lưu, secret mới được sinh và in ra. Sửa tay trong file cấu hình (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu. Lưu ý script chỉ so **cấu trúc khóa**, không so giá trị: file mẫu đổi giá trị (như URL nội bộ) thì phải tự xóa file cấu hình để tạo lại.
 - **Sao lưu file lưu cùng dữ liệu stack**: mất cả file lưu lẫn `.env` / config thì không khôi phục được mật khẩu của tài khoản đã có.
 
-Giá trị theo môi trường:
+Giá trị theo môi trường (đặt trong file mẫu):
 
 | | `dev` | `prod` |
 |---|---|---|
@@ -140,11 +151,11 @@ Giá trị theo môi trường:
 | FE / API | `plexo-dev.thanhldt.site` / `api-plexo-dev.thanhldt.site` | `plexo.thanhldt.site` / `api-plexo.thanhldt.site` |
 | Cookie phiên | `plexo_dev_session` | `plexo_session` |
 | Postgres / Redis (127.0.0.1) | `5433` / `6380` | `5432` / `6379` |
-| `*_IMAGE_TAG` (mặc định khi tạo `.env`) | `develop-latest` | `latest` |
+| `*_IMAGE_TAG` | `develop-latest` | `latest` |
 | Tài khoản seed | `player1`, `player2` | Không có |
 
-- Secret sinh ngẫu nhiên (hex), chỉ nằm trong các file trên; script in các secret mới không phải mật khẩu tài khoản (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`); tra lại bất cứ lúc nào trong `scripts/.secrets/<env>.env`.
-- **Thêm service mới** (có database / Redis): thêm `service/<service>/config/config.json.<env>.example` (`<service>` kebab-case, khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo`), khối compose trong `service/` và biến `<SERVICE>_IMAGE_TAG` trong `service/.env.example` (server: thêm vào `service/.env`, hoặc xóa file rồi chạy lại script), rồi chạy lại `bash scripts/setup-stack.sh <env>` → có config, user và database mới; sau đó deploy service.
+- Secret sinh ngẫu nhiên chỉ nằm trong các file trên; script in các secret mới không phải mật khẩu tài khoản (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`); tra lại bất cứ lúc nào trong `scripts/.secrets/<env>.env`.
+- **Thêm service mới** (có database / Redis): thêm `service/<repo>/config/config.json.<env>.example` (khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo` với mật khẩu `{shared.service.redis.user_plexo.password}`), khai báo placeholder mới trong `scripts/placeholders.reqvar`, thêm khối compose trong `service/` và biến `PLEXO_<REPO>_IMAGE_TAG` trong `service/.env.<env>.example` (server: thêm vào `service/.env`, hoặc xóa file rồi chạy lại script), rồi chạy lại `bash scripts/setup-stack.sh <env>` → có config, user và database mới; sau đó deploy service.
 - Muốn tạo lại từ đầu cho stack chưa có dữ liệu: dừng hạ tầng, xóa các file trên cùng `scripts/.secrets/<env>.env`, `infrastructure/redis/users.acl`, `infrastructure/postgres/data`, `infrastructure/redis/data`, rồi chạy lại script.
 - Đổi token tunnel về sau: sửa `CLOUDFLARE_TUNNEL_TOKEN` trong `infrastructure/.env`, chạy lại script (cập nhật file lưu) rồi `docker compose --profile server up -d`.
 

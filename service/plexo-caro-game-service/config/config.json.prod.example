@@ -19,7 +19,7 @@
         "host": "postgres",
         "port": 5432,
         "username": "user_plexo_caro_game",
-        "password": "change-me",
+        "password": "{private.service.plexo-caro-game-service.database.user_plexo_caro_game.password}",
         "name": "plexo_caro_game",
         "ssl_mode": "disable",
         "auto_migrate": true
@@ -27,7 +27,7 @@
     "redis": {
         "addr": "redis:6379",
         "username": "user_plexo",
-        "password": "change-me",
+        "password": "{shared.service.redis.user_plexo.password}",
         "db": 0
     },
     "auth": {

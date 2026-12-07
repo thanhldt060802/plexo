@@ -5,18 +5,17 @@
 #   bash scripts/setup-stack.sh dev|prod                  # server: bản clone /srv/plexo/<env>
 #   bash scripts/setup-stack.sh local <config.json>...    # máy dev: config.json của từng repo BE
 #
-# File mẫu *.example là nguồn sự thật: config chỉ được tạo từ file mẫu, không thêm / bớt gì.
-# 1. Cấu hình: infrastructure/.env, service/.env, ui/.env và config.json của từng service
-#    (từ config.json.<env>.example; local: từ <config.json>.example). Mọi giá trị "change-me…"
-#    được điền từ file lưu scripts/.secrets/<env>.env (không commit), chưa có thì sinh ngẫu nhiên.
-#    File lưu đồng bộ với file mẫu: lấy giá trị từ config đang có, bỏ giá trị không còn trong file mẫu
-#    → muốn cập nhật config theo file mẫu mới: xóa config.json rồi chạy lại, mật khẩu cũ giữ nguyên.
-#    Khóa trong file lưu: database.password → postgres.<username>, redis.password → redis.<username>
-#    (service cùng username dùng chung), còn lại → <service>.<đường dẫn JSON>.
-# 2. Tài khoản (bật postgres + redis của stack nếu chưa chạy), lấy từ config.json:
-#    - khối "database": user + database Postgres (owner là user đó);
-#    - khối "redis":    ACL user trong infrastructure/redis/users.acl (thêm user → restart redis).
-#    Tài khoản đã có không bị đổi mật khẩu, không bao giờ bị xóa; cuối cùng thử đăng nhập bằng mật khẩu trong config.
+# Script không tự đoán giá trị nào — mọi thứ lấy từ file:
+# - File mẫu là nguồn sự thật, chỉ tạo file còn thiếu (file đã có không bị sửa; khác cấu trúc file mẫu → cảnh báo):
+#     <tầng>/.env.<env>.example → <tầng>/.env   (tầng: infrastructure, service, ui; local chỉ infrastructure)
+#     service/<repo>/config/config.json.<env>.example → config.json   (local: <config.json>.example)
+# - scripts/placeholders.reqvar: danh sách placeholder "{<tên>}" được điền và cách lấy giá trị (gen / gen:<n> / input).
+# - scripts/.secrets/<env>.env (không commit): giá trị đã điền, khóa = tên placeholder. Giá trị trong file cấu hình
+#   đang có thắng file lưu. Script không bao giờ tự xóa khóa: khóa không còn trong placeholders.reqvar → dừng, báo lệch.
+# Tài khoản (bật postgres + redis của stack nếu chưa chạy), theo config.json:
+#   - khối "database": user + database Postgres (owner là user đó);
+#   - khối "redis":    ACL user trong infrastructure/redis/users.acl (thêm user → restart redis).
+#   Tài khoản đã có không bị đổi mật khẩu, không bao giờ bị xóa; cuối cùng thử đăng nhập bằng mật khẩu trong config.
 #
 # Chi tiết: docs/deployment.md — mục "Server: một bản clone repo plexo cho mỗi môi trường".
 set -euo pipefail
@@ -38,30 +37,34 @@ command -v python3 >/dev/null || { echo "Cần cài python3" >&2; exit 1; }
 command -v docker >/dev/null || { echo "Cần cài docker" >&2; exit 1; }
 
 # ── 1. Cấu hình ─────────────────────────────────────────────────────────────
-# In ra stdout danh sách tài khoản ("pg <user> <db> <pw>", "rd <user> <pw>") và secret mới sinh ("new <khóa> <giá trị>").
+# In ra stdout: tài khoản ("pg <user> <db> <pw>", "rd <user> <pw>"), secret mới sinh ("new <tên> <giá trị>"),
+# placeholder input còn trống ("noinput <tên> <file>").
 
 STEP1=$(python3 - "$ENV" "${CONFIGS[@]}" <<'PY'
-import json, os, secrets, sys
+import json, os, re, secrets, sys
 from pathlib import Path
 
-env, configs = sys.argv[1], [Path(c) for c in sys.argv[2:]]
-STACKS = {
-    "prod":  dict(web="plexo.thanhldt.site",     api="api-plexo.thanhldt.site",     cookie="plexo_session",     pg=5432, rd=6379, tag="latest"),
-    "dev":   dict(web="plexo-dev.thanhldt.site", api="api-plexo-dev.thanhldt.site", cookie="plexo_dev_session", pg=5433, rd=6380, tag="develop-latest"),
-    "local": dict(pg=5432, rd=6379),
-}
-st, stack = STACKS[env], f"plexo-{env}"
-PLACEHOLDER = "change-me"
+env, local_configs = sys.argv[1], [Path(c) for c in sys.argv[2:]]
+REQVAR = Path("scripts/placeholders.reqvar")
 STORE = Path(f"scripts/.secrets/{env}.env")
+NAME = re.compile(r"(shared|private)\.(infrastructure|service|ui)(\.[A-Za-z0-9_-]+)+")
+KIND = re.compile(r"gen|gen:[1-9][0-9]*|input")
 
+errors = []
 def log(msg): print(msg, file=sys.stderr)
-def fail(msg): log(msg); sys.exit(1)
+def error(msg): errors.append(msg)
+def stop_on_errors():
+    if errors:
+        for e in errors: log(f"✗ {e}")
+        sys.exit(1)
 
 def write_private(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f: f.write(text)
     os.chmod(path, 0o600)
+
+def is_env(path): return path.name.startswith(".env") or path.suffix == ".env"
 
 def read_env(path):
     out = {}
@@ -70,141 +73,183 @@ def read_env(path):
             k, v = line.split("=", 1); out[k.strip()] = v
     return out
 
-old = read_env(STORE) if STORE.exists() else {}
-store, used, imported, generated = {}, set(), {}, []
+def load(path): return read_env(path) if is_env(path) else json.loads(path.read_text())
 
-def take(key, value, source):
-    # Giá trị lấy từ file đang có: thắng file lưu; hai file khác giá trị cho cùng khóa → lỗi
-    used.add(key)
-    if key in imported and imported[key][0] != value:
-        fail(f"{key} khác nhau giữa {imported[key][1]} và {source} — sửa cho khớp rồi chạy lại")
-    imported[key] = (value, source); store[key] = value
-
-def value_for(key, nbytes, ask=None):
-    used.add(key)
-    if key not in store:
-        if key in old: store[key] = old[key]
-        else:
-            store[key] = ask() if ask else secrets.token_hex(nbytes)
-            if store[key] and not ask: generated.append(key)
-    return store[key]
-
-# ── .env ──
-def render_env(example, out, values):
-    # Biến <ỨNG DỤNG>_IMAGE_TAG của mọi ứng dụng nhận tag mặc định của môi trường
-    lines = []
-    for line in Path(example).read_text().splitlines():
-        k = line.split("=", 1)[0]
-        v = values.get(k, st.get("tag") if k.endswith("_IMAGE_TAG") else None)
-        lines.append(f"{k}={v}" if "=" in line and not line.startswith("#") and v is not None else line)
-    write_private(Path(out), "\n".join(lines) + "\n"); log(f"+ {out}")
-
-def check_env(example, out):
-    # .env đã có mà khác biến của file mẫu → nhắc tạo lại (secret được giữ trong file lưu)
-    if out.exists() and (diff := sorted(set(read_env(Path(example))) ^ set(read_env(out)))):
-        log(f"! {out} khác cấu trúc file mẫu ({', '.join(diff[:5])}{'…' if len(diff) > 5 else ''}) — xóa file rồi chạy lại để tạo theo file mẫu")
-
-INFRA_SECRETS = ["POSTGRES_PASSWORD"] + (["CLOUDFLARE_TUNNEL_TOKEN"] if env != "local" else [])
-infra = Path("infrastructure/.env")
-if infra.exists():
-    cur = read_env(infra)
-    for k in INFRA_SECRETS:
-        if cur.get(k) and cur[k] != "?": take(f"infrastructure.{k}", cur[k], infra)
-
-def ask_tunnel():
-    try:
-        with open("/dev/tty", "r+") as tty:
-            import getpass
-            return getpass.getpass(f"Cloudflare tunnel token của {stack} (để trống nếu chưa có): ", stream=tty).strip()
-    except OSError:
-        return ""
-
-pg_pw = value_for("infrastructure.POSTGRES_PASSWORD", 24)
-tunnel = ""
-if env != "local":
-    # Chỉ hỏi token khi tạo mới .env; .env đã có mà token trống thì nhắc ở cuối
-    tunnel = value_for("infrastructure.CLOUDFLARE_TUNNEL_TOKEN", 0, ask_tunnel if not infra.exists() else lambda: "")
-    if not tunnel: used.discard("infrastructure.CLOUDFLARE_TUNNEL_TOKEN"); store.pop("infrastructure.CLOUDFLARE_TUNNEL_TOKEN", None)
-check_env("infrastructure/.env.example", infra)
-if not infra.exists():
-    render_env("infrastructure/.env.example", infra, dict(STACK_NAME=stack, POSTGRES_PORT=st["pg"], REDIS_PORT=st["rd"],
-               POSTGRES_PASSWORD=pg_pw, CLOUDFLARE_TUNNEL_TOKEN=tunnel))
-if env != "local":
-    if read_env(infra).get("CLOUDFLARE_TUNNEL_TOKEN", "") in ("", "?"): print("notunnel")
-    for d, values in (("service", dict(STACK_NAME=stack, API_DOMAIN=st["api"])),
-                      ("ui", dict(STACK_NAME=stack, WEB_DOMAIN=st["web"], SESSION_COOKIE_NAME=st["cookie"]))):
-        check_env(f"{d}/.env.example", Path(f"{d}/.env"))
-        if not Path(f"{d}/.env").exists(): render_env(f"{d}/.env.example", f"{d}/.env", values)
-    configs = sorted(p.parent / "config.json" for p in Path("service").glob(f"*/config/config.json.{env}.example"))
-
-# ── config.json ──
-def placeholders(node, path=()):
+def slots(node, path=()):
+    # (vị trí, chuỗi) của mọi giá trị chuỗi: khóa .env, hoặc đường dẫn JSON
     if isinstance(node, dict):
-        for k, v in node.items(): yield from placeholders(v, path + (k,))
+        for k, v in node.items(): yield from slots(v, path + (k,))
     elif isinstance(node, list):
-        for i, v in enumerate(node): yield from placeholders(v, path + (i,))
-    elif isinstance(node, str) and node.startswith(PLACEHOLDER):
-        yield path
+        for i, v in enumerate(node): yield from slots(v, path + (i,))
+    elif isinstance(node, str):
+        yield path, node
 
-def keys(node, prefix=""):
-    # Đường dẫn các khóa của object lồng nhau (bỏ qua phần tử mảng) — so cấu trúc config với file mẫu
+def shape(node, prefix=""):
+    # Các khóa của object lồng nhau (bỏ qua phần tử mảng) — so cấu trúc file với file mẫu
     if isinstance(node, dict):
         for k, v in node.items():
             yield prefix + k
-            yield from keys(v, prefix + k + ".")
+            yield from shape(v, prefix + k + ".")
 
-def get(node, path):
+def set_at(node, path, value):
+    for p in path[:-1]: node = node[p]
+    node[path[-1]] = value
+
+def get_at(node, path):
     for p in path:
         try: node = node[p]
         except (KeyError, IndexError, TypeError): return None
     return node
 
-def set_(node, path, value):
-    for p in path[:-1]: node = node[p]
-    node[path[-1]] = value
+# ── placeholders.reqvar ──
+kinds = {}
+for i, line in enumerate(REQVAR.read_text().splitlines(), 1):
+    line = line.split("#", 1)[0].strip()
+    if not line: continue
+    where, parts = f"{REQVAR}:{i}", line.split()
+    if len(parts) != 2: error(f"{where}: cần đúng hai cột '<tên> <loại>'"); continue
+    name, kind = parts
+    if not NAME.fullmatch(name): error(f"{where}: tên '{name}' sai định dạng <shared|private>.<infrastructure|service|ui>.<…>")
+    if not KIND.fullmatch(kind): error(f"{where}: loại '{kind}' không hợp lệ (gen, gen:<n>, input)")
+    if name in kinds: error(f"{where}: '{name}' khai báo hai lần")
+    kinds[name] = kind
+stop_on_errors()
 
-def key_of(svc, tpl, path):
-    # Mật khẩu tài khoản gắn theo username (dùng chung giữa các service), còn lại theo service + đường dẫn
-    if path == ("database", "password"): return f"postgres.{get(tpl, ('database', 'username'))}"
-    if path == ("redis", "password"): return f"redis.{get(tpl, ('redis', 'username'))}"
-    return f"{svc}." + ".".join(map(str, path))
+# ── file mẫu → file đích: (mẫu, đích, tầng, repo sở hữu private.service.<repo>.*) ──
+targets = [(Path(f"{t}/.env.{env}.example"), Path(f"{t}/.env"), t, None)
+           for t in (["infrastructure"] if env == "local" else ["infrastructure", "service", "ui"])]
+if env == "local":
+    configs = [(Path(f"{c}.example"), c) for c in local_configs]
+else:
+    configs = [(ex, ex.parent / "config.json") for ex in sorted(Path("service").glob(f"*/config/config.json.{env}.example"))]
+targets += [(ex, out, "service", out.parent.parent.name) for ex, out in configs]
+for ex, *_ in targets:
+    if not ex.exists(): error(f"Không có file mẫu {ex}")
+stop_on_errors()
 
-items = []
-for c in configs:
-    ex = Path(f"{c}.{env}.example" if env != "local" else f"{c}.example")
-    if not ex.exists():
-        fail(f"Không có file mẫu {ex}")
-    tpl = json.loads(ex.read_text())
-    svc = c.parent.parent.name
-    items.append((c, ex, tpl, svc))
-    if c.exists():
-        cur = json.loads(c.read_text())
-        if diff := sorted(set(keys(tpl)) ^ set(keys(cur))):
-            log(f"! {c} khác cấu trúc file mẫu ({', '.join(diff[:5])}{'…' if len(diff) > 5 else ''}) — xóa file rồi chạy lại để tạo theo file mẫu")
-        for path in placeholders(tpl):
-            v = get(cur, path)
-            if isinstance(v, str) and v and not v.startswith(PLACEHOLDER): take(key_of(svc, tpl, path), v, c)
+def placeholders_of(ex, layer, owner, tpl):
+    # {vị trí: tên} của placeholder trong file mẫu, kèm kiểm tra phạm vi / tầng / username
+    found = {}
+    for pos, v in slots(tpl):
+        m = re.fullmatch(r"\{(.+)\}", v)
+        if not m: continue
+        name = m.group(1)
+        if name not in kinds:
+            if re.match(r"(shared|private)\.", name): error(f"{ex}: '{v}' không có trong {REQVAR} (gõ nhầm, hoặc thiếu khai báo)")
+            continue
+        scope, tier = name.split(".")[:2]
+        if tier != layer: error(f"{ex}: {name} thuộc tầng {tier}, file này ở tầng {layer}")
+        elif scope == "private" and owner and not name.startswith(f"private.service.{owner}."):
+            error(f"{ex}: {name} là private của chủ khác — trong config của {owner} chỉ dùng private.service.{owner}.*")
+        found[pos] = name
+    if not is_env(ex):
+        for block in ("database", "redis"):
+            name, user = found.get((block, "password")), get_at(tpl, (block, "username"))
+            if name and not name.endswith(f".{user}.password"):
+                error(f"{ex}: {block}.password dùng {name} nhưng {block}.username là '{user}' — tên phải kết thúc bằng .{user}.password")
+    return found
 
-for c, ex, tpl, svc in items:
-    for path in placeholders(tpl):
-        v = value_for(key_of(svc, tpl, path), 8 if path[0] == "seed" else 24)
-        if not c.exists(): set_(tpl, path, v)
-    if not c.exists():
-        write_private(c, json.dumps(tpl, indent=4, ensure_ascii=False) + "\n"); log(f"+ {c}")
-    cfg = json.loads(c.read_text())
-    if PLACEHOLDER in json.dumps(cfg): fail(f"{c} còn giá trị {PLACEHOLDER} — điền giá trị thật hoặc xóa file rồi chạy lại")
+parsed = []
+for ex, out, layer, owner in targets:
+    tpl = load(ex)
+    parsed.append((ex, out, tpl, placeholders_of(ex, layer, owner, tpl)))
+stop_on_errors()
+used = {name for *_, found in parsed for name in found.values()}
+
+# Tên khai báo mà không file mẫu nào dùng (file mẫu trong repo plexo + file mẫu local được truyền vào)
+everywhere = set()
+for ex in [*Path(".").glob("*/.env.*.example"), *Path("service").glob("*/config/*.example"), *(ex for ex, _ in configs)]:
+    everywhere |= {v[1:-1] for _, v in slots(load(ex)) if re.fullmatch(r"\{.+\}", v)}
+for name in sorted(set(kinds) - everywhere): log(f"! {REQVAR}: {name} không có trong file mẫu nào — bỏ dòng này nếu không dùng nữa")
+
+# ── giá trị trong file đang có ──
+old = read_env(STORE) if STORE.exists() else {}
+current, source = {}, {}
+for ex, out, tpl, found in parsed:
+    if not out.exists(): continue
+    cur = load(out)
+    if diff := sorted(set(shape(tpl)) ^ set(shape(cur))):
+        log(f"! {out} khác cấu trúc file mẫu ({', '.join(diff[:5])}{'…' if len(diff) > 5 else ''}) — xóa file rồi chạy lại để tạo theo file mẫu")
+    for pos, name in found.items():
+        v = get_at(cur, pos)
+        if not isinstance(v, str) or v in ("", f"{{{name}}}"): continue
+        if name in current and current[name] != v:
+            error(f"{name} khác nhau giữa {source[name]} và {out} — sửa cho khớp rồi chạy lại")
+        current.setdefault(name, v); source.setdefault(name, out)
+stop_on_errors()
+
+# ── file lưu lệch placeholders.reqvar: không tự đổi / xóa khóa ──
+if removed := sorted(set(old) - set(kinds)):
+    log(f"✗ {STORE} có khóa không còn trong {REQVAR}:")
+    for k in removed: log(f"    - {k}")
+    # input chưa từng có giá trị (ví dụ token tunnel để trống) không phải tên mới của khóa nào
+    if added := sorted(n for n in used if n not in old and (kinds[n] != "input" or n in current)):
+        log("  Placeholder chưa có trong file lưu (có thể là tên mới của khóa trên):")
+        for k in added: log(f"    + {k}")
+    log(f"  → Cùng một secret thì đổi tên khóa trong {STORE}; không dùng nữa thì xóa dòng đó. Rồi chạy lại.")
+    sys.exit(1)
+
+# ── điền giá trị: file đang có → file lưu → gen / input ──
+store = dict(old)
+for name, v in current.items():
+    if name in old and old[name] != v: log(f"~ {name}: dùng giá trị trong {source[name]} (khác {STORE})")
+    store[name] = v
+
+def ask(name):
+    try:
+        with open("/dev/tty", "r+") as tty:
+            import getpass
+            return getpass.getpass(f"Nhập {name} cho môi trường {env} (để trống nếu chưa có): ", stream=tty).strip()
+    except OSError:
+        return ""
+
+creating = {name for ex, out, tpl, found in parsed if not out.exists() for name in found.values()}
+generated, missing = [], set()
+for name in sorted(used - set(store)):
+    kind = kinds[name]
+    if kind == "input":
+        if (v := ask(name) if name in creating else ""): store[name] = v
+        else: missing.add(name)
+    else:
+        store[name] = secrets.token_hex(int(kind.split(":")[1]) if ":" in kind else 24); generated.append(name)
+
+# ── tạo file còn thiếu, kiểm tra file đã có ──
+for ex, out, tpl, found in parsed:
+    if not out.exists():
+        if is_env(ex):
+            lines = []
+            for line in ex.read_text().splitlines():
+                k = line.split("=", 1)[0].strip()
+                lines.append(f"{k}={store.get(found[(k,)], '')}" if "=" in line and not line.lstrip().startswith("#") and (k,) in found else line)
+            write_private(out, "\n".join(lines) + "\n")
+        else:
+            for pos, name in found.items(): set_at(tpl, pos, store.get(name, ""))
+            write_private(out, json.dumps(tpl, indent=4, ensure_ascii=False) + "\n")
+        log(f"+ {out}")
+    for pos, v in slots(load(out)):
+        if re.fullmatch(r"\{(.+)\}", v) and v[1:-1] in kinds:
+            error(f"{out}: còn placeholder {v} — điền giá trị thật hoặc xóa file rồi chạy lại")
+    for name in found.values():
+        if name in missing: print("noinput", name, out, sep="\t")
+stop_on_errors()
+
+# ── tài khoản Postgres / Redis từ config.json ──
+accounts = set()
+for ex, out, tpl, found in parsed:
+    if is_env(out): continue
+    cfg = json.loads(out.read_text())
     db, rd = cfg.get("database") or {}, cfg.get("redis") or {}
     if db.get("username"): print("pg", db["username"], db["name"], db["password"], sep="\t")
     if rd.get("username"): print("rd", rd["username"], rd["password"], sep="\t")
+    accounts |= {found.get(("database", "password")), found.get(("redis", "password"))}
 
-# ── file lưu: chỉ giữ khóa còn trong file mẫu ──
-for k in sorted(set(old) - used): log(f"- {STORE}: bỏ {k} (không còn trong file mẫu)")
+# ── file lưu ──
 for k in sorted(set(store) - set(old)): log(f"+ {STORE}: {k}")
-write_private(STORE, f"# Do scripts/setup-stack.sh quản lý — secret của stack {stack}. KHÔNG commit; sao lưu cùng dữ liệu stack.\n"
-              + "".join(f"{k}={store[k]}\n" for k in sorted(store) if k in used))
+write_private(STORE, f"# Do scripts/setup-stack.sh quản lý — khóa = tên placeholder trong {REQVAR}. KHÔNG commit; sao lưu cùng dữ liệu stack.\n"
+              + "".join(f"{k}={store[k]}\n" for k in sorted(store)))
 STORE.parent.chmod(0o700)
-for k in generated:
-    if not k.startswith(("postgres.", "redis.", "infrastructure.")): print("new", k, store[k], sep="\t")
+for name in generated:
+    if name not in accounts and ".infrastructure." not in f".{name}": print("new", name, store[name], sep="\t")
 PY
 )
 
@@ -214,15 +259,15 @@ set -a; . infrastructure/.env; set +a
 PG_CONTAINER=$STACK_NAME-postgres
 RD_CONTAINER=$STACK_NAME-redis
 
-# Gom tài khoản từ mọi config (bước 1 đã bảo đảm cùng username thì cùng mật khẩu)
+# Gom tài khoản từ mọi config (bước 1 đã kiểm tra placeholder mật khẩu khớp username)
 declare -A PG_PW PG_DB RD_PW
-NEW=() TUNNEL_EMPTY=""
+NEW=() NOINPUT=()
 while IFS=$'\t' read -r kind a b c; do
   case "$kind" in
     pg) PG_PW[$a]=$c; PG_DB[$b]=$a ;;
     rd) RD_PW[$a]=$b ;;
     new) NEW+=("$a: $b") ;;
-    notunnel) TUNNEL_EMPTY=1 ;;
+    noinput) NOINPUT+=("$a — điền vào $b") ;;
   esac
 done <<< "$STEP1"
 
@@ -296,7 +341,7 @@ done
 echo
 echo "Stack $STACK_NAME sẵn sàng: ${#PG_DB[@]} database Postgres, ${#RD_PW[@]} ACL user Redis. Secret lưu ở scripts/.secrets/$ENV.env."
 for n in "${NEW[@]}"; do echo "  Secret mới — $n"; done
-[ -n "$TUNNEL_EMPTY" ] && echo "  Chưa có tunnel token: điền CLOUDFLARE_TUNNEL_TOKEN trong infrastructure/.env rồi chạy lại script."
+for n in "${NOINPUT[@]}"; do echo "  Chưa có giá trị (input): $n rồi chạy lại script."; done
 if [ "$ENV" = local ]; then
   echo "Tiếp theo: chạy từng service (go run ./cmd/server, pnpm dev)."
 else

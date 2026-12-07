@@ -133,7 +133,7 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
 
 ## 8. Chung
 
-- **Cấu hình** không hardcode (host, port, credential, đường dẫn): BE `config/config.json` (không commit) + `config/config.json.example`; FE `.env` (không commit) + `.env.example`; repo `plexo` chỉ commit file `*.example`.
+- **Cấu hình** không hardcode (host, port, credential, đường dẫn): BE `config/config.json` (không commit) + `config/config.json.example`; FE `.env` (không commit) + `.env.example`; repo `plexo` chỉ commit file `*.example` — file mẫu theo môi trường: `<tầng>/.env.<env>.example`, `service/<repo>/config/config.json.<env>.example`.
 - **Không commit secret** (key, token, mật khẩu, `.env` thật).
 - **Đường dẫn trong tài liệu**: ở `docs/repositories/<repo>.md` và các quy ước BE / FE, đường dẫn file tính từ **gốc repo đó** (ví dụ `src/lib/api-client.ts` của `plexo-main-ui` nằm ở `src/plexo-main-ui/src/lib/api-client.ts` trong workspace). Ở `development.md`, `deployment.md`, đường dẫn tính từ gốc repo `plexo`, nơi `src/` là thư mục chứa các repo source code.
 - **Tên field JSON**: snake_case cho request, response, message WebSocket và query param (đồng nhất với cột DB).
@@ -169,7 +169,7 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
 - **PostgreSQL**: một instance mỗi stack; **mỗi service một database + user riêng** (user là owner, chỉ có quyền trên database của mình).
 - **Redis**: một instance mỗi stack; **một ACL user dùng chung** (`user_plexo`, quyền `~* &* +@all -@dangerous`) — service đặc biệt có thể khai báo `redis.username` riêng. Mỗi service **bắt buộc dùng prefix key riêng** (`<prefix>:`); Redis không chặn truy cập chéo nên đây là quy ước trong code.
 - **Khai báo tài khoản**: khối `database` / `redis` trong `config.json.<env>.example` của service là nguồn sự thật; `scripts/setup-stack.sh` đọc các khối này để tạo user / database Postgres và ACL user Redis (`infrastructure/redis/users.acl`, không commit). Không có file SQL / ACL mẫu riêng.
-- **Secret trong file mẫu**: ghi `change-me` (không bao giờ ghi giá trị thật); `setup-stack.sh` điền và lưu ở `scripts/.secrets/<env>.env` (không commit) để tạo lại config mà giữ nguyên secret.
+- **Secret trong file mẫu**: ghi placeholder `{<shared|private>.<tầng>.<chủ sở hữu>.<đường dẫn>}` (không bao giờ ghi giá trị thật), khai báo kèm loại (`gen` / `gen:<n>` / `input`) trong `scripts/placeholders.reqvar`; `setup-stack.sh` điền và lưu ở `scripts/.secrets/<env>.env` (không commit, khóa = tên placeholder) để tạo lại config mà giữ nguyên secret. Secret dùng chung giữa nhiều service (mật khẩu Redis `user_plexo`) là `shared`, còn lại `private` của đúng chủ sở hữu. Chi tiết: [`deployment.md`](deployment.md).
 - Không service nào đọc database / key của service khác — trao đổi qua API.
 - Migration bằng code (`bun/migrate`), nằm trong repo của service.
 

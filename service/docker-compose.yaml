@@ -57,7 +57,7 @@ services:
       - stack
 
   # Thêm service mới: copy một khối BE ở trên, đổi tên service / image / PathPrefix / tên router,
-  # thêm biến <TÊN>_IMAGE_TAG vào .env.example (và .env trên server).
+  # thêm biến PLEXO_<REPO>_IMAGE_TAG vào .env.<env>.example (và .env trên server).
 
 networks:
   stack:

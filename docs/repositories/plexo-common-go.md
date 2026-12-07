@@ -44,7 +44,7 @@ import "github.com/thanhldt-plexo/plexo-common-go/httpserver"
 
 - Làm việc trên `main` (không có nhánh `develop`, không deploy). CI (`.github/workflows/ci.yaml`) chạy build / vet / lint / test trên push `main`, pull request và tag.
 - Sửa cùng lúc với service ở local: `src/go.work` của workspace `plexo` `use` thư viện và các service — service build bằng bản đang sửa, không cần tag (xem [`development.md`](../development.md)). Trước khi phát hành, chạy kiểm tra của **mọi** service.
-- Phát hành: tag semver `v0.MINOR.PATCH` trên `main` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`), rồi cập nhật từng service bằng `go get …@<tag> && go mod tidy` và push `develop` của service đó.
+- Phát hành: tag semver `v0.MINOR.PATCH` trên `main` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`, còn lại PATCH; lên `v2+` phải đổi đường dẫn module — xem [`architecture.md`](../architecture.md) mục 10 *Đánh version*), rồi cập nhật từng service bằng `go get …@<tag> && go mod tidy` và push `develop` của service đó.
 
 ```bash
 git tag v0.2.0 && git push origin v0.2.0

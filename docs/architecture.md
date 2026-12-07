@@ -166,6 +166,18 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
   - FE nhận `NEXT_PUBLIC_*` qua build-arg từ Variables `DEV_NEXT_PUBLIC_*` / `PROD_NEXT_PUBLIC_*` (Dockerfile báo lỗi nếu thiếu).
 - `.github/workflows/notification.yaml` (mọi repo source code và `plexo-common-go`): báo Telegram khi push nhánh, tạo pull request và push tag (tin "New tag" kèm link trang tag — ngay khi tag lên, trước thông báo "Release" của `release.yaml` sau khi build image).
 - Image Docker Hub: `<DOCKERHUB_USERNAME>/<tên repo>` (ví dụ `thanhldt060802/plexo-admin-service`).
+- **Đánh version** — tag semver `vMAJOR.MINOR.PATCH` tạo trên `main`; mỗi repo đánh version độc lập (không cần đồng bộ số giữa các repo). Tag đã push không xóa / tạo lại — lỗi thì phát hành bản kế tiếp.
+  - **Repo source code (app)** — version của bản phát hành (tag = tag image Docker), bắt đầu `v1.0.0` khi lên prod lần đầu:
+
+    | Tăng | Khi nào | Ví dụ |
+    |---|---|---|
+    | PATCH `v1.0.1` | Sửa lỗi, không thêm tính năng | Sửa lỗi ghép trận Caro |
+    | MINOR `v1.1.0` | Thêm tính năng, client / service đang gọi vẫn chạy | Phase 2 thêm chat, bạn bè, phòng chờ |
+    | MAJOR `v2.0.0` | Thay đổi phá vỡ: API mà client đang gọi, luồng chính, hoặc giao diện làm lại toàn bộ | BE bỏ / đổi API UI cũ đang dùng; UI đổi hẳn layout |
+
+    App không bị import nên lên `v2`, `v3`… chỉ là tag mới, không đổi gì trong code.
+  - **Version app ≠ version API**: route `/<service>/v1/...` là version của hợp đồng API, độc lập với tag app. Thêm tính năng → app tăng MINOR, API vẫn `/v1`; chỉ khi phá vỡ hợp đồng mới thêm `/v2` (giữ `/v1` song song tới khi mọi client chuyển xong) — lúc đó app thường lên MAJOR.
+  - **Thư viện (`plexo-common-<nền tảng>`)** — version là cam kết API với code import nó. Ở `v0.MINOR.PATCH` khi API còn thay đổi (phá vỡ API → tăng MINOR, thêm tính năng tương thích / sửa lỗi → PATCH); lên `v1.0.0` khi API đã ổn định (dự kiến sau Phase 2). Với Go, từ `v2` trở lên đường dẫn module **bắt buộc** có hậu tố major (`github.com/thanhldt-plexo/plexo-common-go/v2`: sửa dòng `module` + import nội bộ, mọi service đổi import sang `/v2/...`; repo GitHub giữ nguyên tên) — nên ở `v0` / `v1` càng lâu càng tốt.
 
 ## 11. Dữ liệu
 
@@ -203,7 +215,7 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
 - Repo riêng `thanhldt-plexo/plexo-common-go`, module `github.com/thanhldt-plexo/plexo-common-go`, private. Mọi code hạ tầng dùng chung giữa các BE nằm ở đây, không import code của service. Chi tiết: [`repositories/plexo-common-go.md`](repositories/plexo-common-go.md).
 - Gồm: `apperror` (lỗi RFC 9457), `auth` (token, `RequireSession`, `RequireAdminKey`), `clients/admin` (gọi plexo-admin-service, cũng là `Verifier`), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redis`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
 - **Import trong service**: package trùng tên với package của service hoặc thư viện ngoài dùng alias `common<tên>` chữ thường — `commonauth`, `commonconfig`, `commonrepo` (`repository`), `commonredis` (`redis`); trong chính thư viện, `go-redis` import với tên `goredis`.
-- **Phát hành**: làm việc trên `main`, phát hành bằng tag semver `v0.MINOR.PATCH` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`); service ghim version trong `go.mod` và cập nhật bằng `go get github.com/thanhldt-plexo/plexo-common-go@<tag> && go mod tidy`.
+- **Phát hành**: làm việc trên `main`, phát hành bằng tag semver `v0.MINOR.PATCH` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`; quy ước đầy đủ: mục 10 — *Đánh version*); service ghim version trong `go.mod` và cập nhật bằng `go get github.com/thanhldt-plexo/plexo-common-go@<tag> && go mod tidy`.
 - **Repo private**: `GOPRIVATE=github.com/thanhldt-plexo/*` (tải thẳng qua git, không qua proxy / sumdb) — local dùng quyền git của người dùng, CI / Docker dùng token GitHub App (mục 10).
 - **Sửa cùng lúc với service ở local**: `src/go.work` (không commit) `use` cả thư viện lẫn các service → service build bằng bản thư viện đang sửa, không cần tag (xem [`development.md`](development.md)). Thư viện thay đổi thì chạy lại kiểm tra của mọi service trước khi phát hành.
 

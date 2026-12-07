@@ -183,7 +183,7 @@ Tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack d
 
 1. Làm việc trên `develop`: mỗi push tự build image `:develop-latest` / `:develop-<sha>` và deploy lên dev (Telegram báo kết quả) → kiểm thử trên `plexo-dev.thanhldt.site`.
 2. Pull request `develop` → `main` ở các repo thay đổi; CI chạy trên PR.
-3. Merge rồi tạo tag version trên `main`:
+3. Merge rồi tạo tag version trên `main` (chọn PATCH / MINOR / MAJOR theo [`architecture.md`](architecture.md) mục 10 — *Đánh version*):
 
    ```bash
    git checkout main && git pull

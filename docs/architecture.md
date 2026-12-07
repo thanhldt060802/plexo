@@ -164,6 +164,7 @@ Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
   - Push tag `v*` (chỉ tạo từ `main`) → CI + image `:<tag>`, `:latest`, `:<sha>` (variables `PROD_*`). **Không CD prod**: trên server tự `docker compose pull && up -d`.
   - Push `main` → không build image (chỉ `notification.yaml` báo commit). Không tạo tag từ `develop`.
   - FE nhận `NEXT_PUBLIC_*` qua build-arg từ Variables `DEV_NEXT_PUBLIC_*` / `PROD_NEXT_PUBLIC_*` (Dockerfile báo lỗi nếu thiếu).
+- `.github/workflows/notification.yaml` (mọi repo source code và `plexo-common-go`): báo Telegram khi push nhánh, tạo pull request và push tag (tin "New tag" kèm link trang tag — ngay khi tag lên, trước thông báo "Release" của `release.yaml` sau khi build image).
 - Image Docker Hub: `<DOCKERHUB_USERNAME>/<tên repo>` (ví dụ `thanhldt060802/plexo-admin-service`).
 
 ## 11. Dữ liệu

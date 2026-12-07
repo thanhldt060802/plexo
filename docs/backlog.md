@@ -11,7 +11,6 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 |---|---|
 | Bước gửi Telegram trong workflow: `continue-on-error: true` + `curl --retry 3 --retry-all-errors` | Runner `homelab-server-01` thỉnh thoảng lỗi `curl (35)` khi gọi Telegram (mạng ISP), làm job báo đỏ dù build / deploy đã xong — phải re-run tay. Áp dụng cho workflow của 5 repo source code. |
 | Thêm swap (khoảng 2 GB) cho server | Server chưa có swap; thêm để tránh OOM khi chạy song song hai stack (dev + prod) và lúc deploy. |
-| Dọn container cũ `plexo-postgres` / `plexo-redis` trên máy dev | Còn từ trước khi đặt tên theo `STACK_NAME`; mount theo đường dẫn workspace cũ nên không chạy được nữa. |
 
 ## Kỹ thuật (tồn đọng từ Phase 1)
 

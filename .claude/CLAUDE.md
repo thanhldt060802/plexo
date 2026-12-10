@@ -108,5 +108,6 @@ Thay đổi hạ tầng thường khó hoàn tác, nên thận trọng hơn:
 
 - Tóm tắt thay đổi theo từng repository; liệt kê file đã sửa / thêm.
 - Ảnh hưởng tới service khác (nếu có) và các bước khi chạy / deploy (migration, biến môi trường mới, lệnh cần chạy trên server, restart…).
+- **Server** — luôn có dòng này: thay đổi không ảnh hưởng cấu hình → "CI/CD bình thường, không cần làm gì trên server". Có ảnh hưởng (file mẫu `config.json.<env>.example` / `<tầng>/.env.<env>.example`, `scripts/placeholders.reqvar`, compose, service / database / user Redis mới) → liệt kê lệnh theo từng môi trường, đúng thứ tự: push repo `plexo` → trên server `git pull` trong `/srv/plexo/<env>` → file config / `.env` đã có cần field mới thì xóa (hoặc sửa tay) vì script không sửa file đã có → `bash scripts/setup-stack.sh <env>` → rồi mới push code service (`develop` tự CD, prod tạo tag) để CI/CD không lỗi.
 - Tài liệu đã cập nhật (`docs/…`, file này).
 - Điểm tồn đọng hoặc đề xuất cải tiến (việc chưa làm ngay → ghi vào `docs/backlog.md`).

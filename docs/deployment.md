@@ -52,12 +52,14 @@ Token của tunnel phải có trước khi chạy `setup-stack.sh` (script hỏi
 3. **Server — bật hạ tầng**: `cd infrastructure && docker compose --profile server up -d` → `cloudflared` kết nối, tunnel **Healthy**, nút *Continue* mở.
 4. **Cloudflare — thêm route**: mở tunnel → **Routes → Add route → Published application** (Cloudflare tự tạo bản ghi DNS); Service URL phải có scheme:
 
-| Tunnel | Hostname | Service |
-|---|---|---|
-| `plexo-dev` | `plexo-dev.thanhldt.site` | `http://traefik:80` |
-| `plexo-dev` | `api-plexo-dev.thanhldt.site` | `http://traefik:80` |
-| `plexo-prod` | `plexo.thanhldt.site` | `http://traefik:80` |
-| `plexo-prod` | `api-plexo.thanhldt.site` | `http://traefik:80` |
+| Tunnel | Subdomain | Domain | Path | Service URL | Full hostname |
+|---|---|---|---|---|---|
+| `plexo-dev` | `plexo-dev` | `thanhldt.site` | (trống) | `http://traefik:80` | `plexo-dev.thanhldt.site` |
+| `plexo-dev` | `api-plexo-dev` | `thanhldt.site` | (trống) | `http://traefik:80` | `api-plexo-dev.thanhldt.site` |
+| `plexo-prod` | `plexo` | `thanhldt.site` | (trống) | `http://traefik:80` | `plexo.thanhldt.site` |
+| `plexo-prod` | `api-plexo` | `thanhldt.site` | (trống) | `http://traefik:80` | `api-plexo.thanhldt.site` |
+
+Prod **không** có hậu tố môi trường (`plexo`, không phải `plexo-prod`); đối chiếu dòng *Full hostname* của form trước khi bấm *Add route* — phải khớp host mà image FE (`PROD_NEXT_PUBLIC_*` / `DEV_NEXT_PUBLIC_*`) và CORS / cookie của BE đang dùng, sai host thì trang mở được nhưng gọi API, đăng nhập, WebSocket lỗi.
 
 `traefik` là tên service trong network của stack — cloudflared của stack nào chỉ thấy Traefik của stack đó. WebSocket (`wss://`) đi qua tunnel không cần cấu hình thêm.
 

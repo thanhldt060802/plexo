@@ -90,6 +90,7 @@ Thay đổi hạ tầng thường khó hoàn tác, nên thận trọng hơn:
 - **Luôn hỏi trước** khi chạy lệnh có thể làm thay đổi hoặc mất dữ liệu: xóa resource, `docker system prune`, drop / reset database, đổi user / quyền, deploy, thay đổi DNS, firewall, quyền truy cập.
 - Ưu tiên chạy dạng xem trước (dry-run, `plan`, `diff`) và trình bày kết quả trước khi áp dụng.
 - Nêu rõ môi trường bị tác động (local / dev / prod).
+- **`scripts/setup-stack.sh` là trái tim của dự án**: sinh mọi cấu hình rồi tạo tài khoản hạ tầng; khởi động service sau đó chỉ là gõ lệnh start. Mọi thay đổi về file mẫu cấu hình, placeholder / secret, service / database / user Redis mới hay hạ tầng → kiểm tra script có cần sửa theo không. Khi sửa: đọc kỹ toàn bộ script trước; giữ nguyên tắc chạy lại được (chỉ tạo thứ còn thiếu, không sửa file / tài khoản đã có, không tự xóa khóa), chạy được trên bản clone mới, output báo rõ đã tạo gì; test lại trên stack local từ đầu (cách reset: `deployment.md`).
 
 ---
 

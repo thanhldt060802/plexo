@@ -35,10 +35,15 @@ cd "$(dirname "$0")/.."
 
 command -v python3 >/dev/null || { echo "Cần cài python3" >&2; exit 1; }
 command -v docker >/dev/null || { echo "Cần cài docker" >&2; exit 1; }
+docker compose version >/dev/null 2>&1 || { echo "Cần cài plugin docker compose (v2)" >&2; exit 1; }
+if ! err=$(docker info 2>&1 >/dev/null); then
+  echo "Không dùng được Docker: daemon chưa chạy hoặc user chưa thuộc group docker" >&2
+  echo "$err" | grep -m1 -i -E "error|denied|cannot" >&2 || true
+  exit 1
+fi
 
 # ── 1. Cấu hình ─────────────────────────────────────────────────────────────
-# In ra stdout: tài khoản ("pg <user> <db> <pw>", "rd <user> <pw>"), secret mới sinh ("new <tên> <giá trị>"),
-# placeholder input còn trống ("noinput <tên> <file>").
+# In ra stdout: tài khoản ("pg <user> <db> <pw>", "rd <user> <pw>"), placeholder input còn trống ("noinput <tên> <file>").
 
 STEP1=$(python3 - "$ENV" "${CONFIGS[@]}" <<'PY'
 import json, os, re, secrets, sys
@@ -204,14 +209,14 @@ def ask(name):
         return ""
 
 creating = {name for ex, out, tpl, found in parsed if not out.exists() for name in found.values()}
-generated, missing = [], set()
+missing = set()
 for name in sorted(used - set(store)):
     kind = kinds[name]
     if kind == "input":
         if (v := ask(name) if name in creating else ""): store[name] = v
         else: missing.add(name)
     else:
-        store[name] = secrets.token_hex(int(kind.split(":")[1]) if ":" in kind else 24); generated.append(name)
+        store[name] = secrets.token_hex(int(kind.split(":")[1]) if ":" in kind else 24)
 
 # ── tạo file còn thiếu, kiểm tra file đã có ──
 for ex, out, tpl, found in parsed:
@@ -234,22 +239,18 @@ for ex, out, tpl, found in parsed:
 stop_on_errors()
 
 # ── tài khoản Postgres / Redis từ config.json ──
-accounts = set()
 for ex, out, tpl, found in parsed:
     if is_env(out): continue
     cfg = json.loads(out.read_text())
     db, rd = cfg.get("database") or {}, cfg.get("redis") or {}
     if db.get("username"): print("pg", db["username"], db["name"], db["password"], sep="\t")
     if rd.get("username"): print("rd", rd["username"], rd["password"], sep="\t")
-    accounts |= {found.get(("database", "password")), found.get(("redis", "password"))}
 
 # ── file lưu ──
 for k in sorted(set(store) - set(old)): log(f"+ {STORE}: {k}")
 write_private(STORE, f"# Do scripts/setup-stack.sh quản lý — khóa = tên placeholder trong {REQVAR}. KHÔNG commit; sao lưu cùng dữ liệu stack.\n"
               + "".join(f"{k}={store[k]}\n" for k in sorted(store)))
 STORE.parent.chmod(0o700)
-for name in generated:
-    if name not in accounts and ".infrastructure." not in f".{name}": print("new", name, store[name], sep="\t")
 PY
 )
 
@@ -261,12 +262,11 @@ RD_CONTAINER=$STACK_NAME-redis
 
 # Gom tài khoản từ mọi config (bước 1 đã kiểm tra placeholder mật khẩu khớp username)
 declare -A PG_PW PG_DB RD_PW
-NEW=() NOINPUT=()
+NOINPUT=()
 while IFS=$'\t' read -r kind a b c; do
   case "$kind" in
     pg) PG_PW[$a]=$c; PG_DB[$b]=$a ;;
     rd) RD_PW[$a]=$b ;;
-    new) NEW+=("$a: $b") ;;
     noinput) NOINPUT+=("$a — điền vào $b") ;;
   esac
 done <<< "$STEP1"
@@ -275,6 +275,7 @@ done <<< "$STEP1"
 ACL=infrastructure/redis/users.acl
 ACL_CHANGED=""
 [ -d "$ACL" ] && rmdir "$ACL" 2>/dev/null # thư mục rỗng do docker tạo khi file chưa có
+mkdir -p "$(dirname "$ACL")" # bản clone mới chưa có infrastructure/redis (bị ignore)
 if [ ! -e "$ACL" ]; then
   printf '# Do scripts/setup-stack.sh tạo — mỗi dòng một ACL user lấy từ khối "redis" của config.json\nuser default off\n' > "$ACL"
   chmod 644 "$ACL"
@@ -287,7 +288,9 @@ for u in "${!RD_PW[@]}"; do
   ACL_CHANGED=1
 done
 
-(cd infrastructure && docker compose up -d postgres redis >/dev/null 2>&1) || { echo "Không bật được postgres / redis của $STACK_NAME" >&2; exit 1; }
+if ! err=$(cd infrastructure && docker compose up -d postgres redis 2>&1 >/dev/null); then
+  echo "Không bật được postgres / redis của $STACK_NAME:" >&2; echo "$err" >&2; exit 1
+fi
 if [ -n "$ACL_CHANGED" ]; then (cd infrastructure && docker compose restart redis >/dev/null 2>&1); fi
 
 # Chờ Postgres nhận kết nối TCP (lúc khởi tạo lần đầu server tạm chỉ nghe socket)
@@ -340,7 +343,6 @@ done
 
 echo
 echo "Stack $STACK_NAME sẵn sàng: ${#PG_DB[@]} database Postgres, ${#RD_PW[@]} ACL user Redis. Secret lưu ở scripts/.secrets/$ENV.env."
-for n in "${NEW[@]}"; do echo "  Secret mới — $n"; done
 for n in "${NOINPUT[@]}"; do echo "  Chưa có giá trị (input): $n rồi chạy lại script."; done
 if [ "$ENV" = local ]; then
   echo "Tiếp theo: chạy từng service (go run ./cmd/server, pnpm dev)."

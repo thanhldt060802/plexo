@@ -109,7 +109,7 @@ git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/dev
 git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/prod
 ```
 
-**Thiết lập stack bằng `scripts/setup-stack.sh`** — tạo cấu hình và tài khoản Postgres / Redis. **Chạy lại bao nhiêu lần cũng được**: thứ gì đã có thì giữ nguyên, chưa có thì tạo. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. Cần `python3` (có sẵn trên Ubuntu).
+**Thiết lập stack bằng `scripts/setup-stack.sh`** — tạo cấu hình và tài khoản Postgres / Redis. **Chạy lại bao nhiêu lần cũng được**: thứ gì đã có thì giữ nguyên, chưa có thì tạo. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. Cần `python3` (có sẵn trên Ubuntu) và Docker có plugin `docker compose` v2, dùng được bằng user đang chạy — thiếu thứ nào script dừng ngay từ đầu, chưa tạo file nào.
 
 ```bash
 cd /srv/plexo/dev
@@ -152,7 +152,7 @@ File lưu `scripts/.secrets/<env>.env` (quyền `600`, không commit) giữ giá
 
 - Mỗi lần chạy: lấy giá trị từ `.env` / config **đang có** ở đúng vị trí placeholder (thắng file lưu, có báo `~`; hai file khác giá trị cho cùng một tên → lỗi), rồi điền file còn thiếu từ file lưu, chưa có thì theo loại `gen` / `input`.
 - **Script không bao giờ tự xóa hay đổi tên khóa.** File lưu có khóa không còn trong `placeholders.reqvar` → script dừng trước khi ghi gì và liệt kê khóa đó cùng các placeholder chưa có giá trị (thường là tên mới). Đổi tên khóa trong file lưu nếu là cùng secret (ví dụ chuyển `private.…` sang `shared.…`), xóa dòng nếu không dùng nữa, rồi chạy lại.
-- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị không phải secret): xóa file cấu hình đó, chạy lại script, restart service — secret giữ nguyên từ file lưu, secret mới được sinh và in ra. Sửa tay trong file cấu hình (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu. Lưu ý script chỉ so **cấu trúc khóa**, không so giá trị: file mẫu đổi giá trị (như URL nội bộ) thì phải tự xóa file cấu hình để tạo lại.
+- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị không phải secret): xóa file cấu hình đó, chạy lại script, restart service — secret giữ nguyên từ file lưu, secret mới được sinh và lưu vào file lưu. Sửa tay trong file cấu hình (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu. Lưu ý script chỉ so **cấu trúc khóa**, không so giá trị: file mẫu đổi giá trị (như URL nội bộ) thì phải tự xóa file cấu hình để tạo lại.
 - **Sao lưu file lưu cùng dữ liệu stack**: mất cả file lưu lẫn `.env` / config thì không khôi phục được mật khẩu của tài khoản đã có.
 
 Giá trị theo môi trường (đặt trong file mẫu):
@@ -166,7 +166,7 @@ Giá trị theo môi trường (đặt trong file mẫu):
 | `*_IMAGE_TAG` | `develop-latest` | `latest` |
 | Tài khoản seed | `player1`, `player2` | Không có |
 
-- Secret sinh ngẫu nhiên chỉ nằm trong các file trên; script in các secret mới không phải mật khẩu tài khoản (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`); tra lại bất cứ lúc nào trong `scripts/.secrets/<env>.env`.
+- Secret sinh ngẫu nhiên chỉ nằm trong các file trên, script không in giá trị ra màn hình; cần dùng (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`) thì tra trong `scripts/.secrets/<env>.env`.
 - **Thêm service mới** (có database / Redis): thêm `service/<repo>/config/config.json.<env>.example` (khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo` với mật khẩu `{shared.service.redis.user_plexo.password}`), khai báo placeholder mới trong `scripts/placeholders.reqvar`, thêm khối compose trong `service/` và biến `PLEXO_<REPO>_IMAGE_TAG` trong `service/.env.<env>.example` (server: thêm vào `service/.env`, hoặc xóa file rồi chạy lại script), rồi chạy lại `bash scripts/setup-stack.sh <env>` → có config, user và database mới; sau đó deploy service.
 - Muốn tạo lại từ đầu cho stack chưa có dữ liệu: dừng hạ tầng, xóa các file trên cùng `scripts/.secrets/<env>.env`, `infrastructure/redis/users.acl`, `infrastructure/postgres/data`, `infrastructure/redis/data`, rồi chạy lại script.
 - Đổi token tunnel về sau: sửa `CLOUDFLARE_TUNNEL_TOKEN` trong `infrastructure/.env`, chạy lại script (cập nhật file lưu) rồi `docker compose --profile server up -d`.
@@ -208,6 +208,41 @@ Tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack d
 - Mọi container đặt `restart: unless-stopped`: reboot server thì Docker (bật `systemctl enable docker`) tự chạy lại; service BE có thể khởi động lại vài lần tới khi Postgres sẵn sàng.
 - Log: `docker compose logs -f <tên>` trong `service/` hoặc `ui/`; file log BE trong `service/<service>/tmp/`.
 - Dừng / gỡ hạ tầng của stack phải kèm profile: `docker compose --profile server down` (thiếu profile thì Traefik / cloudflared không bị gỡ).
-- Dữ liệu Postgres / Redis của stack nằm trong `infrastructure/postgres/data`, `infrastructure/redis/data` của bản clone đó; secret của stack nằm trong `scripts/.secrets/<env>.env` — sao lưu cùng nhau.
+- Dữ liệu Postgres / Redis của stack nằm trong `infrastructure/postgres/data`, `infrastructure/redis/data` của bản clone đó; secret của stack nằm trong `scripts/.secrets/<env>.env` — sao lưu cùng nhau (chuyển server: [Chuyển sang server mới](#chuyển-sang-server-mới)).
 - Cập nhật cấu hình compose: `git pull` trong bản clone rồi `docker compose up -d` lại.
 - Kiểm tra nhanh: `https://api-<app>[-<env>].thanhldt.site/<service>/health` của từng BE.
+
+## Chuyển sang server mới
+
+Trạng thái của một stack chỉ gồm 3 thứ — mọi file khác (`.env`, `config.json`, `infrastructure/redis/users.acl`) script tạo lại được từ file mẫu + file lưu secret (kể cả token tunnel):
+
+| Mang theo | Nội dung |
+|---|---|
+| `infrastructure/postgres/data` | Dữ liệu Postgres (User, trận đấu…) và tài khoản Postgres |
+| `infrastructure/redis/data` | Dữ liệu Redis (phiên đăng nhập, trận đang chơi) |
+| `scripts/.secrets/<env>.env` | Secret của stack — thiếu file này script sinh mật khẩu mới, không khớp tài khoản trong dữ liệu |
+
+Làm cho từng môi trường (ví dụ `dev`; prod thay `dev` bằng `prod`):
+
+1. **Chuẩn bị server mới** như *Thiết lập lần đầu*: Docker (`systemctl enable docker`), `git`, `python3`, user chạy stack trong group `docker`, `docker login` nếu repository Docker Hub private; stack dev cài thêm self-hosted runner (mục 4) — label `homelab-server-01` chỉ nên có trên **một** runner, gỡ runner ở server cũ.
+2. **Clone** bản clone mới như mục 5 (`/srv/plexo/dev`, bằng user chạy runner) — **chưa chạy** `setup-stack.sh`.
+3. **Dừng stack cũ** để dữ liệu không đổi giữa chừng (Postgres đang chạy mà chép thì dữ liệu có thể hỏng):
+
+   ```bash
+   cd /srv/plexo/dev
+   (cd ui && docker compose down); (cd service && docker compose down); (cd infrastructure && docker compose --profile server down)
+   ```
+
+   Từ lúc này tới khi server mới chạy, môi trường không truy cập được. Dừng cả cloudflared cũ (đã gỡ ở lệnh trên) là bắt buộc: hai server cùng token tunnel thì Cloudflare chia traffic cho cả hai.
+4. **Đóng gói và chép sang** (thư mục dữ liệu thuộc user của container nên cần `sudo`, giữ nguyên owner / quyền bằng `-p` và `--numeric-owner`):
+
+   ```bash
+   # server cũ
+   cd /srv/plexo/dev && sudo tar --numeric-owner -czpf ~/plexo-dev-backup.tar.gz infrastructure/postgres/data infrastructure/redis/data scripts/.secrets/dev.env
+   # server mới (sau khi chép file sang, ví dụ scp)
+   cd /srv/plexo/dev && sudo tar --numeric-owner -xzpf ~/plexo-dev-backup.tar.gz && sudo chown -R "$USER" scripts/.secrets
+   ```
+
+   File backup chứa secret và dữ liệu người dùng: xóa khỏi cả hai server sau khi xong.
+5. **Thiết lập và chạy** trên server mới: `bash scripts/setup-stack.sh dev` (không hỏi lại token tunnel; tài khoản đã có trong dữ liệu được giữ, bước kiểm tra cuối phải đăng nhập được), rồi `infrastructure` (`--profile server`) → `service` → `ui` như mục 5 và *Phát hành*.
+6. **Kiểm tra**: tunnel trên Cloudflare **Healthy** (chỉ 1 connector, của server mới), `/<service>/health` của từng BE, đăng nhập bằng tài khoản cũ được. Ổn định rồi mới xóa bản clone và dữ liệu ở server cũ.

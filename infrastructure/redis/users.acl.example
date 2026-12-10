@@ -1,6 +1,6 @@
-# ACL user Redis của stack. infrastructure/redis/fill-placeholder.sh sinh users.acl (không commit) từ file này,
+# ACL user Redis của stack. scripts/setup-stack.sh sinh lại users.acl (không commit, ghi đè) từ file này mỗi lần chạy,
 # điền placeholder "{…}" bằng giá trị trong scripts/.secrets/<env>.env; Redis đọc users.acl lúc khởi động (--aclfile).
-# Sửa ở file này rồi chạy lại setup-stack.sh (tự sinh lại users.acl) và infrastructure/redis/setup.sh (restart redis để nạp).
+# Sửa ở file này rồi chạy lại setup-stack.sh và infrastructure/redis/setup.sh (restart redis để nạp).
 #
 # - "user default off": tắt user mặc định — kết nối chưa AUTH không dùng được lệnh nào.
 # - Mặc định mọi service dùng chung user_plexo (mỗi service một prefix key). Thêm user: thêm dòng theo đúng dạng

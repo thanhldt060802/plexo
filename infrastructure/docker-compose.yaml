@@ -39,7 +39,7 @@ services:
     ports:
       - "127.0.0.1:${REDIS_PORT}:6379"
     # AOF để restart không mất phiên đăng nhập / trận đang chơi. users.acl sinh từ users.acl.example
-    # (infrastructure/redis/fill-placeholder.sh, setup-stack.sh tự gọi), mặc định một user dùng chung cho cả stack
+    # (scripts/setup-stack.sh sinh lại mỗi lần chạy), mặc định một user dùng chung cho cả stack
     command: ["redis-server", "--appendonly", "yes", "--aclfile", "/usr/local/etc/redis/users.acl"]
     volumes:
       - ./redis/data:/data

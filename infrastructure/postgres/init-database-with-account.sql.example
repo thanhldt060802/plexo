@@ -1,5 +1,5 @@
--- User (role) và database Postgres của từng service. infrastructure/postgres/fill-placeholder.sh sinh
--- init-database-with-account.sql (không commit) từ file này, điền placeholder "{…}" bằng giá trị trong
+-- User (role) và database Postgres của từng service. scripts/setup-stack.sh sinh lại
+-- init-database-with-account.sql (không commit, ghi đè) từ file này mỗi lần chạy, điền placeholder "{…}" bằng giá trị trong
 -- scripts/.secrets/<env>.env; infrastructure/postgres/setup.sh chạy nó (psql, superuser).
 --
 -- Chạy lại bao nhiêu lần cũng được: user / database đã có thì bỏ qua — không đổi mật khẩu, không xóa.

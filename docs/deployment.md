@@ -143,7 +143,7 @@ bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh
 
 Giá trị theo môi trường (domain, port, cookie, tag…) nằm sẵn trong file mẫu của môi trường đó; muốn đổi thì sửa file mẫu. Placeholder trong file mẫu được điền theo mục 3. Placeholder `input` (token tunnel) **không bao giờ được hỏi**: còn trống ở file nào thì mỗi lần chạy script đều liệt kê (tên → file, khóa) và dừng — điền vào file đó rồi chạy lại.
 
-**2. File tài khoản hạ tầng** — đủ secret thì `setup-stack.sh` gọi `infrastructure/redis/fill-placeholder.sh` và `infrastructure/postgres/fill-placeholder.sh`: **luôn sinh lại** file đích từ file mẫu (commit), điền placeholder `{…}` bằng giá trị trong `scripts/.secrets/<env>.env` (chạy riêng được: `bash infrastructure/<redis|postgres>/fill-placeholder.sh <env>`):
+**2. File tài khoản hạ tầng** — đủ secret thì `setup-stack.sh` **luôn sinh lại (ghi đè)** file đích từ file mẫu (commit), điền placeholder `{…}` bằng giá trị trong `scripts/.secrets/<env>.env`:
 
 | File mẫu (commit) | File sinh ra (không commit) | Nội dung |
 |---|---|---|

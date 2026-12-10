@@ -1,6 +1,6 @@
 """Sinh file từ file mẫu (*.example): điền placeholder "{<tên>}" bằng giá trị trong scripts/.secrets/<env>.env.
 
-Dùng chung cho infrastructure/redis/fill-placeholder.sh và infrastructure/postgres/fill-placeholder.sh — chạy từ gốc repo plexo:
+scripts/setup-stack.sh gọi cho file mẫu tài khoản hạ tầng (users.acl.example, init-database-with-account.sql.example) — chạy từ gốc repo plexo:
 
     python3 scripts/lib/fill-placeholders.py <env> <quyền octal> <file mẫu>...
 

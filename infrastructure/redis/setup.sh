@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nạp ACL user Redis của stack: users.acl (do fill-placeholder.sh sinh) mới hơn lúc Redis khởi động, hoặc có user
+# Nạp ACL user Redis của stack: users.acl (do setup-stack.sh sinh) mới hơn lúc Redis khởi động, hoặc có user
 # chưa đăng nhập được → restart redis để đọc lại; rồi thử đăng nhập từng user bằng mật khẩu trong scripts/.secrets/<env>.env.
 # Chạy lại bao nhiêu lần cũng được: không có gì đổi thì không restart.
 #

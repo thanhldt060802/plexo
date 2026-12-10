@@ -1,4 +1,4 @@
-# Placeholder do scripts/setup-stack.sh điền (và infrastructure/*/fill-placeholder.sh cho file tài khoản hạ tầng) — chi tiết: docs/deployment.md.
+# Placeholder do scripts/setup-stack.sh điền (cả file cấu hình lẫn file tài khoản hạ tầng) — chi tiết: docs/deployment.md.
 #
 # Mỗi dòng: <tên> <loại>. Trong file mẫu .env / config.json placeholder là NGUYÊN giá trị "{<tên>}" (file mẫu tài khoản
 # hạ tầng infrastructure/**/*.example: nằm trong dòng, chỉ dùng loại gen);

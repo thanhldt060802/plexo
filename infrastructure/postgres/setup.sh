@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tạo user / database Postgres của stack: chạy init-database-with-account.sql (do fill-placeholder.sh sinh)
+# Tạo user / database Postgres của stack: chạy init-database-with-account.sql (do setup-stack.sh sinh)
 # trong container Postgres đang chạy, rồi thử đăng nhập bằng đúng mật khẩu trong scripts/.secrets/<env>.env.
 # Chạy lại bao nhiêu lần cũng được: SQL chỉ tạo thứ chưa có — không xóa, không đổi mật khẩu.
 #

@@ -47,7 +47,7 @@ import "github.com/thanhldt-plexo/plexo-common-go/httpserver"
 - Phát hành: tag semver `v0.MINOR.PATCH` trên `main` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`, còn lại PATCH; lên `v2+` phải đổi đường dẫn module — xem [`architecture.md`](../architecture.md) mục 10 *Đánh version*), rồi cập nhật từng service bằng `go get …@<tag> && go mod tidy` và push `develop` của service đó.
 
 ```bash
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.2.0 && git push origin tag v0.2.0
 ```
 
 ## Kiểm tra code

@@ -187,7 +187,7 @@ Tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack d
 
    ```bash
    git checkout main && git pull
-   git tag v1.0.2 && git push origin v1.0.2
+   git tag v1.0.2 && git push origin tag v1.0.2
    ```
 
    CI build image `:v1.0.2`, `:latest`, `:<sha>` với cấu hình prod; Telegram báo image sẵn sàng. Chờ build xong rồi mới pull trên server.

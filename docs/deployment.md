@@ -45,7 +45,12 @@ Domain `thanhldt.site` mua ở TENTEN (vẫn đăng ký ở TENTEN); chỉ phầ
 
 ### 2. Cloudflare Tunnel (mỗi môi trường một tunnel)
 
-Cloudflare dashboard **Networking → Tunnels → Create Tunnel**, đặt tên `plexo-dev` / `plexo-prod`. Ở bước cài connector chọn **Docker**, chỉ **lấy token** (chuỗi `eyJ...` sau `--token`, không chạy lệnh `docker run`) đưa vào `CLOUDFLARE_TUNNEL_TOKEN` của `infrastructure/.env` (bước 5) — container `cloudflared` của stack chạy nó. Nút *Continue* chỉ bật khi tunnel đã kết nối (chạy hạ tầng của stack trước, hoặc *Cancel* rồi quay lại sau). Sau đó mở tunnel → **Routes → Add route → Published application** (Cloudflare tự tạo bản ghi DNS); Service URL phải có scheme:
+Token của tunnel phải có trước khi chạy `setup-stack.sh` (script hỏi token), còn route chỉ thêm được sau khi tunnel đã kết nối — nên làm xen kẽ Cloudflare ↔ server theo thứ tự (ví dụ prod; dev thay `prod` bằng `dev`):
+
+1. **Cloudflare — tạo tunnel, lấy token**: **Networking → Tunnels → Create Tunnel**, đặt tên `plexo-prod`; ở bước cài connector chọn **Docker**, chỉ **copy token** (chuỗi `eyJ...` sau `--token`), **không** chạy lệnh `docker run` (container `cloudflared` của stack sẽ chạy nó). Nút *Continue* lúc này còn khóa — để tab mở, hoặc *Cancel* rồi quay lại sau (tunnel vẫn được giữ).
+2. **Server — clone + `setup-stack.sh`** (mục 5): `bash scripts/setup-stack.sh prod` hỏi `CLOUDFLARE_TUNNEL_TOKEN` (không hiện khi gõ) → dán token; lưu vào `infrastructure/.env` và `scripts/.secrets/prod.env`.
+3. **Server — bật hạ tầng**: `cd infrastructure && docker compose --profile server up -d` → `cloudflared` kết nối, tunnel **Healthy**, nút *Continue* mở.
+4. **Cloudflare — thêm route**: mở tunnel → **Routes → Add route → Published application** (Cloudflare tự tạo bản ghi DNS); Service URL phải có scheme:
 
 | Tunnel | Hostname | Service |
 |---|---|---|
@@ -57,7 +62,7 @@ Cloudflare dashboard **Networking → Tunnels → Create Tunnel**, đặt tên `
 `traefik` là tên service trong network của stack — cloudflared của stack nào chỉ thấy Traefik của stack đó. WebSocket (`wss://`) đi qua tunnel không cần cấu hình thêm.
 
 - Domain phải đã được thêm vào Cloudflare (bước 1) **trước khi** thêm route: route tạo khi chưa có domain vẫn lưu được nhưng không có bản ghi DNS — xóa route rồi thêm lại; khi thêm đúng, Cloudflare báo *DNS record created* (CNAME `<host>` → `<tunnel-id>.cfargotunnel.com`, Proxied).
-- Kiểm tra: `https://plexo-dev.thanhldt.site` và `https://api-plexo-dev.thanhldt.site` trả **404 page not found** (của Traefik, khi chưa deploy service) là tunnel đã thông.
+- **Kiểm tra** (sau bước 4): `https://plexo[-dev].thanhldt.site` và `https://api-plexo[-dev].thanhldt.site` trả **404 page not found** (của Traefik, khi chưa deploy service) là tunnel đã thông. Sau đó mới chạy `service/` rồi `ui/` (mục 5, *Phát hành*).
 
 ### 3. GitHub: secrets và variables
 

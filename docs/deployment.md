@@ -34,9 +34,12 @@ Domain `thanhldt.site` mua ở TENTEN (vẫn đăng ký ở TENTEN); chỉ phầ
    ```bash
    dig NS thanhldt.site @ns01.trs-dns.com +norecurse +noall +authority
    ```
-4. Cloudflare → *Domains → thanhldt.site → Overview* → **Check nameservers now**; chờ trạng thái **Active** (Cloudflare gửi email). Khi zone còn *Pending*, Cloudflare chưa proxy nên host của tunnel chưa truy cập được dù đã có bản ghi.
+4. Cloudflare → *Domains → thanhldt.site → Overview* → **Check nameservers now**; chờ trạng thái **Active** (Cloudflare gửi email). Khi zone còn *Pending*, Cloudflare chưa proxy nên host của tunnel chưa truy cập được dù đã có bản ghi. Nút này chỉ hiện khi zone còn *Pending*; zone đã Active (Overview ghi *Your website or app is now behind Cloudflare*, *DNS Setup: Full*) thì bỏ qua.
 
-**c. Cấu hình SSL**: Cloudflare → **SSL/TLS** → chế độ **Full** (hoặc Flexible — tunnel đã mã hóa đoạn Cloudflare ↔ server) và bật **Always Use HTTPS**.
+**c. Cấu hình SSL** (cả domain — đã làm thì môi trường sau không cần làm lại):
+
+- **SSL/TLS → Overview → Configure**: để mặc định **Automatic SSL/TLS (recommended)** (hiện *Currently running: Full*) hoặc chọn **Full**. Với tunnel, chế độ này gần như không ảnh hưởng: đoạn Cloudflare ↔ server do `cloudflared` mã hóa, giao thức tới origin là Service URL của route (`http://traefik:80`).
+- **SSL/TLS → Edge Certificates → Always Use HTTPS**: bật (mặc định **tắt**) — truy cập `http://` được chuyển sang `https://`. Áp dụng cho mọi host của domain.
 
 > Máy trong LAN vẫn phân giải sai sau khi domain đã Active (ví dụ ra IP lạ / IPv6 `fd..`) là do cache DNS cũ: `resolvectl flush-caches`, hoặc chờ cache router hết hạn. Kiểm tra DNS công khai: `dig +short plexo-dev.thanhldt.site @1.1.1.1` (phải ra IP Cloudflare).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Thiết lập một stack Plexo: tạo file cấu hình (không commit) và tài khoản Postgres / Redis.
+# Thiết lập cấu hình một stack Plexo: sinh file cấu hình (không commit) và file tài khoản hạ tầng; không chạy gì cả.
 # Chạy lại bao nhiêu lần cũng được: thứ gì đã có thì giữ nguyên, chưa có thì tạo.
 #
 #   bash scripts/setup-stack.sh dev|prod                  # server: bản clone /srv/plexo/<env>
@@ -12,10 +12,11 @@
 # - scripts/placeholders.reqvar: danh sách placeholder "{<tên>}" được điền và cách lấy giá trị (gen / gen:<n> / input).
 # - scripts/.secrets/<env>.env (không commit): giá trị đã điền, khóa = tên placeholder. Giá trị trong file cấu hình
 #   đang có thắng file lưu. Script không bao giờ tự xóa khóa: khóa không còn trong placeholders.reqvar → dừng, báo lệch.
-# Tài khoản (bật postgres + redis của stack nếu chưa chạy), theo config.json:
-#   - khối "database": user + database Postgres (owner là user đó);
-#   - khối "redis":    ACL user trong infrastructure/redis/users.acl (thêm user → restart redis).
-#   Tài khoản đã có không bị đổi mật khẩu, không bao giờ bị xóa; cuối cùng thử đăng nhập bằng mật khẩu trong config.
+# - Placeholder "input" (ví dụ token tunnel) không bao giờ được hỏi hay tự sinh: còn trống ở file nào thì mỗi lần chạy
+#   đều liệt kê ra và dừng — điền vào file đó rồi chạy lại.
+# Đủ secret thì sinh lại file tài khoản hạ tầng từ file mẫu (infrastructure/redis/fill-placeholder.sh,
+# infrastructure/postgres/fill-placeholder.sh) và in các bước chạy tiếp theo; tạo tài khoản trong Postgres / Redis là việc
+# của infrastructure/postgres/setup.sh và infrastructure/redis/setup.sh (sau khi bật hạ tầng).
 #
 # Chi tiết: docs/deployment.md — mục "Server: một bản clone repo plexo cho mỗi môi trường".
 set -euo pipefail
@@ -34,16 +35,9 @@ for c in "$@"; do CONFIGS+=("$(cd "$(dirname "$c")" && pwd)/$(basename "$c")"); 
 cd "$(dirname "$0")/.."
 
 command -v python3 >/dev/null || { echo "Cần cài python3" >&2; exit 1; }
-command -v docker >/dev/null || { echo "Cần cài docker" >&2; exit 1; }
-docker compose version >/dev/null 2>&1 || { echo "Cần cài plugin docker compose (v2)" >&2; exit 1; }
-if ! err=$(docker info 2>&1 >/dev/null); then
-  echo "Không dùng được Docker: daemon chưa chạy hoặc user chưa thuộc group docker" >&2
-  echo "$err" | grep -m1 -i -E "error|denied|cannot" >&2 || true
-  exit 1
-fi
 
 # ── 1. Cấu hình ─────────────────────────────────────────────────────────────
-# In ra stdout: tài khoản ("pg <user> <db> <pw>", "rd <user> <pw>"), placeholder input còn trống ("noinput <tên> <file>").
+# In ra stdout: placeholder input còn trống ("missing <tên> <file> <khóa> <có trong file lưu: 1|0>").
 
 STEP1=$(python3 - "$ENV" "${CONFIGS[@]}" <<'PY'
 import json, os, re, secrets, sys
@@ -159,12 +153,25 @@ for ex, out, layer, owner in targets:
     tpl = load(ex)
     parsed.append((ex, out, tpl, placeholders_of(ex, layer, owner, tpl)))
 stop_on_errors()
-used = {name for *_, found in parsed for name in found.values()}
+
+# File mẫu tài khoản hạ tầng: điền bởi infrastructure/*/fill-placeholder.sh; ở đây chỉ để sinh đủ secret chúng cần
+INFRA = [Path("infrastructure/redis/users.acl.example"), *sorted(Path("infrastructure/postgres").glob("*.sql.example"))]
+PH = re.compile(r"\{((?:shared|private)\.[^{}\s]+)\}")
+infra_used = set()
+for ex in INFRA:
+    if not ex.exists(): error(f"Không có file mẫu {ex}"); continue
+    for name in PH.findall(ex.read_text()):
+        if name not in kinds: error(f"{ex}: '{{{name}}}' không có trong {REQVAR} (gõ nhầm, hoặc thiếu khai báo)")
+        elif kinds[name] == "input": error(f"{ex}: {name} là input — file tài khoản hạ tầng chỉ dùng secret gen")
+        infra_used.add(name)
+stop_on_errors()
+used = {name for *_, found in parsed for name in found.values()} | infra_used
 
 # Tên khai báo mà không file mẫu nào dùng (file mẫu trong repo plexo + file mẫu local được truyền vào)
 everywhere = set()
 for ex in [*Path(".").glob("*/.env.*.example"), *Path("service").glob("*/config/*.example"), *(ex for ex, _ in configs)]:
     everywhere |= {v[1:-1] for _, v in slots(load(ex)) if re.fullmatch(r"\{.+\}", v)}
+everywhere |= infra_used
 for name in sorted(set(kinds) - everywhere): log(f"! {REQVAR}: {name} không có trong file mẫu nào — bỏ dòng này nếu không dùng nữa")
 
 # ── giá trị trong file đang có ──
@@ -200,23 +207,9 @@ for name, v in current.items():
     if name in old and old[name] != v: log(f"~ {name}: dùng giá trị trong {source[name]} (khác {STORE})")
     store[name] = v
 
-def ask(name):
-    try:
-        with open("/dev/tty", "r+") as tty:
-            import getpass
-            return getpass.getpass(f"Nhập {name} cho môi trường {env} (để trống nếu chưa có): ", stream=tty).strip()
-    except OSError:
-        return ""
-
-creating = {name for ex, out, tpl, found in parsed if not out.exists() for name in found.values()}
-missing = set()
 for name in sorted(used - set(store)):
-    kind = kinds[name]
-    if kind == "input":
-        if (v := ask(name) if name in creating else ""): store[name] = v
-        else: missing.add(name)
-    else:
-        store[name] = secrets.token_hex(int(kind.split(":")[1]) if ":" in kind else 24)
+    if kinds[name] != "input":
+        store[name] = secrets.token_hex(int(kinds[name].split(":")[1]) if ":" in kinds[name] else 24)
 
 # ── tạo file còn thiếu, kiểm tra file đã có ──
 for ex, out, tpl, found in parsed:
@@ -234,17 +227,12 @@ for ex, out, tpl, found in parsed:
     for pos, v in slots(load(out)):
         if re.fullmatch(r"\{(.+)\}", v) and v[1:-1] in kinds:
             error(f"{out}: còn placeholder {v} — điền giá trị thật hoặc xóa file rồi chạy lại")
-    for name in found.values():
-        if name in missing: print("noinput", name, out, sep="\t")
+    # input còn trống trong file (file mới tạo khi chưa có giá trị, hoặc file đã có để trống)
+    cur = load(out)
+    for pos, name in found.items():
+        if kinds[name] == "input" and not get_at(cur, pos):
+            print("missing", name, out, ".".join(map(str, pos)), int(bool(store.get(name))), sep="\t")
 stop_on_errors()
-
-# ── tài khoản Postgres / Redis từ config.json ──
-for ex, out, tpl, found in parsed:
-    if is_env(out): continue
-    cfg = json.loads(out.read_text())
-    db, rd = cfg.get("database") or {}, cfg.get("redis") or {}
-    if db.get("username"): print("pg", db["username"], db["name"], db["password"], sep="\t")
-    if rd.get("username"): print("rd", rd["username"], rd["password"], sep="\t")
 
 # ── file lưu ──
 for k in sorted(set(store) - set(old)): log(f"+ {STORE}: {k}")
@@ -254,99 +242,37 @@ STORE.parent.chmod(0o700)
 PY
 )
 
-# ── 2. Tài khoản Postgres / Redis ───────────────────────────────────────────
+# ── 2. Secret input còn trống → liệt kê và dừng ─────────────────────────────
 
-set -a; . infrastructure/.env; set +a
-PG_CONTAINER=$STACK_NAME-postgres
-RD_CONTAINER=$STACK_NAME-redis
-
-# Gom tài khoản từ mọi config (bước 1 đã kiểm tra placeholder mật khẩu khớp username)
-declare -A PG_PW PG_DB RD_PW
-NOINPUT=()
-while IFS=$'\t' read -r kind a b c; do
-  case "$kind" in
-    pg) PG_PW[$a]=$c; PG_DB[$b]=$a ;;
-    rd) RD_PW[$a]=$b ;;
-    noinput) NOINPUT+=("$a — điền vào $b") ;;
-  esac
+MISSING=()
+while IFS=$'\t' read -r kind name file key instore; do
+  [ "$kind" = missing ] || continue
+  hint=""; [ "$instore" = 1 ] && hint=" (đã có trong scripts/.secrets/$ENV.env — chép sang)"
+  MISSING+=("$name → $file ($key)$hint")
 done <<< "$STEP1"
-
-# Redis: thêm ACL user còn thiếu (file do script quản lý, không commit)
-ACL=infrastructure/redis/users.acl
-ACL_CHANGED=""
-[ -d "$ACL" ] && rmdir "$ACL" 2>/dev/null # thư mục rỗng do docker tạo khi file chưa có
-mkdir -p "$(dirname "$ACL")" # bản clone mới chưa có infrastructure/redis (bị ignore)
-if [ ! -e "$ACL" ]; then
-  printf '# Do scripts/setup-stack.sh tạo — mỗi dòng một ACL user lấy từ khối "redis" của config.json\nuser default off\n' > "$ACL"
-  chmod 644 "$ACL"
-  ACL_CHANGED=1
+if [ ${#MISSING[@]} -gt 0 ]; then
+  echo
+  echo "Cần điền secret (input) — điền vào file rồi chạy lại lệnh setup-stack vừa chạy:"
+  for m in "${MISSING[@]}"; do echo "  - $m"; done
+  exit 1
 fi
-for u in "${!RD_PW[@]}"; do
-  grep -q "^user $u " "$ACL" && continue
-  echo "user $u on >${RD_PW[$u]} ~* &* +@all -@dangerous" >> "$ACL"
-  echo "+ Redis ACL user $u"
-  ACL_CHANGED=1
-done
 
-if ! err=$(cd infrastructure && docker compose up -d postgres redis 2>&1 >/dev/null); then
-  echo "Không bật được postgres / redis của $STACK_NAME:" >&2; echo "$err" >&2; exit 1
-fi
-if [ -n "$ACL_CHANGED" ]; then (cd infrastructure && docker compose restart redis >/dev/null 2>&1); fi
+# ── 3. File tài khoản hạ tầng (luôn sinh lại từ file mẫu) ───────────────────
 
-# Chờ Postgres nhận kết nối TCP (lúc khởi tạo lần đầu server tạm chỉ nghe socket)
-for _ in $(seq 60); do
-  docker exec "$PG_CONTAINER" pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER" 2>/dev/null && break
-  sleep 1
-done
-docker exec "$PG_CONTAINER" pg_isready -q -h 127.0.0.1 -U "$POSTGRES_USER" || { echo "Postgres của $STACK_NAME chưa sẵn sàng" >&2; exit 1; }
+bash infrastructure/redis/fill-placeholder.sh "$ENV"
+bash infrastructure/postgres/fill-placeholder.sh "$ENV"
 
-# Postgres: tạo user / database còn thiếu
-for d in "${!PG_DB[@]}"; do
-  u=${PG_DB[$d]}
-  docker exec -i "$PG_CONTAINER" psql -U "$POSTGRES_USER" -d postgres -qAt -v ON_ERROR_STOP=1 \
-    -v u="$u" -v pw="${PG_PW[$u]}" -v db="$d" <<'SQL'
-SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'u') AS need_role \gset
-\if :need_role
-  CREATE ROLE :"u" LOGIN PASSWORD :'pw';
-  \echo + Postgres user :u
-\endif
-SELECT NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db') AS need_db \gset
-\if :need_db
-  CREATE DATABASE :"db" OWNER :"u";
-  REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
-  \echo + Postgres database :db (owner :u)
-\endif
-SQL
-done
-
-# Kiểm tra đăng nhập bằng đúng mật khẩu trong config. Đi qua IP mạng của container như service thật:
-# image Postgres tin (trust) kết nối 127.0.0.1 nên thử qua localhost không kiểm tra mật khẩu.
-FAIL=""
-PG_IP=$(docker exec "$PG_CONTAINER" sh -c 'hostname -i' | awk '{print $1}')
-docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" "$PG_CONTAINER" psql -h "$PG_IP" -U "$POSTGRES_USER" -d postgres -qAtc 'SELECT 1' >/dev/null 2>&1 \
-  || { echo "! Postgres: không đăng nhập được superuser $POSTGRES_USER bằng POSTGRES_PASSWORD trong infrastructure/.env" >&2; FAIL=1; }
-for d in "${!PG_DB[@]}"; do
-  u=${PG_DB[$d]}
-  docker exec -e PGPASSWORD="${PG_PW[$u]}" "$PG_CONTAINER" psql -h "$PG_IP" -U "$u" -d "$d" -qAtc 'SELECT 1' >/dev/null 2>&1 \
-    || { echo "! Postgres: không đăng nhập được $u / $d bằng mật khẩu trong config" >&2; FAIL=1; }
-done
-# Redis vừa restart: chờ server trả lời (user default đã tắt nên câu trả lời là NOAUTH)
-for _ in $(seq 30); do
-  docker exec "$RD_CONTAINER" redis-cli ping 2>&1 | grep -q -E "NOAUTH|PONG" && break
-  sleep 1
-done
-for u in "${!RD_PW[@]}"; do
-  [ "$(docker exec "$RD_CONTAINER" redis-cli --no-auth-warning --user "$u" --pass "${RD_PW[$u]}" ping 2>/dev/null)" = PONG ] \
-    || { echo "! Redis: không đăng nhập được $u bằng mật khẩu trong config" >&2; FAIL=1; }
-done
-[ -n "$FAIL" ] && { echo "Tài khoản đã có nhưng mật khẩu khác config / .env — sửa file cho khớp (xem scripts/.secrets/$ENV.env hoặc bản sao lưu) hoặc đổi mật khẩu tài khoản" >&2; exit 1; }
-
+STACK_NAME=$(sed -n 's/^STACK_NAME=//p' infrastructure/.env)
 echo
-echo "Stack $STACK_NAME sẵn sàng: ${#PG_DB[@]} database Postgres, ${#RD_PW[@]} ACL user Redis. Secret lưu ở scripts/.secrets/$ENV.env."
-for n in "${NOINPUT[@]}"; do echo "  Chưa có giá trị (input): $n rồi chạy lại script."; done
+echo "Cấu hình stack $STACK_NAME đã đủ. Secret lưu ở scripts/.secrets/$ENV.env."
+echo "Tiếp theo (từ gốc repo plexo):"
 if [ "$ENV" = local ]; then
-  echo "Tiếp theo: chạy từng service (go run ./cmd/server, pnpm dev)."
+  echo "  1. (cd infrastructure && docker compose up -d)"
+  echo "  2. bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local"
+  echo "  3. Chạy từng service: go run ./cmd/server (BE, plexo-admin-service trước), pnpm dev (FE)"
 else
-  echo "Tiếp theo: cd infrastructure && docker compose --profile server up -d, rồi service/ và ui/ (docker compose up -d)."
+  echo "  1. (cd infrastructure && docker compose --profile server up -d)"
+  echo "  2. bash infrastructure/postgres/setup.sh $ENV && bash infrastructure/redis/setup.sh $ENV"
+  echo "  3. (cd service && docker compose pull && docker compose up -d)"
+  echo "  4. (cd ui && docker compose pull && docker compose up -d)"
 fi
-exit 0

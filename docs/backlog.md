@@ -11,7 +11,6 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 |---|---|
 | Bước gửi Telegram trong workflow: `continue-on-error: true` + `curl --retry 3 --retry-all-errors` | Runner `homelab-server-01` thỉnh thoảng lỗi `curl (35)` khi gọi Telegram (mạng ISP), làm job báo đỏ dù build / deploy đã xong — phải re-run tay. Áp dụng cho workflow của 5 repo source code. |
 | Thêm swap (khoảng 2 GB) cho server | Server chưa có swap; thêm để tránh OOM khi chạy song song hai stack (dev + prod) và lúc deploy. |
-| `setup-stack.sh`: báo rõ khi không hỏi được placeholder `input` | Không mở được `/dev/tty` (ví dụ shell sau khi đổi user không có terminal) thì `ask()` im lặng bỏ qua, chỉ cuối output mới ghi "Chưa có giá trị (input)". In ngay `! Không hỏi được <tên> (không có terminal) — điền vào <file> rồi chạy lại`. |
 
 ## Kỹ thuật (tồn đọng từ Phase 1)
 

@@ -1,0 +1,37 @@
+-- User (role) và database Postgres của từng service. infrastructure/postgres/fill-placeholder.sh sinh
+-- init-database-with-account.sql (không commit) từ file này, điền placeholder "{…}" bằng giá trị trong
+-- scripts/.secrets/<env>.env; infrastructure/postgres/setup.sh chạy nó (psql, superuser).
+--
+-- Chạy lại bao nhiêu lần cũng được: user / database đã có thì bỏ qua — không đổi mật khẩu, không xóa.
+-- Thêm service có database: copy một khối, đổi tên user (user_plexo_<service>), database (plexo_<service>) và placeholder
+-- mật khẩu — trùng database.username / database.name / database.password trong config.json.<env>.example của service;
+-- placeholder khai báo trong scripts/placeholders.reqvar. Trong mỗi khối: tạo user TRƯỚC, database (OWNER user) SAU.
+-- Giữ đúng dạng hai dòng "CREATE ROLE <user> LOGIN PASSWORD '{<placeholder>}';" và "CREATE DATABASE <database> OWNER <user>;"
+-- — setup.sh đọc chúng để kiểm tra đăng nhập.
+-- User đăng nhập ứng dụng (player1, player2…) không tạo ở đây: plexo-admin-service seed lúc khởi động (seed.dev_users).
+
+-- plexo-admin-service
+SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'user_plexo_admin') AS need \gset
+\if :need
+CREATE ROLE user_plexo_admin LOGIN PASSWORD '{private.service.plexo-admin-service.database.user_plexo_admin.password}';
+\echo + Postgres user user_plexo_admin
+\endif
+SELECT NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'plexo_admin') AS need \gset
+\if :need
+CREATE DATABASE plexo_admin OWNER user_plexo_admin;
+REVOKE ALL ON DATABASE plexo_admin FROM PUBLIC;
+\echo + Postgres database plexo_admin (owner user_plexo_admin)
+\endif
+
+-- plexo-caro-game-service
+SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'user_plexo_caro_game') AS need \gset
+\if :need
+CREATE ROLE user_plexo_caro_game LOGIN PASSWORD '{private.service.plexo-caro-game-service.database.user_plexo_caro_game.password}';
+\echo + Postgres user user_plexo_caro_game
+\endif
+SELECT NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'plexo_caro_game') AS need \gset
+\if :need
+CREATE DATABASE plexo_caro_game OWNER user_plexo_caro_game;
+REVOKE ALL ON DATABASE plexo_caro_game FROM PUBLIC;
+\echo + Postgres database plexo_caro_game (owner user_plexo_caro_game)
+\endif

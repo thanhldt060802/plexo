@@ -5,7 +5,8 @@
 # môi trường khác hay app khác trên cùng server; dữ liệu Postgres / Redis nằm trong thư mục của bản clone.
 #
 #   Server: docker compose --profile server up -d      (thêm Traefik + Cloudflare Tunnel)
-#   Local:  docker compose up -d postgres redis
+#   Local:  docker compose up -d                       (chỉ Postgres + Redis)
+#   Sau khi bật: bash infrastructure/postgres/setup.sh <env> && bash infrastructure/redis/setup.sh <env>
 name: ${STACK_NAME}-infrastructure
 
 services:
@@ -21,7 +22,7 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - TZ=Asia/Ho_Chi_Minh
     volumes:
-      # User + database của từng service do scripts/setup-stack.sh tạo (đọc khối "database" của config.json)
+      # User + database của từng service: infrastructure/postgres/setup.sh tạo theo init-database-with-account.sql (sinh từ .sql.example)
       - ./postgres/data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
@@ -37,8 +38,8 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:${REDIS_PORT}:6379"
-    # AOF để restart không mất phiên đăng nhập / trận đang chơi. users.acl do scripts/setup-stack.sh tạo
-    # (ACL user lấy từ khối "redis" của config.json, mặc định một user dùng chung cho cả stack)
+    # AOF để restart không mất phiên đăng nhập / trận đang chơi. users.acl sinh từ users.acl.example
+    # (infrastructure/redis/fill-placeholder.sh, setup-stack.sh tự gọi), mặc định một user dùng chung cho cả stack
     command: ["redis-server", "--appendonly", "yes", "--aclfile", "/usr/local/etc/redis/users.acl"]
     volumes:
       - ./redis/data:/data

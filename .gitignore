@@ -6,7 +6,7 @@ infrastructure/.env
 infrastructure/.env.bak*
 infrastructure/traefik
 infrastructure/postgres/data
-infrastructure/postgres/init
+infrastructure/postgres/*.sql
 infrastructure/redis/data
 infrastructure/redis/users.acl
 infrastructure/redis/users.acl.bak*

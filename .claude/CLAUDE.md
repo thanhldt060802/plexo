@@ -55,7 +55,7 @@ Không tự ý tạo repository / service mới. Quy trình:
 1. **Đề xuất** — lý do, vai trò, loại (BE / FE / DevOps / …), tên và vị trí trong kiến trúc.
 2. **Chờ xác nhận** về kiến trúc và tên.
 3. **Tạo repo** theo đúng nội dung đã xác nhận.
-4. **Cập nhật**: bảng ở **mục 2** file này; `docs/architecture.md` (thành phần, routing, dữ liệu); thêm `docs/repositories/<repo>.md`; hạ tầng nếu cần (`service/` hoặc `ui/` compose, `config.json.<env>.example` có khối `database` / `redis`, khai báo placeholder secret trong `scripts/placeholders.reqvar`, rồi chạy lại `scripts/setup-stack.sh` — xem `deployment.md`).
+4. **Cập nhật**: bảng ở **mục 2** file này; `docs/architecture.md` (thành phần, routing, dữ liệu); thêm `docs/repositories/<repo>.md`; hạ tầng nếu cần (`service/` hoặc `ui/` compose, `config.json.<env>.example` có khối `database` / `redis`, khai báo placeholder secret trong `scripts/placeholders.reqvar`, thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại `scripts/setup-stack.sh` và `infrastructure/*/setup.sh` — xem `deployment.md`).
 
 ---
 
@@ -90,7 +90,7 @@ Thay đổi hạ tầng thường khó hoàn tác, nên thận trọng hơn:
 - **Luôn hỏi trước** khi chạy lệnh có thể làm thay đổi hoặc mất dữ liệu: xóa resource, `docker system prune`, drop / reset database, đổi user / quyền, deploy, thay đổi DNS, firewall, quyền truy cập.
 - Ưu tiên chạy dạng xem trước (dry-run, `plan`, `diff`) và trình bày kết quả trước khi áp dụng.
 - Nêu rõ môi trường bị tác động (local / dev / prod).
-- **`scripts/setup-stack.sh` là trái tim của dự án**: sinh mọi cấu hình rồi tạo tài khoản hạ tầng; khởi động service sau đó chỉ là gõ lệnh start. Mọi thay đổi về file mẫu cấu hình, placeholder / secret, service / database / user Redis mới hay hạ tầng → kiểm tra script có cần sửa theo không. Khi sửa: đọc kỹ toàn bộ script trước; giữ nguyên tắc chạy lại được (chỉ tạo thứ còn thiếu, không sửa file / tài khoản đã có, không tự xóa khóa), chạy được trên bản clone mới, output báo rõ đã tạo gì; test lại trên stack local từ đầu (cách reset: `deployment.md`).
+- **`scripts/setup-stack.sh` là trái tim của dự án** (cùng `infrastructure/*/fill-placeholder.sh`, `infrastructure/*/setup.sh`, `scripts/lib/`): sinh mọi cấu hình và file tài khoản hạ tầng, rồi `setup.sh` tạo tài khoản; khởi động service sau đó chỉ là gõ lệnh start. Mọi thay đổi về file mẫu cấu hình, file mẫu tài khoản hạ tầng (`*.sql.example`, `users.acl.example`), placeholder / secret, service / database / user Redis mới hay hạ tầng → kiểm tra các script có cần sửa theo không. Khi sửa: đọc kỹ toàn bộ script trước; giữ nguyên tắc chạy lại được (chỉ tạo thứ còn thiếu, không sửa file cấu hình / tài khoản đã có, không tự xóa khóa), không hỏi tương tác (input thì liệt kê để điền), chạy được trên bản clone mới, output báo rõ đã tạo gì; test lại trên stack local từ đầu (cách reset: `deployment.md`).
 
 ---
 
@@ -108,6 +108,6 @@ Thay đổi hạ tầng thường khó hoàn tác, nên thận trọng hơn:
 
 - Tóm tắt thay đổi theo từng repository; liệt kê file đã sửa / thêm.
 - Ảnh hưởng tới service khác (nếu có) và các bước khi chạy / deploy (migration, biến môi trường mới, lệnh cần chạy trên server, restart…).
-- **Server** — luôn có dòng này: thay đổi không ảnh hưởng cấu hình → "CI/CD bình thường, không cần làm gì trên server". Có ảnh hưởng (file mẫu `config.json.<env>.example` / `<tầng>/.env.<env>.example`, `scripts/placeholders.reqvar`, compose, service / database / user Redis mới) → liệt kê lệnh theo từng môi trường, đúng thứ tự: push repo `plexo` → trên server `git pull` trong `/srv/plexo/<env>` → file config / `.env` đã có cần field mới thì xóa (hoặc sửa tay) vì script không sửa file đã có → `bash scripts/setup-stack.sh <env>` → rồi mới push code service (`develop` tự CD, prod tạo tag) để CI/CD không lỗi.
+- **Server** — luôn có dòng này: thay đổi không ảnh hưởng cấu hình → "CI/CD bình thường, không cần làm gì trên server". Có ảnh hưởng (file mẫu `config.json.<env>.example` / `<tầng>/.env.<env>.example`, file mẫu tài khoản hạ tầng `infrastructure/**/*.example`, `scripts/placeholders.reqvar`, compose, service / database / user Redis mới) → liệt kê lệnh theo từng môi trường, đúng thứ tự: push repo `plexo` → trên server `git pull` trong `/srv/plexo/<env>` → file config / `.env` đã có cần field mới thì xóa (hoặc sửa tay) vì script không sửa file đã có → `bash scripts/setup-stack.sh <env>` → `bash infrastructure/postgres/setup.sh <env> && bash infrastructure/redis/setup.sh <env>` → rồi mới push code service (`develop` tự CD, prod tạo tag) để CI/CD không lỗi.
 - Tài liệu đã cập nhật (`docs/…`, file này).
 - Điểm tồn đọng hoặc đề xuất cải tiến (việc chưa làm ngay → ghi vào `docs/backlog.md`).

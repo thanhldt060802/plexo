@@ -1,6 +1,7 @@
-# Placeholder do scripts/setup-stack.sh điền — chi tiết: docs/deployment.md (mục "File lưu secret").
+# Placeholder do scripts/setup-stack.sh điền (và infrastructure/*/fill-placeholder.sh cho file tài khoản hạ tầng) — chi tiết: docs/deployment.md.
 #
-# Mỗi dòng: <tên> <loại>. Trong file mẫu (*.example) placeholder là NGUYÊN giá trị "{<tên>}";
+# Mỗi dòng: <tên> <loại>. Trong file mẫu .env / config.json placeholder là NGUYÊN giá trị "{<tên>}" (file mẫu tài khoản
+# hạ tầng infrastructure/**/*.example: nằm trong dòng, chỉ dùng loại gen);
 # chuỗi "{…}" không có trong danh sách này được giữ nguyên.
 #
 #   Tên  : <phạm vi>.<tầng>.<chủ sở hữu>.<đường dẫn>
@@ -10,7 +11,7 @@
 #          mật khẩu khối database / redis: tên kết thúc bằng .<username>.password
 #   Loại : gen     sinh ngẫu nhiên 24 byte (hex)
 #          gen:<n> sinh ngẫu nhiên n byte (hex) — mật khẩu seed ngắn cho dễ gõ
-#          input   hỏi người dùng (không hiện khi gõ), không bao giờ tự sinh
+#          input   người dùng tự điền vào file cấu hình (setup-stack.sh liệt kê chỗ còn trống), không bao giờ tự sinh
 #
 # Đổi / bỏ một tên khi stack đã chạy: script dừng và liệt kê khóa lệch — tự đổi tên / xóa khóa trong scripts/.secrets/<env>.env.
 

@@ -11,5 +11,5 @@ Dành cho các tính năng liên quan đến thông báo của hệ sinh thái. 
 ## Khi bắt đầu thêm nghiệp vụ
 
 - Đề xuất tính năng và thiết kế (API, dữ liệu) trước, theo quy trình trong `.claude/CLAUDE.md`.
-- Cần lưu trữ: thêm khối `database` (`plexo_notification` / `user_plexo_notification`) và `redis` (`user_plexo`, prefix riêng, ví dụ `notification:`) vào `config.json.example` của repo và `plexo/service/plexo-notification-service/config/config.json.<env>.example`, rồi chạy lại `scripts/setup-stack.sh` — xem [`deployment.md`](../deployment.md) (*Thêm service mới*).
+- Cần lưu trữ: thêm khối `database` (`plexo_notification` / `user_plexo_notification`) và `redis` (`user_plexo`, prefix riêng, ví dụ `notification:`) vào `config.json.example` của repo và `plexo/service/plexo-notification-service/config/config.json.<env>.example`, thêm user / database vào `plexo/infrastructure/postgres/*.sql.example`, rồi chạy lại `scripts/setup-stack.sh` và các `infrastructure/*/setup.sh` — xem [`deployment.md`](../deployment.md) (*Thêm service mới*).
 - Theo đúng cấu trúc tầng (`model / dto / service / repository / api/v1`) như các service khác.

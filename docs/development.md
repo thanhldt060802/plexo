@@ -47,13 +47,20 @@ Từ thư mục gốc repo `plexo`, truyền `config.json` của các repo BE c�
 bash scripts/setup-stack.sh local src/plexo-admin-service/config/config.json src/plexo-caro-game-service/config/config.json
 ```
 
-Script (chạy lại được, thứ gì đã có thì giữ nguyên):
+Script chỉ sinh file, không chạy gì (chạy lại được, thứ gì đã có thì giữ nguyên):
 
 - tạo `infrastructure/.env` từ `infrastructure/.env.local.example` (`STACK_NAME=plexo-local`, port 5432 / 6379) nếu chưa có;
 - tạo `config/config.json` của từng repo từ `config.json.example` nếu chưa có (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env` — file mẫu đổi thì xóa `config.json` rồi chạy lại, secret giữ nguyên;
-- bật `postgres` + `redis` (không cần Traefik / cloudflared), tạo user / database Postgres và ACL user Redis theo khối `database` / `redis` của các config.
+- sinh lại file tài khoản hạ tầng từ file mẫu: `infrastructure/redis/users.acl`, `infrastructure/postgres/init-database-with-account.sql`.
 
-Truyền `config.json` của mọi repo BE có database / Redis (repo không được truyền thì không được tạo config / tài khoản; secret của nó vẫn giữ trong file lưu). Thêm repo BE mới có database: thêm đường dẫn `config.json` của nó vào lệnh trên rồi chạy lại. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
+Rồi bật Postgres + Redis (không cần Traefik / cloudflared) và tạo tài khoản — đúng các lệnh script in ra:
+
+```bash
+(cd infrastructure && docker compose up -d)
+bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local
+```
+
+Truyền `config.json` của mọi repo BE có database / Redis (repo không được truyền thì không được tạo config; secret của nó vẫn giữ trong file lưu; tài khoản hạ tầng theo file mẫu trong `infrastructure/`, không phụ thuộc config được truyền). Thêm repo BE mới có database: thêm đường dẫn `config.json` của nó vào lệnh trên (và user / database vào `infrastructure/postgres/*.sql.example`) rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 
 ## 2. Backend
 

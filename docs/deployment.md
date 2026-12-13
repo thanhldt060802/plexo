@@ -133,13 +133,13 @@ bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh
 Mỗi lần chạy, `setup-stack.sh`:
 
 1. Cập nhật file lưu `scripts/.secrets/<env>.env` theo các placeholder mà file mẫu đang dùng: khóa đã có **giữ giá trị**; khóa mới thì sinh (loại `gen`) hoặc tạo **rỗng** chờ nhập (loại `input`); khóa không còn dùng thì **bỏ**. In ra các khóa thêm (`+ tên=giá trị`) / bỏ (`- tên=giá trị cũ`) — lần đầu là toàn bộ secret; không có gì thì `không thay đổi`.
-2. Sinh lại mọi file cấu hình (mục 1) và file tài khoản hạ tầng (mục 2) từ file mẫu + file lưu; không in đường dẫn file.
+2. Xóa rồi tạo lại mọi file cấu hình (mục 1) và file tài khoản hạ tầng (mục 2) từ file mẫu + file lưu; không in đường dẫn file.
 3. Secret `input` còn rỗng → cảnh báo **nhập giá trị vào chính file lưu** rồi chạy lại `setup-stack.sh`.
 4. In các bước tiếp theo như khối lệnh trên (local: chỉ Postgres / Redis, rồi `go run` / `pnpm dev`) — còn cảnh báo thì kèm ghi chú **chỉ chạy sau khi đã xử lý hết cảnh báo**.
 
 Secret được in ra màn hình (lúc tạo / bỏ) — giá trị luôn tra lại được trong file lưu.
 
-**1. Cấu hình** — mỗi lần chạy **sinh lại hoàn toàn** từ file mẫu của đúng môi trường + file lưu, không đọc file cũ (nội dung chỉ được ghi khi khác, ghi đè tại chỗ để container đang mount file không giữ bản cũ):
+**1. Cấu hình** — mỗi lần chạy **xóa rồi tạo lại hoàn toàn** từ file mẫu của đúng môi trường + file lưu, không đọc file cũ. Container đang chạy vẫn dùng cấu hình cũ cho tới khi developer chạy lại tầng đó (`docker compose up -d` / restart) — chạy bước nào là do developer biết đã đổi gì:
 
 | File tạo ra | File mẫu | Nội dung |
 |---|---|---|
@@ -165,7 +165,7 @@ File mẫu là **nguồn sự thật** về tài khoản hạ tầng: thêm user
 **3. Tạo tài khoản** (sau khi bật hạ tầng):
 
 - `bash infrastructure/postgres/setup.sh <env>` — chạy `init-database-with-account.sql` bằng superuser trong container Postgres: chỉ tạo user / database **chưa có** (không đổi mật khẩu, không xóa); cuối cùng thử đăng nhập superuser và từng user vào database của nó bằng mật khẩu trong file lưu, báo lỗi nếu không khớp.
-- `bash infrastructure/redis/setup.sh <env>` — `users.acl` mới hơn lúc Redis khởi động, hoặc có user chưa đăng nhập được → restart redis để nạp; rồi thử `AUTH` từng ACL user. Không có gì đổi thì không restart.
+- `bash infrastructure/redis/setup.sh <env>` — restart redis để nạp `users.acl` (mỗi lần chạy; dữ liệu giữ nhờ AOF), rồi thử `AUTH` từng ACL user.
 - Hai script dừng nếu env không khớp `STACK_NAME` trong `infrastructure/.env` (một bản clone = một môi trường) hoặc container chưa chạy.
 
 **4. Placeholder và file lưu secret.** Secret trong file mẫu `.env` / `config.json` ghi dạng `{<tên>}` (chiếm **nguyên** giá trị; trong file mẫu tài khoản hạ tầng thì nằm trong dòng), và mọi tên phải khai báo trong `scripts/placeholders.reqvar` — mỗi dòng `<tên> <loại>`:

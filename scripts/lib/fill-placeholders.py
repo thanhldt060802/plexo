@@ -7,7 +7,7 @@ scripts/setup-stack.sh gọi cho file mẫu tài khoản hạ tầng (users.acl.
 - File đích = file mẫu bỏ đuôi ".example"; luôn sinh lại từ file mẫu (sửa ở file mẫu, không sửa file đích).
 - Placeholder dạng "{shared|private.<tầng>.…}" ở bất kỳ đâu trong file; tên không có giá trị trong file secret → dừng,
   không ghi file nào (chạy scripts/setup-stack.sh <env> trước để sinh secret).
-- Chỉ ghi khi nội dung đổi (ghi đè tại chỗ — redis/setup.sh dựa vào thời điểm sửa users.acl để biết cần restart); không in gì.
+- Xóa file đích rồi tạo lại hoàn toàn mỗi lần; không in gì.
 """
 import os
 import re
@@ -45,9 +45,8 @@ if missing:
 for out, text in outputs:
     if out.is_dir():
         out.rmdir()  # thư mục rỗng do docker tạo khi mount file chưa có
-    old = out.read_text() if out.exists() else None
-    if old != text:
-        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
-        with os.fdopen(fd, "w") as f:
-            f.write(text)
-    os.chmod(out, mode)
+    out.unlink(missing_ok=True)  # xóa rồi tạo lại hoàn toàn
+    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.chmod(out, mode)  # umask có thể bớt quyền lúc tạo

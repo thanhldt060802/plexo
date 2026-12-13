@@ -8,8 +8,8 @@ Mỗi lần chạy giống hệt lần đầu, chỉ khác là đã có file lư
 - File lưu scripts/.secrets/<env>.env là nguồn DUY NHẤT của giá trị secret (kể cả input — người dùng nhập vào đây).
   Khóa = placeholder mà các file mẫu đang dùng: khóa đã có giữ giá trị; khóa mới thì sinh (gen) hoặc tạo rỗng chờ nhập
   (input); khóa không còn dùng thì bỏ. In khóa thêm / bỏ kèm giá trị (bỏ thì còn thấy giá trị cũ trên màn hình).
-- File cấu hình sinh lại hoàn toàn từ file mẫu + file lưu, không đọc file cũ (sửa tay bị ghi đè). Chỉ ghi khi nội dung
-  khác, ghi đè tại chỗ (giữ inode — container đang mount file vẫn thấy bản mới khi restart).
+- File cấu hình: xóa rồi tạo lại hoàn toàn từ file mẫu + file lưu, không đọc file cũ (sửa tay bị mất). Container đang
+  mount file vẫn thấy bản cũ tới khi được restart / tạo lại.
 - Lỗi khai báo → in "✗ …", exit 1, không ghi gì. Còn input rỗng → in cảnh báo, exit 10 (vẫn ghi đủ file).
 Quy tắc đầy đủ: docs/deployment.md (mục 5).
 """
@@ -29,13 +29,13 @@ def stop_on_errors():
         for e in errors: print(f"✗ {e}")
         sys.exit(1)
 
-def write_if_changed(path, text):
+def recreate(path, text):
+    # Xóa file cũ rồi tạo mới hoàn toàn (không dựa vào file cũ)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.is_dir(): path.rmdir()  # thư mục rỗng do docker tạo khi mount file chưa có
-    if not path.is_file() or path.read_text() != text:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as f: f.write(text)
-    os.chmod(path, 0o600)
+    path.unlink(missing_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f: f.write(text)
 
 def is_env(path): return path.name.startswith(".env") or path.suffix == ".env"
 
@@ -157,9 +157,9 @@ for ex, out, tpl, found in parsed:
     else:
         for pos, name in found.items(): set_at(tpl, pos, store[name])
         text = json.dumps(tpl, indent=4, ensure_ascii=False) + "\n"
-    write_if_changed(out, text)
+    recreate(out, text)
 
-write_if_changed(STORE, f"# Do scripts/setup-stack.sh quản lý — khóa = placeholder trong {REQVAR} mà file mẫu đang dùng.\n"
+recreate(STORE, f"# Do scripts/setup-stack.sh quản lý — khóa = placeholder trong {REQVAR} mà file mẫu đang dùng.\n"
                  f"# Secret input (giá trị rỗng): nhập giá trị vào đây rồi chạy lại setup-stack. KHÔNG commit; sao lưu cùng dữ liệu stack.\n"
                  + "".join(f"{k}={store[k]}\n" for k in sorted(store)))
 STORE.parent.chmod(0o700)

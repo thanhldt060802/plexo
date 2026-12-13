@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Nạp ACL user Redis của stack: users.acl (do setup-stack.sh sinh) mới hơn lúc Redis khởi động, hoặc có user
-# chưa đăng nhập được → restart redis để đọc lại; rồi thử đăng nhập từng user bằng mật khẩu trong scripts/.secrets/<env>.env.
-# Chạy lại bao nhiêu lần cũng được: không có gì đổi thì không restart.
+# Nạp ACL user Redis của stack: restart redis để đọc users.acl (do setup-stack.sh sinh), rồi thử đăng nhập từng user
+# bằng mật khẩu trong scripts/.secrets/<env>.env. Chạy lại bao nhiêu lần cũng được (dữ liệu giữ nhờ AOF).
 #
 #   bash infrastructure/redis/setup.sh local|dev|prod      (sau khi bật hạ tầng)
 set -euo pipefail
@@ -32,18 +31,10 @@ wait_redis() {
 }
 # Chỉ xác thực mật khẩu (AUTH luôn được phép), không phụ thuộc quyền lệnh của user
 can_login() { [ "$(docker exec "$RD" redis-cli --no-auth-warning AUTH "$1" "${PW[$1]}" 2>/dev/null)" = OK ]; }
-all_login() {
-  local u
-  for u in "${!PW[@]}"; do can_login "$u" || return 1; done
-}
 
+(cd infrastructure && docker compose restart redis >/dev/null 2>&1) || { echo "Không restart được redis của $STACK_NAME" >&2; exit 1; }
+echo "~ Restart redis để nạp $ACL"
 wait_redis
-started=$(date -d "$(docker inspect -f '{{.State.StartedAt}}' "$RD")" +%s)
-if [ "$(stat -c %Y "$ACL")" -gt "$started" ] || ! all_login; then
-  (cd infrastructure && docker compose restart redis >/dev/null 2>&1) || { echo "Không restart được redis của $STACK_NAME" >&2; exit 1; }
-  echo "~ Restart redis để nạp $ACL"
-  wait_redis
-fi
 
 FAIL=""
 for u in "${!PW[@]}"; do

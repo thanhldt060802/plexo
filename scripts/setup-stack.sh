@@ -9,11 +9,11 @@
 #    (khai báo trong scripts/placeholders.reqvar, loại gen / gen:<n> / input) mà các file mẫu đang dùng: khóa đã có
 #    giữ giá trị, khóa mới thì sinh (gen) hoặc tạo rỗng chờ người dùng nhập (input), khóa không còn dùng thì bỏ.
 #    In ra các khóa thêm / bỏ kèm giá trị.
-# 2. Sinh lại mọi file cấu hình từ file mẫu + file lưu (sửa tay trong file sinh ra bị ghi đè):
+# 2. Xóa rồi tạo lại mọi file cấu hình từ file mẫu + file lưu (sửa tay trong file sinh ra bị mất):
 #      <tầng>/.env.<env>.example → <tầng>/.env   (tầng: infrastructure, service, ui; local chỉ infrastructure)
 #      service/<repo>/config/config.json.<env>.example → config.json
 #      local: src/<repo>/config/config.json.example → config.json (BE), src/<repo>/.env.example → .env (FE)
-# 3. Sinh lại file tài khoản hạ tầng: infrastructure/redis/users.acl, infrastructure/postgres/init-database-with-account.sql.
+# 3. Xóa rồi tạo lại file tài khoản hạ tầng: infrastructure/redis/users.acl, infrastructure/postgres/init-database-with-account.sql.
 # 4. Secret input còn rỗng → cảnh báo nhập vào file lưu rồi chạy lại; in các bước tiếp theo (chỉ chạy khi hết cảnh báo).
 # Tạo tài khoản trong Postgres / Redis là việc của infrastructure/postgres/setup.sh, infrastructure/redis/setup.sh.
 #

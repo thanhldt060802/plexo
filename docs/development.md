@@ -41,16 +41,19 @@ Lệnh trong tài liệu này chạy từ gốc repo `plexo` (trừ khi ghi "tro
 
 ## 1. Hạ tầng và tài khoản (Postgres + Redis)
 
-Từ thư mục gốc repo `plexo`, truyền `config.json` của các repo BE có dùng database / Redis:
+Từ thư mục gốc repo `plexo` (các repo BE / FE đã clone trong `src/`):
 
 ```bash
-bash scripts/setup-stack.sh local src/plexo-admin-service/config/config.json src/plexo-caro-game-service/config/config.json
+bash scripts/setup-stack.sh local
 ```
 
-Script chỉ sinh file, không chạy gì (chạy lại được, thứ gì đã có thì giữ nguyên):
+Không truyền gì thì script lấy mọi repo trong `src/`: BE có `config/config.json.example`, FE có `.env.example`. Repo clone chỗ khác, hoặc chỉ muốn chạy cho vài repo: truyền đường dẫn file cấu hình của chúng, ví dụ `bash scripts/setup-stack.sh local src/plexo-admin-service/config/config.json src/plexo-main-ui/.env`.
 
-- tạo `infrastructure/.env` từ `infrastructure/.env.local.example` (`STACK_NAME=plexo-local`, port 5432 / 6379) nếu chưa có;
-- tạo `config/config.json` của từng repo từ `config.json.example` nếu chưa có (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env` — file mẫu đổi thì xóa `config.json` rồi chạy lại, secret giữ nguyên;
+Script chỉ sinh file, không chạy gì; chạy lại được — mỗi lần đều sinh lại mọi file từ file mẫu với secret đã lưu, báo khác biệt (sửa tay trong file sinh ra bị ghi đè — muốn đổi lâu dài thì sửa file mẫu):
+
+- `infrastructure/.env` từ `infrastructure/.env.local.example` (`STACK_NAME=plexo-local`, port 5432 / 6379);
+- `config/config.json` của từng repo BE từ `config.json.example` (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env`, giữ nguyên qua các lần chạy;
+- `.env` của từng repo FE từ `.env.example` (cùng quy tắc; hiện không có secret, chỉ URL BE local và tên cookie);
 - sinh lại file tài khoản hạ tầng từ file mẫu: `infrastructure/redis/users.acl`, `infrastructure/postgres/init-database-with-account.sql`.
 
 Rồi bật Postgres + Redis (không cần Traefik / cloudflared) và tạo tài khoản — đúng các lệnh script in ra:
@@ -60,7 +63,7 @@ Rồi bật Postgres + Redis (không cần Traefik / cloudflared) và tạo tài
 bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local
 ```
 
-Truyền `config.json` của mọi repo BE có database / Redis (repo không được truyền thì không được tạo config; secret của nó vẫn giữ trong file lưu; tài khoản hạ tầng theo file mẫu trong `infrastructure/`, không phụ thuộc config được truyền). Thêm repo BE mới có database: thêm đường dẫn `config.json` của nó vào lệnh trên (và user / database vào `infrastructure/postgres/*.sql.example`) rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
+Khi truyền đường dẫn, repo không được truyền thì không được tạo file cấu hình (secret của nó vẫn giữ trong file lưu); tài khoản hạ tầng theo file mẫu trong `infrastructure/`, không phụ thuộc config nào được chọn. Thêm repo mới: clone vào `src/` rồi chạy lại; repo BE có database thì thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 
 ## 2. Backend
 
@@ -78,9 +81,10 @@ Trong mỗi repo FE:
 
 ```bash
 pnpm install
-cp .env.example .env
 pnpm dev
 ```
+
+`.env` do `scripts/setup-stack.sh local` sinh từ `.env.example` (mục 1); file mẫu đổi thì chạy lại script.
 
 Mở `http://localhost:3000`; game Caro mở qua `http://localhost:3000/games/caro` — `plexo-main-ui` chuyển tiếp `/games/caro` sang `plexo-caro-game-ui` (biến `CARO_GAME_UI_DEV_URL`) để hai app cùng origin như production.
 

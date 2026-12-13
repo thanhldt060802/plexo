@@ -2,11 +2,13 @@
 
 Chỉ setup-stack.sh gọi file này (đã cd về gốc repo plexo):
 
-    python3 scripts/lib/setup-config.py <env> [<config.json tuyệt đối>...]
+    python3 scripts/lib/setup-config.py <env> [<config.json | .env tuyệt đối>...]   # local: config.json của BE, .env của FE
 
 - Thông báo tiến trình / lỗi in ra stderr; lỗi → exit 1 (chưa ghi file lưu).
-- stdout: mỗi placeholder input còn trống một dòng "missing\t<tên>\t<file>\t<khóa>\t<có trong file lưu: 1|0>" để
-  setup-stack.sh liệt kê và dừng.
+- stdout: mỗi placeholder input chưa có giá trị một dòng "missing\t<tên>\t<file>\t<khóa>" để setup-stack.sh liệt kê
+  và dừng.
+- Mọi file cấu hình luôn được sinh lại từ file mẫu (giá trị sửa tay ngoài secret bị ghi đè); chỉ ghi khi nội dung đổi,
+  ghi đè tại chỗ (giữ inode — an toàn với file đang mount vào container), báo khác biệt theo khóa, không in giá trị.
 Quy tắc đầy đủ: đầu scripts/setup-stack.sh và docs/deployment.md (mục 5).
 """
 import json, os, re, secrets, sys
@@ -43,6 +45,12 @@ def read_env(path):
 
 def load(path): return read_env(path) if is_env(path) else json.loads(path.read_text())
 
+def load_text(path, text):
+    # như load() nhưng từ nội dung (path chỉ để biết loại file)
+    if not is_env(path): return json.loads(text)
+    return {k.strip(): v for line in text.splitlines()
+            if "=" in line and not line.lstrip().startswith("#") for k, v in [line.split("=", 1)]}
+
 def slots(node, path=()):
     # (vị trí, chuỗi) của mọi giá trị chuỗi: khóa .env, hoặc đường dẫn JSON
     if isinstance(node, dict):
@@ -51,13 +59,6 @@ def slots(node, path=()):
         for i, v in enumerate(node): yield from slots(v, path + (i,))
     elif isinstance(node, str):
         yield path, node
-
-def shape(node, prefix=""):
-    # Các khóa của object lồng nhau (bỏ qua phần tử mảng) — so cấu trúc file với file mẫu
-    if isinstance(node, dict):
-        for k, v in node.items():
-            yield prefix + k
-            yield from shape(v, prefix + k + ".")
 
 def set_at(node, path, value):
     for p in path[:-1]: node = node[p]
@@ -68,6 +69,27 @@ def get_at(node, path):
         try: node = node[p]
         except (KeyError, IndexError, TypeError): return None
     return node
+
+def flat(node, path=()):
+    # {"a.b.0": giá trị lá} — so khác biệt giữa file cũ và file sinh lại
+    if isinstance(node, dict) and node:
+        out = {}
+        for k, v in node.items(): out |= flat(v, path + (k,))
+        return out
+    if isinstance(node, list) and node:
+        out = {}
+        for i, v in enumerate(node): out |= flat(v, path + (i,))
+        return out
+    return {".".join(map(str, path)): node}
+
+unreadable = set()
+def try_load(path):
+    if path in unreadable: return None
+    try: return load(path)
+    except (ValueError, OSError):
+        log(f"! {path} không đọc được — bỏ qua giá trị trong file, sinh lại từ file mẫu")
+        unreadable.add(path)
+        return None
 
 # ── placeholders.reqvar ──
 kinds = {}
@@ -87,10 +109,13 @@ stop_on_errors()
 targets = [(Path(f"{t}/.env.{env}.example"), Path(f"{t}/.env"), t, None)
            for t in (["infrastructure"] if env == "local" else ["infrastructure", "service", "ui"])]
 if env == "local":
+    # BE: src/<repo>/config/config.json (tầng service); FE: src/<repo>/.env (tầng ui)
     configs = [(Path(f"{c}.example"), c) for c in local_configs]
+    targets += [(ex, out, "ui", out.parent.name) if is_env(out) else (ex, out, "service", out.parent.parent.name)
+                for ex, out in configs]
 else:
     configs = [(ex, ex.parent / "config.json") for ex in sorted(Path("service").glob(f"*/config/config.json.{env}.example"))]
-targets += [(ex, out, "service", out.parent.parent.name) for ex, out in configs]
+    targets += [(ex, out, "service", out.parent.parent.name) for ex, out in configs]
 for ex, *_ in targets:
     if not ex.exists(): error(f"Không có file mẫu {ex}")
 stop_on_errors()
@@ -107,8 +132,8 @@ def placeholders_of(ex, layer, owner, tpl):
             continue
         scope, tier = name.split(".")[:2]
         if tier != layer: error(f"{ex}: {name} thuộc tầng {tier}, file này ở tầng {layer}")
-        elif scope == "private" and owner and not name.startswith(f"private.service.{owner}."):
-            error(f"{ex}: {name} là private của chủ khác — trong config của {owner} chỉ dùng private.service.{owner}.*")
+        elif scope == "private" and owner and not name.startswith(f"private.{layer}.{owner}."):
+            error(f"{ex}: {name} là private của chủ khác — trong file của {owner} chỉ dùng private.{layer}.{owner}.*")
         found[pos] = name
     if not is_env(ex):
         for block in ("database", "redis"):
@@ -147,10 +172,7 @@ for name in sorted(set(kinds) - everywhere): log(f"! {REQVAR}: {name} không có
 old = read_env(STORE) if STORE.exists() else {}
 current, source = {}, {}
 for ex, out, tpl, found in parsed:
-    if not out.exists(): continue
-    cur = load(out)
-    if diff := sorted(set(shape(tpl)) ^ set(shape(cur))):
-        log(f"! {out} khác cấu trúc file mẫu ({', '.join(diff[:5])}{'…' if len(diff) > 5 else ''}) — xóa file rồi chạy lại để tạo theo file mẫu")
+    if not out.exists() or (cur := try_load(out)) is None: continue
     for pos, name in found.items():
         v = get_at(cur, pos)
         if not isinstance(v, str) or v in ("", f"{{{name}}}"): continue
@@ -180,28 +202,37 @@ for name in sorted(used - set(store)):
     if kinds[name] != "input":
         store[name] = secrets.token_hex(int(kinds[name].split(":")[1]) if ":" in kinds[name] else 24)
 
-# ── tạo file còn thiếu, kiểm tra file đã có ──
+# ── sinh lại mọi file cấu hình từ file mẫu, báo khác biệt so với file cũ ──
+def render(ex, tpl, found):
+    if is_env(ex):
+        lines = []
+        for line in ex.read_text().splitlines():
+            k = line.split("=", 1)[0].strip()
+            lines.append(f"{k}={store.get(found[(k,)], '')}" if "=" in line and not line.lstrip().startswith("#") and (k,) in found else line)
+        return "\n".join(lines) + "\n"
+    for pos, name in found.items(): set_at(tpl, pos, store.get(name, ""))
+    return json.dumps(tpl, indent=4, ensure_ascii=False) + "\n"
+
 for ex, out, tpl, found in parsed:
-    if not out.exists():
-        if is_env(ex):
-            lines = []
-            for line in ex.read_text().splitlines():
-                k = line.split("=", 1)[0].strip()
-                lines.append(f"{k}={store.get(found[(k,)], '')}" if "=" in line and not line.lstrip().startswith("#") and (k,) in found else line)
-            write_private(out, "\n".join(lines) + "\n")
+    text = render(ex, tpl, found)
+    old_text = out.read_text() if out.is_file() else None
+    if old_text != text:
+        if old_text is None:
+            log(f"+ {out}")
         else:
-            for pos, name in found.items(): set_at(tpl, pos, store.get(name, ""))
-            write_private(out, json.dumps(tpl, indent=4, ensure_ascii=False) + "\n")
-        log(f"+ {out}")
-    for pos, v in slots(load(out)):
-        if re.fullmatch(r"\{(.+)\}", v) and v[1:-1] in kinds:
-            error(f"{out}: còn placeholder {v} — điền giá trị thật hoặc xóa file rồi chạy lại")
-    # input còn trống trong file (file mới tạo khi chưa có giá trị, hoặc file đã có để trống)
-    cur = load(out)
+            old_cur = try_load(out)
+            if old_cur is None:
+                log(f"~ {out}: sinh lại toàn bộ (file cũ không đọc được)")
+            else:
+                new, before = flat(load_text(ex, text)), flat(old_cur)
+                changes = [f"+ {k}" for k in new if k not in before] + [f"- {k}" for k in before if k not in new] \
+                        + [f"~ {k}" for k in new if k in before and new[k] != before[k]]
+                log(f"~ {out}: {', '.join(changes) if changes else 'định dạng / comment theo file mẫu'}")
+        write_private(out, text)
+    # input chưa có giá trị (cả file lẫn file lưu) → setup-stack.sh liệt kê và dừng
     for pos, name in found.items():
-        if kinds[name] == "input" and not get_at(cur, pos):
-            print("missing", name, out, ".".join(map(str, pos)), int(bool(store.get(name))), sep="\t")
-stop_on_errors()
+        if kinds[name] == "input" and not store.get(name):
+            print("missing", name, out, ".".join(map(str, pos)), sep="\t")
 
 # ── file lưu ──
 for k in sorted(set(store) - set(old)): log(f"+ {STORE}: {k}")

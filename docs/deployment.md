@@ -119,7 +119,7 @@ git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/dev
 git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/prod
 ```
 
-**Thiết lập stack** — hai phần: `scripts/setup-stack.sh` chỉ **sinh file** (không chạy gì, không cần Docker), rồi các `setup.sh` của hạ tầng **tạo tài khoản** trong container đang chạy. Tất cả **chạy lại bao nhiêu lần cũng được**: thứ gì đã có thì giữ nguyên, chưa có thì tạo. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. `setup-stack.sh` cần `python3` (có sẵn trên Ubuntu); `setup.sh` cần thêm Docker có plugin `docker compose` v2, dùng được bằng user đang chạy (thiếu thì dừng và báo rõ).
+**Thiết lập stack** — hai phần: `scripts/setup-stack.sh` chỉ **sinh file** (không chạy gì, không cần Docker), rồi các `setup.sh` của hạ tầng **tạo tài khoản** trong container đang chạy. Tất cả **chạy lại bao nhiêu lần cũng được**: `setup-stack.sh` mỗi lần đều sinh lại file từ file mẫu với secret đã lưu (như lần đầu, nhưng đủ secret); `setup.sh` chỉ tạo tài khoản còn thiếu. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. `setup-stack.sh` cần `python3` (có sẵn trên Ubuntu); `setup.sh` cần thêm Docker có plugin `docker compose` v2, dùng được bằng user đang chạy (thiếu thì dừng và báo rõ).
 
 ```bash
 cd /srv/plexo/prod                       # dev: /srv/plexo/dev và thay prod bằng dev
@@ -132,7 +132,7 @@ bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh
 
 Đủ secret thì `setup-stack.sh` in đúng các bước trên cho môi trường đó (local: chỉ Postgres / Redis, rồi `go run` / `pnpm dev`).
 
-**1. Cấu hình** (`setup-stack.sh`) — chỉ tạo file chưa có, từ file mẫu của đúng môi trường; file đã có **không bị sửa** (khác cấu trúc file mẫu thì script cảnh báo `! … khác cấu trúc file mẫu`):
+**1. Cấu hình** (`setup-stack.sh`) — mỗi lần chạy **sinh lại mọi file** từ file mẫu của đúng môi trường. File chỉ được ghi khi nội dung đổi (ghi đè tại chỗ, an toàn với file đang mount vào container), kèm thông báo khác biệt theo khóa — không in giá trị: `+ <file>` (file mới), `~ <file>: + KHÓA, - KHÓA, ~ KHÓA` (khóa thêm / bớt / đổi giá trị so với file cũ):
 
 | File tạo ra | File mẫu | Nội dung |
 |---|---|---|
@@ -141,7 +141,9 @@ bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh
 | `ui/.env` | `ui/.env.<env>.example` | `STACK_NAME`, `PLEXO_<REPO>_IMAGE_TAG` của từng FE, `WEB_DOMAIN`, `SESSION_COOKIE_NAME` |
 | `service/<repo>/config/config.json` | `config.json.<env>.example` của **mọi** service | Cấu hình service |
 
-Giá trị theo môi trường (domain, port, cookie, tag…) nằm sẵn trong file mẫu của môi trường đó; muốn đổi thì sửa file mẫu. Placeholder trong file mẫu được điền theo mục 3. Placeholder `input` (token tunnel) **không bao giờ được hỏi**: còn trống ở file nào thì mỗi lần chạy script đều liệt kê (tên → file, khóa) và dừng — điền vào file đó rồi chạy lại.
+Giá trị theo môi trường (domain, port, cookie, tag…) nằm sẵn trong file mẫu của môi trường đó; muốn đổi thì sửa file mẫu. Placeholder trong file mẫu được điền theo mục 3. Placeholder `input` (token tunnel) **không bao giờ được hỏi**: chưa có giá trị (cả trong file lẫn file lưu) thì mỗi lần chạy script đều liệt kê (tên → file, khóa) và dừng — điền vào file sinh ra rồi chạy lại (giá trị được đọc trước khi sinh lại và lưu vào file lưu).
+
+Giá trị **sửa tay** trong file sinh ra (ví dụ ghim `*_IMAGE_TAG` để rollback) **bị ghi đè** mỗi lần chạy: cần giữ thì tự sao lưu trước (`cp service/.env service/.env.bk`), chạy script, rồi chỉnh tay lại trước khi chạy `infrastructure` / `service` / `ui`. File cấu hình đổi thì `docker compose up -d` lại tầng đó để container nhận cấu hình mới (`config.json` của BE: restart service).
 
 **2. File tài khoản hạ tầng** — đủ secret thì `setup-stack.sh` **luôn sinh lại (ghi đè)** file đích từ file mẫu (commit), điền placeholder `{…}` bằng giá trị trong `scripts/.secrets/<env>.env`:
 
@@ -175,9 +177,9 @@ private.service.plexo-admin-service.seed.dev_users.0.password           gen:8
 
 File lưu `scripts/.secrets/<env>.env` (quyền `600`, không commit) giữ giá trị đã điền, **khóa là tên placeholder**:
 
-- Mỗi lần chạy: lấy giá trị từ `.env` / config **đang có** ở đúng vị trí placeholder (thắng file lưu, có báo `~`; hai file khác giá trị cho cùng một tên → lỗi), rồi điền file còn thiếu từ file lưu, chưa có thì sinh (loại `gen`) hoặc để trống chờ điền (loại `input`). Secret được sinh cho mọi placeholder mà file mẫu (kể cả file mẫu tài khoản hạ tầng) dùng.
+- Mỗi lần chạy: lấy giá trị từ `.env` / config **đang có** ở đúng vị trí placeholder (thắng file lưu, có báo `~`; hai file khác giá trị cho cùng một tên → lỗi), rồi sinh lại mọi file từ file lưu, chưa có thì sinh (loại `gen`) hoặc để trống chờ điền (loại `input`). File cũ không đọc được (JSON hỏng) → cảnh báo, sinh lại toàn bộ. Secret được sinh cho mọi placeholder mà file mẫu (kể cả file mẫu tài khoản hạ tầng) dùng.
 - **Script không bao giờ tự xóa hay đổi tên khóa.** File lưu có khóa không còn trong `placeholders.reqvar` → script dừng trước khi ghi gì và liệt kê khóa đó cùng các placeholder chưa có giá trị (thường là tên mới). Đổi tên khóa trong file lưu nếu là cùng secret (ví dụ chuyển `private.…` sang `shared.…`), xóa dòng nếu không dùng nữa, rồi chạy lại.
-- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị không phải secret): xóa file cấu hình đó, chạy lại script, restart service — secret giữ nguyên từ file lưu, secret mới được sinh và lưu vào file lưu. Sửa tay trong file cấu hình (ngoài secret) sẽ mất khi tạo lại — sửa ở file mẫu. Lưu ý script chỉ so **cấu trúc khóa**, không so giá trị: file mẫu đổi giá trị (như URL nội bộ) thì phải tự xóa file cấu hình để tạo lại.
+- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị): `git pull` rồi chạy lại script — file tự sinh lại theo file mẫu, secret giữ nguyên từ file lưu, secret mới được sinh và lưu; restart tầng / service có file đổi.
 - **Sao lưu file lưu cùng dữ liệu stack**: mất cả file lưu lẫn `.env` / config thì không khôi phục được mật khẩu của tài khoản đã có.
 
 Giá trị theo môi trường (đặt trong file mẫu):
@@ -192,8 +194,8 @@ Giá trị theo môi trường (đặt trong file mẫu):
 | Tài khoản seed | `player1`, `player2` | Không có |
 
 - Secret sinh ngẫu nhiên chỉ nằm trong các file trên, script không in giá trị ra màn hình; cần dùng (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`) thì tra trong `scripts/.secrets/<env>.env`.
-- **Thêm service mới** (có database / Redis): thêm `service/<repo>/config/config.json.<env>.example` (khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo` với mật khẩu `{shared.service.redis.user_plexo.password}`), khai báo placeholder mới trong `scripts/placeholders.reqvar`, thêm khối compose trong `service/` và biến `PLEXO_<REPO>_IMAGE_TAG` trong `service/.env.<env>.example` (server: thêm vào `service/.env`, hoặc xóa file rồi chạy lại script), thêm user / database vào `infrastructure/postgres/*.sql.example` (và ACL user vào `users.acl.example` nếu dùng user Redis riêng), rồi chạy lại `bash scripts/setup-stack.sh <env>` và hai `setup.sh` → có config, user và database mới; sau đó deploy service. Trên server: `git pull` rồi chạy đúng các lệnh đó (file tài khoản hạ tầng tự sinh lại, secret cũ giữ nguyên, secret mới được sinh).
-- Muốn tạo lại từ đầu cho stack chưa có dữ liệu: dừng hạ tầng, xóa các file trên cùng `scripts/.secrets/<env>.env`, `infrastructure/postgres/data`, `infrastructure/redis/data`, rồi chạy lại từ `setup-stack.sh` (file tài khoản hạ tầng luôn được sinh lại).
+- **Thêm service mới** (có database / Redis): thêm `service/<repo>/config/config.json.<env>.example` (khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo` với mật khẩu `{shared.service.redis.user_plexo.password}`), khai báo placeholder mới trong `scripts/placeholders.reqvar`, thêm khối compose trong `service/` và biến `PLEXO_<REPO>_IMAGE_TAG` trong `service/.env.<env>.example`, thêm user / database vào `infrastructure/postgres/*.sql.example` (và ACL user vào `users.acl.example` nếu dùng user Redis riêng), rồi chạy lại `bash scripts/setup-stack.sh <env>` và hai `setup.sh` → có config, user và database mới; sau đó deploy service. Trên server: `git pull` rồi chạy đúng các lệnh đó (mọi file tự sinh lại, secret cũ giữ nguyên, secret mới được sinh).
+- Muốn tạo lại từ đầu cho stack chưa có dữ liệu: dừng hạ tầng, xóa `scripts/.secrets/<env>.env` (và các file trên), `infrastructure/postgres/data`, `infrastructure/redis/data`, rồi chạy lại từ `setup-stack.sh`.
 - Đổi token tunnel về sau: sửa `CLOUDFLARE_TUNNEL_TOKEN` trong `infrastructure/.env`, chạy lại script (cập nhật file lưu) rồi `docker compose --profile server up -d`.
 
 **Chạy hạ tầng của stack** (Postgres, Redis, Traefik, cloudflared) là bước `docker compose --profile server up -d` ở trên — tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack dev tự cập nhật sau mỗi push `develop`; stack prod chạy `docker compose pull && docker compose up -d` trong `service/` rồi `ui/` sau khi đã có tag version (xem *Phát hành*).
@@ -219,7 +221,7 @@ Giá trị theo môi trường (đặt trong file mẫu):
 
    Chỉ phát hành một repo: `docker compose pull <service> && docker compose up -d <service>` trong thư mục tương ứng.
 
-**Rollback / ghim phiên bản**: đặt `<TÊN>_IMAGE_TAG` của ứng dụng cần đổi trong `service/.env` / `ui/.env` về phiên bản trước (ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG=v1.0.1`, hoặc `develop-<sha>` ở dev) rồi `docker compose pull <tên> && docker compose up -d <tên>` (`<tên>` = service compose, ví dụ `plexo-admin-service`); các ứng dụng khác giữ nguyên. Ở dev, ứng dụng đang ghim tag khác `develop-latest` thì push `develop` vẫn build image nhưng **không** đổi phiên bản đang chạy — đặt lại `develop-latest` khi muốn nhận bản mới.
+**Rollback / ghim phiên bản**: đặt `<TÊN>_IMAGE_TAG` của ứng dụng cần đổi trong `service/.env` / `ui/.env` về phiên bản trước (ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG=v1.0.1`, hoặc `develop-<sha>` ở dev) rồi `docker compose pull <tên> && docker compose up -d <tên>` (`<tên>` = service compose, ví dụ `plexo-admin-service`); các ứng dụng khác giữ nguyên. Ở dev, ứng dụng đang ghim tag khác `develop-latest` thì push `develop` vẫn build image nhưng **không** đổi phiên bản đang chạy — đặt lại `develop-latest` khi muốn nhận bản mới. Chạy lại `setup-stack.sh` sẽ đưa tag về giá trị của file mẫu (báo `~ …_IMAGE_TAG`) — cần giữ bản ghim thì sao lưu `.bk` và chỉnh lại như mục *Thiết lập stack*.
 
 ## Vận hành
 

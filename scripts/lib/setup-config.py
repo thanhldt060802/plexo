@@ -1,15 +1,17 @@
-"""Phần cấu hình của scripts/setup-stack.sh: sinh file cấu hình từ file mẫu, điền / sinh secret, cập nhật file lưu.
+"""Phần cấu hình của scripts/setup-stack.sh: cập nhật file lưu secret rồi sinh lại mọi file cấu hình từ file mẫu.
 
 Chỉ setup-stack.sh gọi file này (đã cd về gốc repo plexo):
 
-    python3 scripts/lib/setup-config.py <env> [<config.json | .env tuyệt đối>...]   # local: config.json của BE, .env của FE
+    python3 scripts/lib/setup-config.py <env> [<config.json | .env tuyệt đối>...]   # local: config.json của BE, .env của FE trong src/
 
-- Thông báo tiến trình / lỗi in ra stderr; lỗi → exit 1 (chưa ghi file lưu).
-- stdout: mỗi placeholder input chưa có giá trị một dòng "missing\t<tên>\t<file>\t<khóa>" để setup-stack.sh liệt kê
-  và dừng.
-- Mọi file cấu hình luôn được sinh lại từ file mẫu (giá trị sửa tay ngoài secret bị ghi đè); chỉ ghi khi nội dung đổi,
-  ghi đè tại chỗ (giữ inode — an toàn với file đang mount vào container), báo khác biệt theo khóa, không in giá trị.
-Quy tắc đầy đủ: đầu scripts/setup-stack.sh và docs/deployment.md (mục 5).
+Mỗi lần chạy giống hệt lần đầu, chỉ khác là đã có file lưu:
+- File lưu scripts/.secrets/<env>.env là nguồn DUY NHẤT của giá trị secret (kể cả input — người dùng nhập vào đây).
+  Khóa = placeholder mà các file mẫu đang dùng: khóa đã có giữ giá trị; khóa mới thì sinh (gen) hoặc tạo rỗng chờ nhập
+  (input); khóa không còn dùng thì bỏ. In khóa thêm / bỏ kèm giá trị (bỏ thì còn thấy giá trị cũ trên màn hình).
+- File cấu hình sinh lại hoàn toàn từ file mẫu + file lưu, không đọc file cũ (sửa tay bị ghi đè). Chỉ ghi khi nội dung
+  khác, ghi đè tại chỗ (giữ inode — container đang mount file vẫn thấy bản mới khi restart).
+- Lỗi khai báo → in "✗ …", exit 1, không ghi gì. Còn input rỗng → in cảnh báo, exit 10 (vẫn ghi đủ file).
+Quy tắc đầy đủ: docs/deployment.md (mục 5).
 """
 import json, os, re, secrets, sys
 from pathlib import Path
@@ -21,17 +23,18 @@ NAME = re.compile(r"(shared|private)\.(infrastructure|service|ui)(\.[A-Za-z0-9_-
 KIND = re.compile(r"gen|gen:[1-9][0-9]*|input")
 
 errors = []
-def log(msg): print(msg, file=sys.stderr)
 def error(msg): errors.append(msg)
 def stop_on_errors():
     if errors:
-        for e in errors: log(f"✗ {e}")
+        for e in errors: print(f"✗ {e}")
         sys.exit(1)
 
-def write_private(path, text):
+def write_if_changed(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f: f.write(text)
+    if path.is_dir(): path.rmdir()  # thư mục rỗng do docker tạo khi mount file chưa có
+    if not path.is_file() or path.read_text() != text:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f: f.write(text)
     os.chmod(path, 0o600)
 
 def is_env(path): return path.name.startswith(".env") or path.suffix == ".env"
@@ -44,12 +47,6 @@ def read_env(path):
     return out
 
 def load(path): return read_env(path) if is_env(path) else json.loads(path.read_text())
-
-def load_text(path, text):
-    # như load() nhưng từ nội dung (path chỉ để biết loại file)
-    if not is_env(path): return json.loads(text)
-    return {k.strip(): v for line in text.splitlines()
-            if "=" in line and not line.lstrip().startswith("#") for k, v in [line.split("=", 1)]}
 
 def slots(node, path=()):
     # (vị trí, chuỗi) của mọi giá trị chuỗi: khóa .env, hoặc đường dẫn JSON
@@ -69,27 +66,6 @@ def get_at(node, path):
         try: node = node[p]
         except (KeyError, IndexError, TypeError): return None
     return node
-
-def flat(node, path=()):
-    # {"a.b.0": giá trị lá} — so khác biệt giữa file cũ và file sinh lại
-    if isinstance(node, dict) and node:
-        out = {}
-        for k, v in node.items(): out |= flat(v, path + (k,))
-        return out
-    if isinstance(node, list) and node:
-        out = {}
-        for i, v in enumerate(node): out |= flat(v, path + (i,))
-        return out
-    return {".".join(map(str, path)): node}
-
-unreadable = set()
-def try_load(path):
-    if path in unreadable: return None
-    try: return load(path)
-    except (ValueError, OSError):
-        log(f"! {path} không đọc được — bỏ qua giá trị trong file, sinh lại từ file mẫu")
-        unreadable.add(path)
-        return None
 
 # ── placeholders.reqvar ──
 kinds = {}
@@ -161,81 +137,39 @@ for ex in INFRA:
 stop_on_errors()
 used = {name for *_, found in parsed for name in found.values()} | infra_used
 
-# Tên khai báo mà không file mẫu nào dùng (file mẫu trong repo plexo + file mẫu local được truyền vào)
-everywhere = set()
-for ex in [*Path(".").glob("*/.env.*.example"), *Path("service").glob("*/config/*.example"), *(ex for ex, _ in configs)]:
-    everywhere |= {v[1:-1] for _, v in slots(load(ex)) if re.fullmatch(r"\{.+\}", v)}
-everywhere |= infra_used
-for name in sorted(set(kinds) - everywhere): log(f"! {REQVAR}: {name} không có trong file mẫu nào — bỏ dòng này nếu không dùng nữa")
-
-# ── giá trị trong file đang có ──
+# ── file lưu: khóa = placeholder đang dùng ──
 old = read_env(STORE) if STORE.exists() else {}
-current, source = {}, {}
+store = {}
+for name in sorted(used):
+    if name in old: store[name] = old[name]
+    elif kinds[name] == "input": store[name] = ""
+    else: store[name] = secrets.token_hex(int(kinds[name].split(":")[1]) if ":" in kinds[name] else 24)
+added, removed = sorted(set(store) - set(old)), sorted(set(old) - set(store))
+
+# ── sinh lại mọi file cấu hình từ file mẫu + file lưu ──
 for ex, out, tpl, found in parsed:
-    if not out.exists() or (cur := try_load(out)) is None: continue
-    for pos, name in found.items():
-        v = get_at(cur, pos)
-        if not isinstance(v, str) or v in ("", f"{{{name}}}"): continue
-        if name in current and current[name] != v:
-            error(f"{name} khác nhau giữa {source[name]} và {out} — sửa cho khớp rồi chạy lại")
-        current.setdefault(name, v); source.setdefault(name, out)
-stop_on_errors()
-
-# ── file lưu lệch placeholders.reqvar: không tự đổi / xóa khóa ──
-if removed := sorted(set(old) - set(kinds)):
-    log(f"✗ {STORE} có khóa không còn trong {REQVAR}:")
-    for k in removed: log(f"    - {k}")
-    # input chưa từng có giá trị (ví dụ token tunnel để trống) không phải tên mới của khóa nào
-    if added := sorted(n for n in used if n not in old and (kinds[n] != "input" or n in current)):
-        log("  Placeholder chưa có trong file lưu (có thể là tên mới của khóa trên):")
-        for k in added: log(f"    + {k}")
-    log(f"  → Cùng một secret thì đổi tên khóa trong {STORE}; không dùng nữa thì xóa dòng đó. Rồi chạy lại.")
-    sys.exit(1)
-
-# ── điền giá trị: file đang có → file lưu → gen / input ──
-store = dict(old)
-for name, v in current.items():
-    if name in old and old[name] != v: log(f"~ {name}: dùng giá trị trong {source[name]} (khác {STORE})")
-    store[name] = v
-
-for name in sorted(used - set(store)):
-    if kinds[name] != "input":
-        store[name] = secrets.token_hex(int(kinds[name].split(":")[1]) if ":" in kinds[name] else 24)
-
-# ── sinh lại mọi file cấu hình từ file mẫu, báo khác biệt so với file cũ ──
-def render(ex, tpl, found):
     if is_env(ex):
         lines = []
         for line in ex.read_text().splitlines():
             k = line.split("=", 1)[0].strip()
-            lines.append(f"{k}={store.get(found[(k,)], '')}" if "=" in line and not line.lstrip().startswith("#") and (k,) in found else line)
-        return "\n".join(lines) + "\n"
-    for pos, name in found.items(): set_at(tpl, pos, store.get(name, ""))
-    return json.dumps(tpl, indent=4, ensure_ascii=False) + "\n"
+            lines.append(f"{k}={store[found[(k,)]]}" if "=" in line and not line.lstrip().startswith("#") and (k,) in found else line)
+        text = "\n".join(lines) + "\n"
+    else:
+        for pos, name in found.items(): set_at(tpl, pos, store[name])
+        text = json.dumps(tpl, indent=4, ensure_ascii=False) + "\n"
+    write_if_changed(out, text)
 
-for ex, out, tpl, found in parsed:
-    text = render(ex, tpl, found)
-    old_text = out.read_text() if out.is_file() else None
-    if old_text != text:
-        if old_text is None:
-            log(f"+ {out}")
-        else:
-            old_cur = try_load(out)
-            if old_cur is None:
-                log(f"~ {out}: sinh lại toàn bộ (file cũ không đọc được)")
-            else:
-                new, before = flat(load_text(ex, text)), flat(old_cur)
-                changes = [f"+ {k}" for k in new if k not in before] + [f"- {k}" for k in before if k not in new] \
-                        + [f"~ {k}" for k in new if k in before and new[k] != before[k]]
-                log(f"~ {out}: {', '.join(changes) if changes else 'định dạng / comment theo file mẫu'}")
-        write_private(out, text)
-    # input chưa có giá trị (cả file lẫn file lưu) → setup-stack.sh liệt kê và dừng
-    for pos, name in found.items():
-        if kinds[name] == "input" and not store.get(name):
-            print("missing", name, out, ".".join(map(str, pos)), sep="\t")
-
-# ── file lưu ──
-for k in sorted(set(store) - set(old)): log(f"+ {STORE}: {k}")
-write_private(STORE, f"# Do scripts/setup-stack.sh quản lý — khóa = tên placeholder trong {REQVAR}. KHÔNG commit; sao lưu cùng dữ liệu stack.\n"
-              + "".join(f"{k}={store[k]}\n" for k in sorted(store)))
+write_if_changed(STORE, f"# Do scripts/setup-stack.sh quản lý — khóa = placeholder trong {REQVAR} mà file mẫu đang dùng.\n"
+                 f"# Secret input (giá trị rỗng): nhập giá trị vào đây rồi chạy lại setup-stack. KHÔNG commit; sao lưu cùng dữ liệu stack.\n"
+                 + "".join(f"{k}={store[k]}\n" for k in sorted(store)))
 STORE.parent.chmod(0o700)
+
+# ── báo cáo ──
+print(f"Secret trong {STORE}: " + ("không thay đổi" if not added and not removed else f"thêm {len(added)}, bỏ {len(removed)}"))
+for k in added: print(f"  + {k}={store[k]}" + ("   (input — cần nhập)" if kinds[k] == "input" else ""))
+for k in removed: print(f"  - {k}={old[k]}")
+pending = [k for k in sorted(store) if kinds[k] == "input" and not store[k]]
+if pending:
+    print(f"\n⚠ Cần nhập giá trị cho secret input vào {STORE}, rồi chạy lại setup-stack:")
+    for k in pending: print(f"  - {k}")
+    sys.exit(10)

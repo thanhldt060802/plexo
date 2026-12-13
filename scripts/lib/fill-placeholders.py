@@ -7,7 +7,7 @@ scripts/setup-stack.sh gọi cho file mẫu tài khoản hạ tầng (users.acl.
 - File đích = file mẫu bỏ đuôi ".example"; luôn sinh lại từ file mẫu (sửa ở file mẫu, không sửa file đích).
 - Placeholder dạng "{shared|private.<tầng>.…}" ở bất kỳ đâu trong file; tên không có giá trị trong file secret → dừng,
   không ghi file nào (chạy scripts/setup-stack.sh <env> trước để sinh secret).
-- In "+ <file>" khi tạo mới, "~ <file>" khi nội dung đổi; không đổi thì im lặng.
+- Chỉ ghi khi nội dung đổi (ghi đè tại chỗ — redis/setup.sh dựa vào thời điểm sửa users.acl để biết cần restart); không in gì.
 """
 import os
 import re
@@ -50,5 +50,4 @@ for out, text in outputs:
         fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
         with os.fdopen(fd, "w") as f:
             f.write(text)
-        print(f"{'+' if old is None else '~'} {out}")
     os.chmod(out, mode)

@@ -47,9 +47,9 @@ Từ thư mục gốc repo `plexo` (các repo BE / FE đã clone trong `src/`):
 bash scripts/setup-stack.sh local
 ```
 
-Không truyền gì thì script lấy mọi repo trong `src/`: BE có `config/config.json.example`, FE có `.env.example`. Repo clone chỗ khác, hoặc chỉ muốn chạy cho vài repo: truyền đường dẫn file cấu hình của chúng, ví dụ `bash scripts/setup-stack.sh local src/plexo-admin-service/config/config.json src/plexo-main-ui/.env`.
+Script lấy mọi repo trong `src/`: BE có `config/config.json.example`, FE có `.env.example` (các repo phải clone vào `src/`).
 
-Script chỉ sinh file, không chạy gì; chạy lại được — mỗi lần đều sinh lại mọi file từ file mẫu với secret đã lưu, báo khác biệt (sửa tay trong file sinh ra bị ghi đè — muốn đổi lâu dài thì sửa file mẫu):
+Script chỉ sinh file, không chạy gì; lần nào chạy cũng như lần đầu — sinh lại mọi file từ file mẫu với secret trong `scripts/.secrets/local.env`, in secret thêm / bỏ (sửa tay trong file sinh ra bị ghi đè — muốn đổi lâu dài thì sửa file mẫu):
 
 - `infrastructure/.env` từ `infrastructure/.env.local.example` (`STACK_NAME=plexo-local`, port 5432 / 6379);
 - `config/config.json` của từng repo BE từ `config.json.example` (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env`, giữ nguyên qua các lần chạy;
@@ -63,7 +63,7 @@ Rồi bật Postgres + Redis (không cần Traefik / cloudflared) và tạo tài
 bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local
 ```
 
-Khi truyền đường dẫn, repo không được truyền thì không được tạo file cấu hình (secret của nó vẫn giữ trong file lưu); tài khoản hạ tầng theo file mẫu trong `infrastructure/`, không phụ thuộc config nào được chọn. Thêm repo mới: clone vào `src/` rồi chạy lại; repo BE có database thì thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
+Tài khoản hạ tầng theo file mẫu trong `infrastructure/`. Thêm repo mới: clone vào `src/` rồi chạy lại; repo BE có database thì thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 
 ## 2. Backend
 

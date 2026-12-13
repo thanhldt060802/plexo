@@ -48,7 +48,7 @@ Domain `thanhldt.site` mua ở TENTEN (vẫn đăng ký ở TENTEN); chỉ phầ
 Token của tunnel phải điền trước khi bật hạ tầng (cloudflared cần nó), còn route chỉ thêm được sau khi tunnel đã kết nối — nên làm xen kẽ Cloudflare ↔ server theo thứ tự (ví dụ prod; dev thay `prod` bằng `dev`):
 
 1. **Cloudflare — tạo tunnel, lấy token**: **Networking → Tunnels → Create Tunnel**, đặt tên `plexo-prod`; ở bước cài connector chọn **Docker**, chỉ **copy token** (chuỗi `eyJ...` sau `--token`), **không** chạy lệnh `docker run` (container `cloudflared` của stack sẽ chạy nó). Nút *Continue* lúc này còn khóa — để tab mở, hoặc *Cancel* rồi quay lại sau (tunnel vẫn được giữ).
-2. **Server — clone + `setup-stack.sh`** (mục 5): `bash scripts/setup-stack.sh prod` lần đầu dừng ở danh sách *Cần điền secret (input)* → dán token vào `CLOUDFLARE_TUNNEL_TOKEN` của `infrastructure/.env` rồi chạy lại (script lưu token vào `scripts/.secrets/prod.env`).
+2. **Server — clone + `setup-stack.sh`** (mục 5): `bash scripts/setup-stack.sh prod` lần đầu cảnh báo *Cần nhập giá trị cho secret input* → dán token vào dòng `private.infrastructure.cloudflare.tunnel_token=` của `scripts/.secrets/prod.env` rồi chạy lại (script lưu token vào `scripts/.secrets/prod.env`).
 3. **Server — bật hạ tầng** + tài khoản Postgres / Redis theo các bước script in ra (mục 5) → `cloudflared` kết nối, tunnel **Healthy**, nút *Continue* mở.
 4. **Cloudflare — thêm route**: mở tunnel → **Routes → Add route → Published application** (Cloudflare tự tạo bản ghi DNS); Service URL phải có scheme:
 
@@ -119,20 +119,27 @@ git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/dev
 git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/prod
 ```
 
-**Thiết lập stack** — hai phần: `scripts/setup-stack.sh` chỉ **sinh file** (không chạy gì, không cần Docker), rồi các `setup.sh` của hạ tầng **tạo tài khoản** trong container đang chạy. Tất cả **chạy lại bao nhiêu lần cũng được**: `setup-stack.sh` mỗi lần đều sinh lại file từ file mẫu với secret đã lưu (như lần đầu, nhưng đủ secret); `setup.sh` chỉ tạo tài khoản còn thiếu. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. `setup-stack.sh` cần `python3` (có sẵn trên Ubuntu); `setup.sh` cần thêm Docker có plugin `docker compose` v2, dùng được bằng user đang chạy (thiếu thì dừng và báo rõ).
+**Thiết lập stack** — hai phần: `scripts/setup-stack.sh` chỉ **sinh file** (không chạy gì, không cần Docker), rồi các `setup.sh` của hạ tầng **tạo tài khoản** trong container đang chạy. Tất cả **chạy lại bao nhiêu lần cũng được**: `setup-stack.sh` lần nào chạy cũng **như lần đầu** — chỉ khác là đã có file lưu secret; `setup.sh` chỉ tạo tài khoản còn thiếu. Script **không tự đoán giá trị nào**: mọi thứ lấy từ file mẫu `*.example`, danh sách placeholder `scripts/placeholders.reqvar` và file lưu secret. `setup-stack.sh` cần `python3` (có sẵn trên Ubuntu); `setup.sh` cần thêm Docker có plugin `docker compose` v2, dùng được bằng user đang chạy (thiếu thì dừng và báo rõ).
 
 ```bash
 cd /srv/plexo/prod                       # dev: /srv/plexo/dev và thay prod bằng dev
-bash scripts/setup-stack.sh prod         # lần đầu: dừng ở "Cần điền secret (input)" → điền rồi chạy lại
+bash scripts/setup-stack.sh prod         # lần đầu: cảnh báo secret input → nhập vào scripts/.secrets/prod.env rồi chạy lại
 (cd infrastructure && docker compose --profile server up -d)
 bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh prod
 (cd service && docker compose pull && docker compose up -d)
 (cd ui && docker compose pull && docker compose up -d)
 ```
 
-Đủ secret thì `setup-stack.sh` in đúng các bước trên cho môi trường đó (local: chỉ Postgres / Redis, rồi `go run` / `pnpm dev`).
+Mỗi lần chạy, `setup-stack.sh`:
 
-**1. Cấu hình** (`setup-stack.sh`) — mỗi lần chạy **sinh lại mọi file** từ file mẫu của đúng môi trường. File chỉ được ghi khi nội dung đổi (ghi đè tại chỗ, an toàn với file đang mount vào container), kèm thông báo khác biệt theo khóa — không in giá trị: `+ <file>` (file mới), `~ <file>: + KHÓA, - KHÓA, ~ KHÓA` (khóa thêm / bớt / đổi giá trị so với file cũ):
+1. Cập nhật file lưu `scripts/.secrets/<env>.env` theo các placeholder mà file mẫu đang dùng: khóa đã có **giữ giá trị**; khóa mới thì sinh (loại `gen`) hoặc tạo **rỗng** chờ nhập (loại `input`); khóa không còn dùng thì **bỏ**. In ra các khóa thêm (`+ tên=giá trị`) / bỏ (`- tên=giá trị cũ`) — lần đầu là toàn bộ secret; không có gì thì `không thay đổi`.
+2. Sinh lại mọi file cấu hình (mục 1) và file tài khoản hạ tầng (mục 2) từ file mẫu + file lưu; không in đường dẫn file.
+3. Secret `input` còn rỗng → cảnh báo **nhập giá trị vào chính file lưu** rồi chạy lại `setup-stack.sh`.
+4. In các bước tiếp theo như khối lệnh trên (local: chỉ Postgres / Redis, rồi `go run` / `pnpm dev`) — còn cảnh báo thì kèm ghi chú **chỉ chạy sau khi đã xử lý hết cảnh báo**.
+
+Secret được in ra màn hình (lúc tạo / bỏ) — giá trị luôn tra lại được trong file lưu.
+
+**1. Cấu hình** — mỗi lần chạy **sinh lại hoàn toàn** từ file mẫu của đúng môi trường + file lưu, không đọc file cũ (nội dung chỉ được ghi khi khác, ghi đè tại chỗ để container đang mount file không giữ bản cũ):
 
 | File tạo ra | File mẫu | Nội dung |
 |---|---|---|
@@ -140,12 +147,13 @@ bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh
 | `service/.env` | `service/.env.<env>.example` | `STACK_NAME`, `PLEXO_<REPO>_IMAGE_TAG` của từng BE, `API_DOMAIN` |
 | `ui/.env` | `ui/.env.<env>.example` | `STACK_NAME`, `PLEXO_<REPO>_IMAGE_TAG` của từng FE, `WEB_DOMAIN`, `SESSION_COOKIE_NAME` |
 | `service/<repo>/config/config.json` | `config.json.<env>.example` của **mọi** service | Cấu hình service |
+| Local: `src/<repo>/config/config.json`, `src/<repo>/.env` | `config.json.example` (BE), `.env.example` (FE) của mọi repo trong `src/` | Cấu hình chạy local |
 
-Giá trị theo môi trường (domain, port, cookie, tag…) nằm sẵn trong file mẫu của môi trường đó; muốn đổi thì sửa file mẫu. Placeholder trong file mẫu được điền theo mục 3. Placeholder `input` (token tunnel) **không bao giờ được hỏi**: chưa có giá trị (cả trong file lẫn file lưu) thì mỗi lần chạy script đều liệt kê (tên → file, khóa) và dừng — điền vào file sinh ra rồi chạy lại (giá trị được đọc trước khi sinh lại và lưu vào file lưu).
+Giá trị theo môi trường (domain, port, cookie, tag…) nằm sẵn trong file mẫu của môi trường đó; muốn đổi thì sửa file mẫu. Placeholder trong file mẫu được điền theo mục 4. Placeholder `input` (token tunnel) **không bao giờ được hỏi**: nhập vào file lưu (không phải file sinh ra), rồi chạy lại để các file nhận giá trị.
 
 Giá trị **sửa tay** trong file sinh ra (ví dụ ghim `*_IMAGE_TAG` để rollback) **bị ghi đè** mỗi lần chạy: cần giữ thì tự sao lưu trước (`cp service/.env service/.env.bk`), chạy script, rồi chỉnh tay lại trước khi chạy `infrastructure` / `service` / `ui`. File cấu hình đổi thì `docker compose up -d` lại tầng đó để container nhận cấu hình mới (`config.json` của BE: restart service).
 
-**2. File tài khoản hạ tầng** — đủ secret thì `setup-stack.sh` **luôn sinh lại (ghi đè)** file đích từ file mẫu (commit), điền placeholder `{…}` bằng giá trị trong `scripts/.secrets/<env>.env`:
+**2. File tài khoản hạ tầng** — `setup-stack.sh` **luôn sinh lại** file đích từ file mẫu (commit), điền placeholder `{…}` bằng giá trị trong `scripts/.secrets/<env>.env`:
 
 | File mẫu (commit) | File sinh ra (không commit) | Nội dung |
 |---|---|---|
@@ -172,14 +180,14 @@ private.service.plexo-admin-service.seed.dev_users.0.password           gen:8
   - Phạm vi `shared` — nhiều nơi dùng chung **một** giá trị (ví dụ mật khẩu Redis `user_plexo` của mọi service); `private` — chỉ một chủ sở hữu.
   - Tầng = thư mục trong repo `plexo`: `infrastructure`, `service`, `ui`. `private.service.<repo>.*` chỉ được dùng trong config của `<repo>`; placeholder tầng nào chỉ dùng trong file của tầng đó.
   - Mật khẩu khối `database` / `redis`: tên kết thúc bằng `.<username>.password` (ví dụ `private.service.plexo-admin-service.database.user_plexo_admin.password`).
-- **Loại**: `gen` sinh ngẫu nhiên 24 byte (hex); `gen:<n>` sinh `n` byte (mật khẩu seed ngắn cho dễ gõ); `input` người dùng tự điền vào file cấu hình, không bao giờ tự sinh (còn trống thì script liệt kê và dừng). File mẫu tài khoản hạ tầng chỉ dùng secret `gen`.
-- Chuỗi `{…}` không có trong danh sách được giữ nguyên (giá trị thật như `"{abc}"` không bị thay). Chuỗi bắt đầu bằng `{shared.` / `{private.` mà không khai báo → lỗi (thường là gõ nhầm). Tên khai báo mà không file mẫu nào dùng → cảnh báo.
+- **Loại**: `gen` sinh ngẫu nhiên 24 byte (hex); `gen:<n>` sinh `n` byte (mật khẩu seed ngắn cho dễ gõ); `input` người dùng tự nhập vào file lưu, không bao giờ tự sinh (còn rỗng thì script cảnh báo). File mẫu tài khoản hạ tầng chỉ dùng secret `gen`.
+- Chuỗi `{…}` không có trong danh sách được giữ nguyên (giá trị thật như `"{abc}"` không bị thay). Chuỗi bắt đầu bằng `{shared.` / `{private.` mà không khai báo → lỗi (thường là gõ nhầm). Tên khai báo mà không file mẫu nào dùng thì không có trong file lưu.
 
 File lưu `scripts/.secrets/<env>.env` (quyền `600`, không commit) giữ giá trị đã điền, **khóa là tên placeholder**:
 
-- Mỗi lần chạy: lấy giá trị từ `.env` / config **đang có** ở đúng vị trí placeholder (thắng file lưu, có báo `~`; hai file khác giá trị cho cùng một tên → lỗi), rồi sinh lại mọi file từ file lưu, chưa có thì sinh (loại `gen`) hoặc để trống chờ điền (loại `input`). File cũ không đọc được (JSON hỏng) → cảnh báo, sinh lại toàn bộ. Secret được sinh cho mọi placeholder mà file mẫu (kể cả file mẫu tài khoản hạ tầng) dùng.
-- **Script không bao giờ tự xóa hay đổi tên khóa.** File lưu có khóa không còn trong `placeholders.reqvar` → script dừng trước khi ghi gì và liệt kê khóa đó cùng các placeholder chưa có giá trị (thường là tên mới). Đổi tên khóa trong file lưu nếu là cùng secret (ví dụ chuyển `private.…` sang `shared.…`), xóa dòng nếu không dùng nữa, rồi chạy lại.
-- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị): `git pull` rồi chạy lại script — file tự sinh lại theo file mẫu, secret giữ nguyên từ file lưu, secret mới được sinh và lưu; restart tầng / service có file đổi.
+- Là **nguồn duy nhất** của giá trị secret: file cấu hình chỉ là bản sinh ra. Sửa secret (kể cả `input`) là sửa ở đây rồi chạy lại script. Đổi mật khẩu ở đây **không** đổi mật khẩu của tài khoản đã có trong Postgres / Redis (`setup.sh` không sửa tài khoản đã có, sẽ báo không đăng nhập được).
+- Khóa chỉ gồm các placeholder file mẫu đang dùng (kể cả file mẫu tài khoản hạ tầng). **Đổi tên placeholder** = bỏ khóa cũ + thêm khóa mới với giá trị **mới**: muốn giữ giá trị cũ (ví dụ mật khẩu của tài khoản đã có) thì chép giá trị cũ (được in ở dòng `- …`) vào khóa mới trong file lưu rồi chạy lại.
+- **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị): `git pull` rồi chạy lại script — mọi file tự sinh lại, secret cũ giữ nguyên, secret mới được sinh; rồi `docker compose up -d` lại tầng có file đổi (`config.json` của BE: restart service).
 - **Sao lưu file lưu cùng dữ liệu stack**: mất cả file lưu lẫn `.env` / config thì không khôi phục được mật khẩu của tài khoản đã có.
 
 Giá trị theo môi trường (đặt trong file mẫu):
@@ -193,10 +201,10 @@ Giá trị theo môi trường (đặt trong file mẫu):
 | `*_IMAGE_TAG` | `develop-latest` | `latest` |
 | Tài khoản seed | `player1`, `player2` | Không có |
 
-- Secret sinh ngẫu nhiên chỉ nằm trong các file trên, script không in giá trị ra màn hình; cần dùng (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`) thì tra trong `scripts/.secrets/<env>.env`.
+- Cần dùng secret (ví dụ `admin_api_key` — header `X-Admin-Key`, mật khẩu `player1` / `player2`) thì tra trong `scripts/.secrets/<env>.env`.
 - **Thêm service mới** (có database / Redis): thêm `service/<repo>/config/config.json.<env>.example` (khối `database` theo quy ước `plexo_<service>` / `user_plexo_<service>`, `redis.username = user_plexo` với mật khẩu `{shared.service.redis.user_plexo.password}`), khai báo placeholder mới trong `scripts/placeholders.reqvar`, thêm khối compose trong `service/` và biến `PLEXO_<REPO>_IMAGE_TAG` trong `service/.env.<env>.example`, thêm user / database vào `infrastructure/postgres/*.sql.example` (và ACL user vào `users.acl.example` nếu dùng user Redis riêng), rồi chạy lại `bash scripts/setup-stack.sh <env>` và hai `setup.sh` → có config, user và database mới; sau đó deploy service. Trên server: `git pull` rồi chạy đúng các lệnh đó (mọi file tự sinh lại, secret cũ giữ nguyên, secret mới được sinh).
 - Muốn tạo lại từ đầu cho stack chưa có dữ liệu: dừng hạ tầng, xóa `scripts/.secrets/<env>.env` (và các file trên), `infrastructure/postgres/data`, `infrastructure/redis/data`, rồi chạy lại từ `setup-stack.sh`.
-- Đổi token tunnel về sau: sửa `CLOUDFLARE_TUNNEL_TOKEN` trong `infrastructure/.env`, chạy lại script (cập nhật file lưu) rồi `docker compose --profile server up -d`.
+- Đổi token tunnel về sau: sửa `private.infrastructure.cloudflare.tunnel_token` trong `scripts/.secrets/<env>.env`, chạy lại script rồi `docker compose --profile server up -d`.
 
 **Chạy hạ tầng của stack** (Postgres, Redis, Traefik, cloudflared) là bước `docker compose --profile server up -d` ở trên — tunnel trên Cloudflare chuyển sang **Healthy**. Service do CI deploy: stack dev tự cập nhật sau mỗi push `develop`; stack prod chạy `docker compose pull && docker compose up -d` trong `service/` rồi `ui/` sau khi đã có tag version (xem *Phát hành*).
 

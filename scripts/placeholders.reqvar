@@ -11,7 +11,7 @@
 #          mật khẩu khối database / redis: tên kết thúc bằng .<username>.password
 #   Loại : gen     sinh ngẫu nhiên 24 byte (hex)
 #          gen:<n> sinh ngẫu nhiên n byte (hex) — mật khẩu seed ngắn cho dễ gõ
-#          input   người dùng tự điền vào file cấu hình (setup-stack.sh liệt kê chỗ còn trống), không bao giờ tự sinh
+#          input   người dùng tự nhập vào scripts/.secrets/<env>.env (setup-stack.sh tạo khóa rỗng và cảnh báo), không bao giờ tự sinh
 #
 # Đổi / bỏ một tên khi stack đã chạy: script dừng và liệt kê khóa lệch — tự đổi tên / xóa khóa trong scripts/.secrets/<env>.env.
 

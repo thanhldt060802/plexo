@@ -6,6 +6,7 @@ Từ lúc trận bắt đầu tới khi kết thúc: hai bên trao đổi messag
 |---|---|
 | Repo | `plexo-caro-game-service` (engine trận, luật, bot, hẹn giờ), `plexo-caro-game-ui` (màn chơi `/games/caro/play/<match_uuid>`) |
 | Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
+| Giao diện | Prototype: [Màn chơi](../prototypes/0005-caro-gameplay/play.html) |
 
 ## 1. Thuật ngữ
 

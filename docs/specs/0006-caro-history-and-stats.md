@@ -6,6 +6,7 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 |---|---|
 | Repo | `plexo-caro-game-service` (REST), `plexo-caro-game-ui` (sảnh, `/games/caro/history`) |
 | Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
+| Giao diện | Prototype: [Lịch sử](../prototypes/0006-caro-history-and-stats/history.html), [Xem lại trận](../prototypes/0006-caro-history-and-stats/replay.html), thống kê ở [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html) |
 | Điều kiện | Mọi API cần đăng nhập |
 
 ## 1. Quy tắc

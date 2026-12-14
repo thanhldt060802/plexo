@@ -1,6 +1,6 @@
 # Đặc tả nghiệp vụ
 
-Nghiệp vụ **đã chốt và đang đúng với code**: quy tắc, luồng, trạng thái, điều kiện kết thúc, lỗi, contract giữa FE và BE (REST / WebSocket ở mức luồng). Đọc spec để biết hệ thống *làm gì*; chi tiết kỹ thuật (bảng API đầy đủ, dữ liệu, cấu hình, cấu trúc code) ở [`docs/repositories/`](../repositories/), kiến trúc và quy ước ở [`architecture.md`](../architecture.md).
+Nghiệp vụ **đã chốt và đang đúng với code**: quy tắc, luồng, trạng thái, điều kiện kết thúc, lỗi, contract giữa FE và BE (REST / WebSocket ở mức luồng). Đọc spec để biết hệ thống *làm gì*; màn hình trông thế nào ở [`docs/prototypes/`](../prototypes/README.md); chi tiết kỹ thuật (bảng API đầy đủ, dữ liệu, cấu hình, cấu trúc code) ở [`docs/repositories/`](../repositories/), kiến trúc và quy ước ở [`architecture.md`](../architecture.md).
 
 ### Nền tảng
 
@@ -23,7 +23,7 @@ Nghiệp vụ **đã chốt và đang đúng với code**: quy tắc, luồng, t
 - Mỗi spec một file `NNNN-<tên>.md`: `NNNN` là số thứ tự 4 chữ số, **tăng dần theo thứ tự tạo** (spec mới lấy số lớn nhất + 1); `<tên>` kebab-case tiếng Anh theo cụm nghiệp vụ (`<ứng dụng>-<chủ đề>` khi thuộc một ứng dụng); tiêu đề trong file tiếng Việt mô tả rõ nội dung.
 - Số và tên file **cố định** sau khi tạo (link trỏ tới): đổi chủ đề chỉ sửa tiêu đề; không đánh lại số, không dùng lại số. Spec bị bỏ / thay thế: giữ file, ghi ở đầu file *Đã thay bằng `NNNN-<tên>.md`* (kèm link) (hoặc *Đã bỏ*) và đánh dấu trong bảng trên.
 - Bảng trên gom theo nhóm (nền tảng, từng ứng dụng); spec mới thêm vào nhóm của nó.
-- Khung: bảng repo liên quan → Thuật ngữ → Quy tắc → Luồng (mermaid) → Message / API ở mức luồng → Lỗi → Ngoài phạm vi / chưa làm → Lịch sử. Bỏ mục không cần.
+- Khung: bảng đầu file (repo liên quan, chi tiết kỹ thuật, *Giao diện* — link prototype nếu có UI) → Thuật ngữ → Quy tắc → Luồng (mermaid) → Message / API ở mức luồng → Lỗi → Ngoài phạm vi / chưa làm → Lịch sử. Bỏ mục không cần.
 - Đổi nghiệp vụ thì sửa spec **trong cùng thay đổi** với code, ghi một dòng ở *Lịch sử* (phase / thay đổi nào). Nghiệp vụ mới → thêm file và thêm dòng vào bảng trên.
 - Spec mô tả trạng thái hiện tại, không ghi quá trình: quá trình làm, phương án cân nhắc, checkpoint nằm ở `.claude/Task phases/`.
 - Không lặp lại nội dung giữa các tài liệu: bảng message WebSocket nằm ở spec; tài liệu repo dẫn link.

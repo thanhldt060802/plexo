@@ -276,6 +276,7 @@ src/
 - Đếm ngược theo mốc thời gian server gửi dùng chung `src/hooks/useCountdown`.
 - Realtime qua `src/lib/realtime` (`GameSocket` tự kết nối lại + `RealtimeProvider`, một kết nối mỗi tab); logic nghiệp vụ ở hook trong `features/<tính năng>/hooks`.
 - Responsive từ mobile; mọi màn hình có trạng thái loading / empty / error.
+- Màn hình mới / đổi màn hình: prototype HTML trong [`docs/prototypes/`](prototypes/README.md) được chốt trước khi code; prototype dùng đúng class Tailwind, icon lucide và text `vi` như code.
 
 **Kiểm tra code** (trước khi báo xong):
 

@@ -15,6 +15,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Kiến trúc tổng thể, routing, môi trường, xác thực, dữ liệu | [`docs/architecture.md`](../docs/architecture.md) — phần A |
 | **Quy ước code / hạ tầng** (BE Go, FE Next.js, CI/CD, đặt tên…) | [`docs/architecture.md`](../docs/architecture.md) — phần B (**nguồn duy nhất của quy ước**) |
 | **Nghiệp vụ đã chốt** (quy tắc, luồng, trạng thái, lỗi, contract REST / WebSocket) — mỗi cụm nghiệp vụ một file | [`docs/specs/`](../docs/specs/README.md) |
+| **Prototype giao diện** (HTML tĩnh, mỗi spec có UI một thư mục; chốt trước khi code FE) | [`docs/prototypes/`](../docs/prototypes/README.md) |
 | Làm việc với một repo cụ thể (mục đích, API, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
 | Chạy local | [`docs/development.md`](../docs/development.md) |
 | Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
@@ -25,9 +26,9 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 Đọc tối thiểu theo loại việc:
 
 - **BE**: `architecture.md` (A + mục 8–13) → spec nghiệp vụ liên quan trong `docs/specs/` → `docs/repositories/<repo>.md` → code liên quan.
-- **FE**: `architecture.md` (A + mục 8, 14) → spec nghiệp vụ liên quan trong `docs/specs/` → `docs/repositories/<repo>.md` (cả repo BE mà nó gọi) → code liên quan.
+- **FE**: `architecture.md` (A + mục 8, 14) → spec nghiệp vụ liên quan trong `docs/specs/` → prototype của spec trong `docs/prototypes/` → `docs/repositories/<repo>.md` (cả repo BE mà nó gọi) → code liên quan.
 - **DevOps**: `architecture.md` (mục 3, 9–11) → `deployment.md` → file trong `infrastructure|service|ui|scripts`.
-- **Phase mới**: yêu cầu của phase trong `Task phases/` → tổng kết phase trước → spec nghiệp vụ bị ảnh hưởng trong `docs/specs/` → các tài liệu trên. Nghiệp vụ chốt trong phase được ghi vào `docs/specs/` (thêm / sửa file, dòng *Lịch sử*); file trong `Task phases/` chỉ dẫn link, không chép lại.
+- **Phase mới**: yêu cầu của phase trong `Task phases/` → tổng kết phase trước → spec nghiệp vụ bị ảnh hưởng trong `docs/specs/` → các tài liệu trên. Nghiệp vụ chốt trong phase được ghi vào `docs/specs/` (thêm / sửa file, dòng *Lịch sử*); phase có UI mới / đổi UI: vẽ prototype trong `docs/prototypes/` và **chốt với người dùng trước khi code FE**; file trong `Task phases/` chỉ dẫn link, không chép lại.
 
 ---
 
@@ -69,7 +70,7 @@ Thực hiện theo thứ tự. **Không bắt đầu code trước khi hoàn th�
 3. **Review hiện trạng** — đọc tài liệu theo **mục 1** và code liên quan. Repo mới chưa có code: đối chiếu quy ước ở `docs/architecture.md` phần B.
 4. **Đề xuất kế hoạch** — ngắn gọn: thay đổi gì, ở đâu, theo pattern nào. Chờ xác nhận với thay đổi lớn hoặc khó hoàn tác.
 5. **Triển khai** — đúng kế hoạch đã thống nhất.
-6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi** — đổi nghiệp vụ (quy tắc, luồng, lỗi, message) thì sửa spec trong `docs/specs/`.
+6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi** — đổi nghiệp vụ (quy tắc, luồng, lỗi, message) thì sửa spec trong `docs/specs/`; đổi màn hình thì sửa prototype trong `docs/prototypes/`.
 
 ---
 

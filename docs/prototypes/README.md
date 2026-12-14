@@ -1,0 +1,33 @@
+# Prototype giao diện
+
+Bản vẽ giao diện bằng HTML tĩnh, dùng để **chốt UI trước khi code FE**. Mỗi prototype đi kèm một spec nghiệp vụ trong [`docs/specs/`](../specs/README.md): spec nói hệ thống *làm gì*, prototype cho thấy màn hình *trông thế nào* ở từng trạng thái.
+
+Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwind CDN). Thanh công cụ góc dưới trái: chọn trạng thái màn hình, đổi sáng / tối, ẩn thanh (phím `` ` `` để hiện lại). Trạng thái cũng nằm trên URL (`play.html#result-win`) để gửi link thẳng tới một trạng thái.
+
+### Nền tảng — `plexo-main-ui`
+
+| Spec | Prototype | Trạng thái màn hình |
+|---|---|---|
+| [0001](../specs/0001-account-and-session.md) | [Đăng nhập](0001-account-and-session/login.html) · [Đăng ký](0001-account-and-session/register.html) | mặc định, lỗi nhập liệu, lỗi từ API |
+| [0002](../specs/0002-user-preferences.md) | Nút ngôn ngữ / giao diện trên header của mọi prototype | — |
+| [0003](../specs/0003-extension-apps.md) | [Trang chủ](0003-extension-apps/home.html) | có ứng dụng, đang tải, rỗng, lỗi |
+
+### Caro — `plexo-caro-game-ui`
+
+| Spec | Prototype | Trạng thái màn hình |
+|---|---|---|
+| [0004](../specs/0004-caro-matchmaking.md) | [Sảnh](0004-caro-matchmaking/lobby.html) | mặc định, có trận dở, hàng chờ, phòng của bạn, mã phòng sai |
+| [0005](../specs/0005-caro-gameplay.md) | [Màn chơi](0005-caro-gameplay/play.html) | tới lượt / chờ đối thủ, sắp hết giờ, đối thủ mất kết nối, mình mất kết nối, chơi với máy, kết quả thắng / thua, đã kết thúc, đang kết nối, trận không còn diễn ra |
+| [0006](../specs/0006-caro-history-and-stats.md) | [Lịch sử](0006-caro-history-and-stats/history.html) · [Xem lại trận](0006-caro-history-and-stats/replay.html) · thống kê ở [Sảnh](0004-caro-matchmaking/lobby.html) | có trận, đang tải, rỗng, lỗi; xem lại cuối trận / giữa trận |
+
+> Các prototype trên là **bản ghi lại UI hiện tại** (Phase 1), dựng từ DOM của UI thật chạy local ngày 2026-12-14 với dữ liệu giả. Khi lệch nhau, **UI thật là nguồn sự thật**; sửa prototype khi đổi màn hình đó.
+
+## Quy ước
+
+- Thư mục theo spec: `NNNN-<tên spec>/<màn hình>.html` (cùng số và tên với file trong `docs/specs/`); một file cho một màn hình (route), mỗi trạng thái của màn hình là một `<template data-state="<key>" data-label="<mô tả>">` trong file. Trạng thái đầu tiên là mặc định.
+- Dùng chung [`_shared/proto.js`](_shared/proto.js): theme (cùng biến màu `globals.css` + `tailwind.config.ts` của các repo FE), thanh công cụ, dựng bàn cờ Caro từ `data-board`. Đổi theme ở FE thì sửa cả file này. Bản sắc riêng của một UI (nếu có) đặt trong `_shared/` hoặc ngay trong file của nó.
+- Viết bằng **đúng class Tailwind và icon (lucide, SVG inline) mà FE sẽ dùng**, bám component có sẵn (`atoms/`, `molecules/`…) để chuyển sang code thẳng. Text tiếng Việt như trong `messages/vi.json`; dữ liệu giả (tên, mã phòng…), không dùng dữ liệu thật.
+- Đủ trạng thái: mặc định, loading, rỗng, lỗi, các trạng thái nghiệp vụ trong spec (lượt, kết quả, mất kết nối…); kiểm tra ở mobile và desktop, sáng và tối.
+- Không có logic thật: chỉ chuyển trạng thái bằng thanh công cụ, link giữa các màn hình trỏ tới prototype tương ứng.
+- Comment đầu file ghi spec và tình trạng: *Bản nháp* → *Đã chốt — Phase N* (khi chốt, FE mới bắt đầu code). Sau khi code xong, UI thật là nguồn sự thật; đổi màn hình thì cập nhật prototype trong cùng thay đổi.
+- Spec dẫn link tới prototype ở dòng *Giao diện* của bảng đầu file.

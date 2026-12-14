@@ -6,6 +6,7 @@ Người dùng chọn ngôn ngữ và giao diện sáng / tối một lần, áp
 |---|---|
 | Repo | `plexo-main-ui`, `plexo-caro-game-ui` (mọi FE mới cũng phải theo) |
 | Chi tiết kỹ thuật | [`architecture.md` → Frontend](../architecture.md#14-frontend-nextjs) |
+| Giao diện | Nút ngôn ngữ / giao diện trên header của mọi [prototype](../prototypes/README.md) |
 
 ## 1. Quy tắc
 

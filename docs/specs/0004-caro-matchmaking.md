@@ -6,6 +6,7 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, ghép ng�
 |---|---|
 | Repo | `plexo-caro-game-service` (ghép trận, WebSocket), `plexo-caro-game-ui` (sảnh, hộp thoại chờ) |
 | Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
+| Giao diện | Prototype: [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html) (hàng chờ, phòng) |
 | Điều kiện | Đã đăng nhập ([Tài khoản và phiên](0001-account-and-session.md)) |
 
 ## 1. Thuật ngữ

@@ -6,6 +6,7 @@
 |---|---|
 | Repo | `plexo-admin-service` (nguồn sự thật của User và phiên), `plexo-main-ui` (form đăng nhập / đăng ký), mọi FE và service khác (dùng phiên) |
 | Chi tiết kỹ thuật | [`architecture.md` → Xác thực](../architecture.md#4-xác-thực-và-đăng-nhập-liên-ứng-dụng), [`plexo-admin-service`](../repositories/plexo-admin-service.md) |
+| Giao diện | Prototype: [Đăng nhập](../prototypes/0001-account-and-session/login.html), [Đăng ký](../prototypes/0001-account-and-session/register.html) |
 
 ## 1. Thuật ngữ
 

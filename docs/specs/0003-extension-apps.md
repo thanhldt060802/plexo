@@ -6,6 +6,7 @@ Trang chủ của `plexo-main-ui` liệt kê các ứng dụng trong hệ sinh t
 |---|---|
 | Repo | `plexo-admin-service` (lưu và quản lý), `plexo-main-ui` (hiển thị) |
 | Chi tiết kỹ thuật | [`plexo-admin-service`](../repositories/plexo-admin-service.md), [`plexo-main-ui`](../repositories/plexo-main-ui.md) |
+| Giao diện | Prototype: [Trang chủ](../prototypes/0003-extension-apps/home.html) |
 
 ## 1. Thuật ngữ
 

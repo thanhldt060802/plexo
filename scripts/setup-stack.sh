@@ -5,15 +5,16 @@
 #   bash scripts/setup-stack.sh dev|prod     # server: bản clone /srv/plexo/<env>
 #   bash scripts/setup-stack.sh local        # máy dev: mọi repo trong src/ (BE: config/config.json, FE: .env)
 #
-# 1. File lưu scripts/.secrets/<env>.env (không commit) — nguồn duy nhất của giá trị secret, khóa = tên placeholder
-#    (khai báo trong scripts/placeholders.reqvar, loại gen / gen:<n> / input) mà các file mẫu đang dùng: khóa đã có
-#    giữ giá trị, khóa mới thì sinh (gen) hoặc tạo rỗng chờ người dùng nhập (input), khóa không còn dùng thì bỏ.
+# 1. Đọc scripts/placeholders.reqvar: các secret của <env> (<tên> <loại gen / gen:<n> / input> [<môi trường>]).
+# 2. Cập nhật file lưu scripts/.secrets/<env>.env (không commit, nguồn duy nhất của giá trị secret): khóa đã có giữ
+#    giá trị, khóa mới thì sinh (gen) hoặc tạo rỗng chờ người dùng nhập (input), khóa không còn khai báo thì bỏ.
 #    In ra các khóa thêm / bỏ kèm giá trị.
-# 2. Xóa rồi tạo lại mọi file cấu hình từ file mẫu + file lưu (sửa tay trong file sinh ra bị mất):
+# 3. Xóa rồi tạo lại mọi file từ file mẫu *.example: chuỗi "{<tên>}" có trong file lưu được thay bằng giá trị,
+#    chuỗi "{…}" khác giữ nguyên (sửa tay trong file sinh ra bị mất):
 #      <tầng>/.env.<env>.example → <tầng>/.env   (tầng: infrastructure, service, ui; local chỉ infrastructure)
 #      service/<repo>/config/config.json.<env>.example → config.json
 #      local: src/<repo>/config/config.json.example → config.json (BE), src/<repo>/.env.example → .env (FE)
-# 3. Xóa rồi tạo lại file tài khoản hạ tầng: infrastructure/redis/users.acl, infrastructure/postgres/init-database-with-account.sql.
+#      infrastructure/redis/users.acl.example, infrastructure/postgres/init-database-with-account.sql.example
 # 4. Secret input còn rỗng → cảnh báo nhập vào file lưu rồi chạy lại; in các bước tiếp theo (chỉ chạy khi hết cảnh báo).
 # Tạo tài khoản trong Postgres / Redis là việc của infrastructure/postgres/setup.sh, infrastructure/redis/setup.sh.
 #
@@ -38,16 +39,11 @@ if [ "$ENV" = local ]; then
   echo "Repo trong src/: $(printf '%s\n' "${CONFIGS[@]}" | sed -E 's#.*/src/([^/]+)/.*#\1#' | sort -u | paste -sd' ')"
 fi
 
-# ── 1–2. File lưu secret + file cấu hình (exit 10: còn secret input rỗng, file vẫn đã sinh đủ) ──
+# ── reqvar → file lưu secret → sinh mọi file từ file mẫu (exit 10: còn secret input rỗng, file vẫn đã sinh đủ) ──
 PENDING=""
 python3 scripts/lib/setup-config.py "$ENV" "${CONFIGS[@]}" || { rc=$?; [ $rc -eq 10 ] || exit $rc; PENDING=1; }
 
-# ── 3. File tài khoản hạ tầng ──
-# users.acl: 644 — container Redis (user khác) đọc file mount vào. .sql: 600 — chứa mật khẩu, setup.sh đưa vào psql qua stdin.
-python3 scripts/lib/fill-placeholders.py "$ENV" 644 infrastructure/redis/users.acl.example
-python3 scripts/lib/fill-placeholders.py "$ENV" 600 infrastructure/postgres/init-database-with-account.sql.example
-
-# ── 4. Bước tiếp theo ──
+# ── Bước tiếp theo ──
 echo
 if [ -n "$PENDING" ]; then
   echo "Tiếp theo — CHỈ chạy sau khi đã nhập đủ secret ở cảnh báo trên và chạy lại setup-stack (từ gốc repo plexo):"

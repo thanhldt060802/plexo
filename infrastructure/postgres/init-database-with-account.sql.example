@@ -5,7 +5,7 @@
 -- Chạy lại bao nhiêu lần cũng được: user / database đã có thì bỏ qua — không đổi mật khẩu, không xóa.
 -- Thêm service có database: copy một khối, đổi tên user (user_plexo_<service>), database (plexo_<service>) và placeholder
 -- mật khẩu — trùng database.username / database.name / database.password trong config.json.<env>.example của service;
--- placeholder khai báo trong scripts/placeholders.reqvar. Trong mỗi khối: tạo user TRƯỚC, database (OWNER user) SAU.
+-- placeholder khai báo trong scripts/placeholders.reqvar (không khai báo thì giữ nguyên chữ — mật khẩu sai). Trong mỗi khối: tạo user TRƯỚC, database (OWNER user) SAU.
 -- Giữ đúng dạng hai dòng "CREATE ROLE <user> LOGIN PASSWORD '{<placeholder>}';" và "CREATE DATABASE <database> OWNER <user>;"
 -- — setup.sh đọc chúng để kiểm tra đăng nhập.
 -- User đăng nhập ứng dụng (player1, player2…) không tạo ở đây: plexo-admin-service seed lúc khởi động (seed.dev_users).

@@ -132,8 +132,8 @@ bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh
 
 Mỗi lần chạy, `setup-stack.sh`:
 
-1. Cập nhật file lưu `scripts/.secrets/<env>.env` theo các placeholder mà file mẫu đang dùng: khóa đã có **giữ giá trị**; khóa mới thì sinh (loại `gen`) hoặc tạo **rỗng** chờ nhập (loại `input`); khóa không còn dùng thì **bỏ**. In ra các khóa thêm (`+ tên=giá trị`) / bỏ (`- tên=giá trị cũ`) — lần đầu là toàn bộ secret; không có gì thì `không thay đổi`.
-2. Xóa rồi tạo lại mọi file cấu hình (mục 1) và file tài khoản hạ tầng (mục 2) từ file mẫu + file lưu; không in đường dẫn file.
+1. Đọc `scripts/placeholders.reqvar` (mục 4) rồi cập nhật file lưu `scripts/.secrets/<env>.env` theo các secret của môi trường đó: khóa đã có **giữ giá trị**; khóa mới thì sinh (loại `gen`) hoặc tạo **rỗng** chờ nhập (loại `input`); khóa không còn khai báo thì **bỏ**. In ra các khóa thêm (`+ tên=giá trị`) / bỏ (`- tên=giá trị cũ`) — lần đầu là toàn bộ secret; không có gì thì `không thay đổi`.
+2. Xóa rồi tạo lại mọi file cấu hình (mục 1) và file tài khoản hạ tầng (mục 2) từ file mẫu: placeholder `{<tên>}` có trong file lưu được thay bằng giá trị, còn lại giữ nguyên; không in đường dẫn file.
 3. Secret `input` còn rỗng → cảnh báo **nhập giá trị vào chính file lưu** rồi chạy lại `setup-stack.sh`.
 4. In các bước tiếp theo như khối lệnh trên (local: chỉ Postgres / Redis, rồi `go run` / `pnpm dev`) — còn cảnh báo thì kèm ghi chú **chỉ chạy sau khi đã xử lý hết cảnh báo**.
 
@@ -168,25 +168,23 @@ File mẫu là **nguồn sự thật** về tài khoản hạ tầng: thêm user
 - `bash infrastructure/redis/setup.sh <env>` — restart redis để nạp `users.acl` (mỗi lần chạy; dữ liệu giữ nhờ AOF), rồi thử `AUTH` từng ACL user.
 - Hai script dừng nếu env không khớp `STACK_NAME` trong `infrastructure/.env` (một bản clone = một môi trường) hoặc container chưa chạy.
 
-**4. Placeholder và file lưu secret.** Secret trong file mẫu `.env` / `config.json` ghi dạng `{<tên>}` (chiếm **nguyên** giá trị; trong file mẫu tài khoản hạ tầng thì nằm trong dòng), và mọi tên phải khai báo trong `scripts/placeholders.reqvar` — mỗi dòng `<tên> <loại>`:
+**4. Khai báo secret và file lưu.** Mọi secret khai báo trong `scripts/placeholders.reqvar` — mỗi dòng `<tên> <loại> [<môi trường>]`:
 
 ```
-shared.service.redis.user_plexo.password                                gen
-private.infrastructure.cloudflare.tunnel_token                          input
-private.service.plexo-admin-service.seed.dev_users.0.password           gen:8
+private.infrastructure.postgres.password                         gen
+private.infrastructure.cloudflare.tunnel_token                   input   dev,prod
+private.service.plexo-admin-service.seed.dev_users.0.password    gen:8   local,dev
 ```
 
-- **Tên**: `<phạm vi>.<tầng>.<chủ sở hữu>.<đường dẫn>`.
-  - Phạm vi `shared` — nhiều nơi dùng chung **một** giá trị (ví dụ mật khẩu Redis `user_plexo` của mọi service); `private` — chỉ một chủ sở hữu.
-  - Tầng = thư mục trong repo `plexo`: `infrastructure`, `service`, `ui`. `private.service.<repo>.*` chỉ được dùng trong config của `<repo>`; placeholder tầng nào chỉ dùng trong file của tầng đó.
-  - Mật khẩu khối `database` / `redis`: tên kết thúc bằng `.<username>.password` (ví dụ `private.service.plexo-admin-service.database.user_plexo_admin.password`).
-- **Loại**: `gen` sinh ngẫu nhiên 24 byte (hex); `gen:<n>` sinh `n` byte (mật khẩu seed ngắn cho dễ gõ); `input` người dùng tự nhập vào file lưu, không bao giờ tự sinh (còn rỗng thì script cảnh báo). File mẫu tài khoản hạ tầng chỉ dùng secret `gen`.
-- Chuỗi `{…}` không có trong danh sách được giữ nguyên (giá trị thật như `"{abc}"` không bị thay). Chuỗi bắt đầu bằng `{shared.` / `{private.` mà không khai báo → lỗi (thường là gõ nhầm). Tên khai báo mà không file mẫu nào dùng thì không có trong file lưu.
+- **Tên**: `<phạm vi>.<tầng>.<…>` — phạm vi `shared` (nhiều nơi dùng chung **một** giá trị, ví dụ mật khẩu Redis `user_plexo`) hoặc `private` (một chủ sở hữu); tầng `infrastructure` / `service` / `ui`. Đây là quy ước để biết secret dùng ở đâu, phạm vi thế nào — script chỉ kiểm tra định dạng, không kiểm tra nơi dùng. Quy ước thêm: `private.service.<repo>.*` cho secret của một service, mật khẩu khối `database` / `redis` kết thúc bằng `.<username>.password`.
+- **Loại**: `gen` sinh ngẫu nhiên 24 byte (hex); `gen:<n>` sinh `n` byte (mật khẩu seed ngắn cho dễ gõ); `input` người dùng tự nhập vào file lưu, không bao giờ tự sinh (còn rỗng thì script cảnh báo).
+- **Môi trường**: `local`, `dev`, `prod` phân cách dấu phẩy; bỏ trống = mọi môi trường. Secret không thuộc môi trường đang chạy thì không có trong file lưu của môi trường đó (local không có token tunnel, prod không có mật khẩu seed).
 
-File lưu `scripts/.secrets/<env>.env` (quyền `600`, không commit) giữ giá trị đã điền, **khóa là tên placeholder**:
+File lưu `scripts/.secrets/<env>.env` (quyền `600`, không commit), **khóa là tên secret**:
 
-- Là **nguồn duy nhất** của giá trị secret: file cấu hình chỉ là bản sinh ra. Sửa secret (kể cả `input`) là sửa ở đây rồi chạy lại script. Đổi mật khẩu ở đây **không** đổi mật khẩu của tài khoản đã có trong Postgres / Redis (`setup.sh` không sửa tài khoản đã có, sẽ báo không đăng nhập được).
-- Khóa chỉ gồm các placeholder file mẫu đang dùng (kể cả file mẫu tài khoản hạ tầng). **Đổi tên placeholder** = bỏ khóa cũ + thêm khóa mới với giá trị **mới**: muốn giữ giá trị cũ (ví dụ mật khẩu của tài khoản đã có) thì chép giá trị cũ (được in ở dòng `- …`) vào khóa mới trong file lưu rồi chạy lại.
+- Là **nguồn duy nhất** của giá trị secret; khóa = đúng các secret của môi trường đó trong `placeholders.reqvar` — **không phụ thuộc file mẫu**. Sửa secret (kể cả `input`) là sửa ở đây rồi chạy lại script. Đổi mật khẩu ở đây **không** đổi mật khẩu của tài khoản đã có trong Postgres / Redis (`setup.sh` không sửa tài khoản đã có, sẽ báo không đăng nhập được).
+- **Sinh file từ file mẫu**: chuỗi `{<tên>}` ở bất kỳ đâu trong file mẫu (`.env`, `config.json`, `users.acl.example`, `.sql.example`) mà **có trong file lưu** được thay bằng giá trị; chuỗi `{…}` khác — kể cả `{private.…}` không khai báo — **giữ nguyên** (dùng được làm giá trị thật).
+- **Đổi tên / bỏ secret** trong `placeholders.reqvar` = bỏ khóa cũ (in `- tên=giá trị cũ`) + thêm khóa mới với giá trị **mới**: muốn giữ giá trị cũ (ví dụ mật khẩu của tài khoản đã có) thì chép giá trị cũ vào khóa mới trong file lưu rồi chạy lại. File mẫu còn dùng tên đã bỏ thì chuỗi `{tên}` được giữ nguyên trong file sinh ra.
 - **Cập nhật config theo file mẫu mới** (thêm / bớt khối, đổi giá trị): `git pull` rồi chạy lại script — mọi file tự sinh lại, secret cũ giữ nguyên, secret mới được sinh; rồi `docker compose up -d` lại tầng có file đổi (`config.json` của BE: restart service).
 - **Sao lưu file lưu cùng dữ liệu stack**: mất cả file lưu lẫn `.env` / config thì không khôi phục được mật khẩu của tài khoản đã có.
 

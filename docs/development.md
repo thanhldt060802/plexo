@@ -52,7 +52,7 @@ Script lấy mọi repo trong `src/`: BE có `config/config.json.example`, FE c�
 Script chỉ sinh file, không chạy gì; lần nào chạy cũng như lần đầu — sinh lại mọi file từ file mẫu với secret trong `scripts/.secrets/local.env`, in secret thêm / bỏ (sửa tay trong file sinh ra bị ghi đè — muốn đổi lâu dài thì sửa file mẫu):
 
 - `infrastructure/.env` từ `infrastructure/.env.local.example` (`STACK_NAME=plexo-local`, port 5432 / 6379);
-- `config/config.json` của từng repo BE từ `config.json.example` (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env`, giữ nguyên qua các lần chạy;
+- `config/config.json` của từng repo BE từ `config.json.example` (placeholder `{…}` khai báo trong `scripts/placeholders.reqvar` cho `local` được điền secret — cùng tên placeholder với file mẫu trên server; Redis dùng chung user `user_plexo`); secret lưu ở `scripts/.secrets/local.env`, giữ nguyên qua các lần chạy;
 - `.env` của từng repo FE từ `.env.example` (cùng quy tắc; hiện không có secret, chỉ URL BE local và tên cookie);
 - sinh lại file tài khoản hạ tầng từ file mẫu: `infrastructure/redis/users.acl`, `infrastructure/postgres/init-database-with-account.sql`.
 

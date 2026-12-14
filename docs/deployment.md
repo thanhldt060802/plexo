@@ -19,27 +19,38 @@ Push `main` không build image (chỉ thông báo commit). Pull request vào `ma
 
 Domain `thanhldt.site` mua ở TENTEN (vẫn đăng ký ở TENTEN); chỉ phần DNS chuyển sang Cloudflare để dùng Cloudflare Tunnel (server không cần IP công khai / mở port, HTTPS do Cloudflare cấp). Làm **một lần cho cả domain**, trước mọi bước tạo tunnel.
 
-**a. Thêm domain vào Cloudflare**
+Dashboard Cloudflare có **hai cấp menu** — dễ nhầm, mỗi bước dưới đây ghi rõ cấp nào:
 
-1. Cloudflare dashboard → **Domains → Overview → Add domain** → **Connect a domain** (không chọn *Transfer a domain* — chuyển nơi đăng ký, có phí; trang *Domains → Registrations* chỉ dành cho domain mua tại Cloudflare nên trống là đúng).
-2. Nhập `thanhldt.site`; phần *AI search / training / agents* để mặc định (chỉ ảnh hưởng bot, đổi sau được); *Import DNS records*: **Automatic** → **Continue** → gói **Free**.
-3. *Review your DNS records*: Cloudflare quét bản ghi đang có ở TENTEN. Domain không dùng cho gì khác nên không có bản ghi, bỏ qua các gợi ý thêm MX / `www` / bản ghi gốc, **không thêm bản ghi tay** (bản ghi của Plexo do tunnel tự tạo) → **Continue to activation**.
-4. Cloudflare cấp **2 nameserver** riêng cho tài khoản, hiện tại là `nola.ns.cloudflare.com` và `tim.ns.cloudflare.com` (xem lại ở *Domains → thanhldt.site → DNS → Records*, phần *Cloudflare Nameservers*). Mục *Make sure DNSSEC is off*: kiểm tra `dig +short DS thanhldt.site` — không trả gì là DNSSEC đang tắt.
+| Cấp | Nhận biết | Menu trái | Dùng cho |
+|---|---|---|---|
+| **Tài khoản** (màn hình chính khi vào dashboard) | Thanh trên chỉ có *Default account* | Account home, **Domains** (Overview / Registrations / Transfers), Compute, **Networking** (Tunnels…), Zero Trust… | Thêm domain (a), tunnel + route (mục 2) |
+| **Domain** (bấm vào `thanhldt.site`) | Thanh trên có `thanhldt.site` *free*; đầu menu có **Back to Domains** | Overview, DNS, **SSL/TLS**, Security, Network, Rules… | Trạng thái Active (b.4), SSL (c), bản ghi DNS |
+
+Từ cấp domain về cấp tài khoản: **Back to Domains**. Mục *Network* ở cấp domain là cài đặt mạng của domain, **không** phải nơi tạo tunnel.
+
+**a. Thêm domain vào Cloudflare** (cấp tài khoản)
+
+1. **Domains → Overview → Add domain** → **Connect an existing domain** (không chọn *Buy a new domain* / *Transfer a domain* — chuyển nơi đăng ký, có phí; *Domains → Registrations* chỉ dành cho domain mua tại Cloudflare nên trống là đúng).
+2. *Connect your domain*: nhập `thanhldt.site`; *Additional configuration* (Search / Training / Agents = *Allow (do not block)*, *Personal Agents*, công tắc *Enable Bot Preference Sync* và *Share site and page insights*) để mặc định — chỉ ảnh hưởng bot, đổi sau được; *Import DNS records*: **Automatic** → **Continue**.
+3. *Select a plan for thanhldt.site*: bấm **Select plan ở cột Free ($0)** — nút xanh nổi bật là của **Pro ($25/tháng)**, đừng bấm nhầm.
+4. *Review your DNS records*: domain không dùng cho gì khác nên *0 DNS records in this zone*; bỏ qua 3 gợi ý (MX, `www`, bản ghi gốc), **không thêm bản ghi tay** (bản ghi của Plexo do route tunnel tự tạo) → **Continue to activation** → hộp *Add records later* → **Confirm** (zone Active nhờ nameserver, không cần bản ghi).
+5. *Update your nameservers to activate Cloudflare*: Cloudflare cấp **2 nameserver** riêng cho tài khoản — hiện tại `nola.ns.cloudflare.com` và `tim.ns.cloudflare.com` (thêm lại domain sau khi xóa vẫn được cấp đúng cặp này; xem lại ở cấp domain → **DNS → Settings** → *Cloudflare Nameservers*). Mục *Delete your other nameservers* liệt kê NS đang có ở TENTEN. *Make sure DNSSEC is off*: `dig +short DS thanhldt.site` không trả gì là tắt. *Only allow Cloudflare IP addresses at your origin*: bỏ qua — server không mở port, mọi traffic đi qua tunnel. Để tab mở, sang TENTEN (b) rồi quay lại bấm **I updated my nameservers**.
 
 **b. Đổi nameserver ở TENTEN**
 
-1. `id.tenten.vn` → danh sách tên miền → biểu tượng bánh răng (*Thao tác*) của `thanhldt.site` → **Cài đặt NS** (không phải *Cài đặt DNS* — mục đó sửa bản ghi trên máy chủ DNS của TENTEN).
-2. Trong hộp *Cập nhật thông tin nameserver*: NS1 = `nola.ns.cloudflare.com`, NS2 = `tim.ns.cloudflare.com`, **xóa trống NS3** (thay cho `ns-a1/a2/a3.tenten.vn`) → **Cập nhật**. Không bấm các nút *Cập nhật* màu xanh ở danh sách phía trên (chúng đặt NS về TENTEN / dịch vụ khác). Nếu TENTEN chặn vì tài khoản chưa **eKYC** thì xác thực trước.
-3. Kiểm tra registry `.site` đã nhận NS mới (thường vài phút đến vài giờ):
+1. `id.tenten.vn` → menu trái **Quản lý dịch vụ → Tên miền** → bánh răng ở cột *Thao tác* của `thanhldt.site` → **Cài đặt NS** (không phải *Cài đặt DNS* — mục đó sửa bản ghi trên máy chủ DNS của TENTEN).
+2. Hộp *Cập nhật thông tin nameserver* (mặc định 2 ô NS1 / NS2, nút *THÊM NS* thêm ô, tối đa 13): NS1 = `nola.ns.cloudflare.com`, NS2 = `tim.ns.cloudflare.com`, không có ô thừa (NS mặc định trước đó của TENTEN là `tenten.ns1.vn` / `tenten.ns2.vn`) → nút cam **CẬP NHẬT**. Không bấm các nút *Cập nhật* màu xanh ở danh sách phía trên (chúng đặt NS về TENTEN / dịch vụ khác). Nếu TENTEN chặn vì tài khoản chưa **eKYC** thì xác thực trước.
+3. Kiểm tra registry `.site` đã nhận NS mới (lần gần nhất: vài phút):
    ```bash
    dig NS thanhldt.site @ns01.trs-dns.com +norecurse +noall +authority
    ```
-4. Cloudflare → *Domains → thanhldt.site → Overview* → **Check nameservers now**; chờ trạng thái **Active** (Cloudflare gửi email). Khi zone còn *Pending*, Cloudflare chưa proxy nên host của tunnel chưa truy cập được dù đã có bản ghi. Nút này chỉ hiện khi zone còn *Pending*; zone đã Active (Overview ghi *Your website or app is now behind Cloudflare*, *DNS Setup: Full*) thì bỏ qua.
+4. Cloudflare → **I updated my nameservers** → cấp domain → **Overview**: trong lúc chờ hiện *Waiting for your registrar to propagate your new nameservers* (nút **Check nameservers now**); khi xong đổi thành **Your domain is now protected by Cloudflare** (*DNS Setup: Full*, Cloudflare gửi email) — lần gần nhất ~10 phút sau khi đổi NS. Khi zone còn chờ, Cloudflare chưa proxy nên host của tunnel chưa truy cập được dù đã có bản ghi.
 
-**c. Cấu hình SSL** (cả domain — đã làm thì môi trường sau không cần làm lại):
+**c. Cấu hình SSL** (cấp domain; cả domain — đã làm thì môi trường sau không cần làm lại):
 
-- **SSL/TLS → Overview → Configure**: để mặc định **Automatic SSL/TLS (recommended)** (hiện *Currently running: Full*) hoặc chọn **Full**. Với tunnel, chế độ này gần như không ảnh hưởng: đoạn Cloudflare ↔ server do `cloudflared` mã hóa, giao thức tới origin là Service URL của route (`http://traefik:80`).
-- **SSL/TLS → Edge Certificates → Always Use HTTPS**: bật (mặc định **tắt**) — truy cập `http://` được chuyển sang `https://`. Áp dụng cho mọi host của domain.
+- **SSL/TLS → Overview** phải ghi *Current encryption mode: Full*. Nút **Configure** mở *Encryption mode and origin connection settings*: để mặc định **Automatic SSL/TLS (recommended)** (*Currently running: Full*) hoặc chọn **Full**; không đổi gì thì không bấm *Save*. Với tunnel, chế độ này gần như không ảnh hưởng: đoạn Cloudflare ↔ server do `cloudflared` mã hóa, giao thức tới origin là Service URL của route (`http://traefik:80`).
+- **SSL/TLS → Edge Certificates**: chứng chỉ *Universal* `*.thanhldt.site, thanhldt.site` trạng thái **Active** (*Managed* — Cloudflare tự gia hạn, ngày *Expires on* chỉ là hạn của bản hiện tại). **Always Use HTTPS** phải **bật** (kiểm tra — domain thêm lại có thể giữ cài đặt cũ; chưa bật thì bật) — truy cập `http://` được chuyển sang `https://`, áp dụng cho mọi host của domain. Các mục khác (HSTS, Minimum TLS, Total TLS, ACM…) để nguyên.
+- HTTPS chỉ ngừng khi domain hết hạn ở TENTEN (đang **tắt** tự động gia hạn — tự gia hạn trước *Ngày hết hạn*) hoặc nameserver không còn trỏ về Cloudflare.
 
 > Máy trong LAN vẫn phân giải sai sau khi domain đã Active (ví dụ ra IP lạ / IPv6 `fd..`) là do cache DNS cũ: `resolvectl flush-caches`, hoặc chờ cache router hết hạn. Kiểm tra DNS công khai: `dig +short plexo-dev.thanhldt.site @1.1.1.1` (phải ra IP Cloudflare).
 
@@ -47,10 +58,10 @@ Domain `thanhldt.site` mua ở TENTEN (vẫn đăng ký ở TENTEN); chỉ phầ
 
 Token của tunnel phải điền trước khi bật hạ tầng (cloudflared cần nó), còn route chỉ thêm được sau khi tunnel đã kết nối — nên làm xen kẽ Cloudflare ↔ server theo thứ tự (ví dụ prod; dev thay `prod` bằng `dev`):
 
-1. **Cloudflare — tạo tunnel, lấy token**: **Networking → Tunnels → Create Tunnel**, đặt tên `plexo-prod`; ở bước cài connector chọn **Docker**, chỉ **copy token** (chuỗi `eyJ...` sau `--token`), **không** chạy lệnh `docker run` (container `cloudflared` của stack sẽ chạy nó). Nút *Continue* lúc này còn khóa — để tab mở, hoặc *Cancel* rồi quay lại sau (tunnel vẫn được giữ).
+1. **Cloudflare — tạo tunnel, lấy token** (cấp tài khoản; đang ở cấp domain thì **Back to Domains** trước): **Networking → Tunnels → Create Tunnel**, *Tunnel name* `plexo-prod` → **Create Tunnel**. Trang hiện *Tunnel ID*, *Operating System* → chọn **Docker**, ô *Run tunnel with Docker* và *Connection Status: No connection detected yet*. Nút copy cạnh ô lệnh copy **cả lệnh** `docker run …` — dán ra chỗ tạm (không phải chat / file trong repo), lấy phần sau `--token ` (chuỗi `eyJ...` tới hết dòng); **không** chạy lệnh `docker run` (container `cloudflared` của stack sẽ chạy nó). Nút *Continue* lúc này còn khóa — để tab mở, hoặc *Cancel* rồi quay lại sau (tunnel vẫn được giữ, mở lại trong *Networking → Tunnels*).
 2. **Server — clone + `setup-stack.sh`** (mục 5): `bash scripts/setup-stack.sh prod` lần đầu cảnh báo *Cần nhập giá trị cho secret input* → dán token vào dòng `private.infrastructure.cloudflare.tunnel_token=` của `scripts/.secrets/prod.env` rồi chạy lại (script lưu token vào `scripts/.secrets/prod.env`).
-3. **Server — bật hạ tầng** + tài khoản Postgres / Redis theo các bước script in ra (mục 5) → `cloudflared` kết nối, tunnel **Healthy**, nút *Continue* mở.
-4. **Cloudflare — thêm route**: mở tunnel → **Routes → Add route → Published application** (Cloudflare tự tạo bản ghi DNS); Service URL phải có scheme:
+3. **Server — bật hạ tầng** + tài khoản Postgres / Redis theo các bước script in ra (mục 5) → `cloudflared` kết nối: *Connection Status* báo **Tunnel connected successfully**, nút **Continue** mở.
+4. **Cloudflare — thêm route**: **Continue** dẫn thẳng tới bước thêm route; hoặc *Networking → Tunnels* → mở tunnel (tab **Overview / Routes / Live logs**) → **Routes → Add route → Published application** (Cloudflare tự tạo bản ghi DNS). Tab *Routes* hiện sơ đồ và bảng *Order / Destination / Type / Service*. Service URL phải có scheme:
 
 | Tunnel | Subdomain | Domain | Path | Service URL | Full hostname |
 |---|---|---|---|---|---|
@@ -64,7 +75,7 @@ Prod **không** có hậu tố môi trường (`plexo`, không phải `plexo-pro
 `traefik` là tên service trong network của stack — cloudflared của stack nào chỉ thấy Traefik của stack đó. WebSocket (`wss://`) đi qua tunnel không cần cấu hình thêm.
 
 - Domain phải đã được thêm vào Cloudflare (bước 1) **trước khi** thêm route: route tạo khi chưa có domain vẫn lưu được nhưng không có bản ghi DNS — xóa route rồi thêm lại; khi thêm đúng, Cloudflare báo *DNS record created* (CNAME `<host>` → `<tunnel-id>.cfargotunnel.com`, Proxied).
-- **Kiểm tra** (sau bước 4): `https://plexo[-dev].thanhldt.site` và `https://api-plexo[-dev].thanhldt.site` trả **404 page not found** (của Traefik, khi chưa deploy service) là tunnel đã thông. Sau đó mới chạy `service/` rồi `ui/` (mục 5, *Phát hành*).
+- **Kiểm tra** (sau bước 4): `https://plexo[-dev].thanhldt.site` và `https://api-plexo[-dev].thanhldt.site` trả **404 page not found** (của Traefik, khi chưa deploy service) là tunnel đã thông. Sau đó mới chạy `service/` rồi `ui/` (mục 5, *Phát hành*); khi đã chạy: `curl -s -o /dev/null -w '%{http_code}\n' https://plexo[-dev].thanhldt.site` ra `307` (FE chuyển hướng), API gốc `/` vẫn `404` (không có route) là bình thường.
 
 ### 3. GitHub: secrets và variables
 

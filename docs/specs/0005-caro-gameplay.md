@@ -1,0 +1,123 @@
+# Caro: diễn biến trận đấu
+
+Từ lúc trận bắt đầu tới khi kết thúc: hai bên trao đổi message gì, lượt đi diễn ra thế nào, khi nào thắng / thua / hòa, và chuyện gì xảy ra khi mất kết nối. Cách bắt đầu trận: [Caro: vào trận](0004-caro-matchmaking.md).
+
+| | |
+|---|---|
+| Repo | `plexo-caro-game-service` (engine trận, luật, bot, hẹn giờ), `plexo-caro-game-ui` (màn chơi `/games/caro/play/<match_uuid>`) |
+| Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
+
+## 1. Thuật ngữ
+
+- **Chế độ**: `pvp` (hai người) hoặc `bot` (người với máy).
+- **Quân**: `X` luôn đi trước, `O` đi sau. `you` = quân của người đang xem.
+- **Nước đi**: đặt một quân vào ô `(x, y)` trống — `x` là cột, `y` là hàng, tính từ 0.
+- **`seq`**: số thứ tự nước đi trong trận, bắt đầu từ 1.
+- **Hạn lượt** (`turn_deadline`): thời điểm người đang tới lượt phải đi xong.
+
+## 2. Luật
+
+Cấu hình theo môi trường (`game` trong `config.json` của service); giá trị hiện tại:
+
+| Luật | Giá trị |
+|---|---|
+| Bàn cờ | 15 × 15 (`board_size`) |
+| Thắng | Có **≥ 5** quân cùng loại liên tiếp (`win_length`) theo hàng ngang, dọc hoặc chéo — dài hơn 5 vẫn thắng |
+| Chặn hai đầu | **Tắt** (`block_both_ends`). Bật thì chuỗi bị quân đối thủ chặn cả hai đầu không tính thắng (mép bàn không tính là bị chặn) |
+| Hòa | Bàn kín mà không ai thắng |
+| Thời gian mỗi lượt | **30 giây** (`turn_timeout`) — hết giờ thì người đang tới lượt **thua** |
+
+### Lượt đi
+
+- Chỉ người tới lượt mới được đi; ô phải nằm trong bàn và còn trống.
+- Client gửi `seq` = **số nước đã đi + 1**. Sai `seq` (gửi trùng, bấm hai lần, trạng thái trên máy đã cũ) → `MATCH_STALE_STATE`, client gửi `match.sync` để lấy lại trạng thái rồi đi lại.
+- Mỗi nước đi server kiểm tra lại phiên đăng nhập (đã đăng xuất thì không đi được nữa, kết nối bị đóng mã `4401`).
+- Nước hợp lệ → server báo `match.moved` cho **cả hai bên** (mọi tab), kèm lượt tiếp theo và hạn lượt mới. Nước tạo chuỗi thắng / làm kín bàn → trận kết thúc ngay.
+- Đồng hồ chạy **phía server**; client chỉ hiển thị đếm ngược theo `turn_deadline`.
+
+### Chơi với máy
+
+- Người chơi cầm X. Máy đi **ngay sau** nước của người chơi, trong cùng lần xử lý: người chơi nhận **2** `match.moved` liên tiếp (nước của mình, rồi nước của máy).
+- Lượt của máy không tính giờ; lượt người chơi vẫn 30 giây.
+- Máy mức `normal` (heuristic): thắng ngay nếu được → chặn nước thắng ngay của đối thủ → chọn ô có điểm tấn công / phòng thủ cao nhất (ưu tiên tấn công khi bằng điểm). Cùng thế cờ luôn ra cùng nước đi.
+
+### Kết thúc
+
+| `end_reason` | Khi nào | `result` |
+|---|---|---|
+| `five_in_row` | Một bên tạo chuỗi thắng | Bên đó thắng (`x_win` / `o_win`), kèm `winning_line` (các ô của chuỗi) |
+| `timeout` | Người tới lượt hết 30 giây | Bên còn lại thắng |
+| `resign` | Một bên gửi `match.resign` (bất kể lượt ai) | Bên còn lại thắng |
+| `board_full` | Bàn kín, không ai thắng | `draw` |
+
+- Kết thúc → cả hai nhận `match.ended`; màn chơi hiện hộp thoại kết quả (ván mới / xem lại / về sảnh).
+- Trận đã kết thúc được lưu vào lịch sử ([Caro: lịch sử và thống kê](0006-caro-history-and-stats.md)); không đi / đầu hàng được nữa (`MATCH_ALREADY_ENDED`).
+
+## 3. Mất kết nối, kết nối lại, restart
+
+- **Đối thủ mất kết nối** (đóng hết tab / mất mạng) trong trận `pvp`: bên kia nhận `opponent.disconnected` và thấy thông báo; **đồng hồ vẫn chạy** — không quay lại kịp thì thua do hết giờ. Quay lại → `opponent.reconnected`.
+- **Mình mất kết nối**: FE tự kết nối lại (chờ 1s, 2s, 4s… tối đa 10s), nhận `session.ready` có `active_match_uuid` rồi gửi `match.sync` → `match.state` (toàn bộ trạng thái) và chơi tiếp. Trong lúc mất kết nối màn chơi hiện "đang kết nối lại".
+- Mở trận dở từ sảnh (nút tiếp tục) hoặc tải lại trang: cũng đồng bộ bằng `match.sync`.
+- **Service restart**: trận đang chơi nằm trong Redis nên không mất; khi khởi động service đặt lại hẹn giờ lượt, người chơi kết nối lại và chơi tiếp. Hạn lượt đã qua trong lúc restart → xử thua ngay khi service chạy lại.
+- Lưu trận kết thúc vào DB bị lỗi: người chơi vẫn thấy trận kết thúc bình thường; service giữ trạng thái và thử lưu lại khi khởi động.
+- Trận không có thay đổi nào trong 2 giờ (`state_ttl`) bị dọn khỏi Redis — thực tế không xảy ra vì lượt người chơi luôn có hạn 30 giây.
+
+## 4. Luồng
+
+```mermaid
+sequenceDiagram
+  actor A as A (X)
+  participant S as plexo-caro-game-service
+  actor B as B (O)
+  S-->>A: match.started {you: X, turn: X, turn_deadline}
+  S-->>B: match.started {you: O, turn: X, turn_deadline}
+  A->>S: match.move {seq: 1, x: 7, y: 7}
+  S-->>A: match.moved {seq: 1, symbol: X, next_turn: O, turn_deadline}
+  S-->>B: match.moved {seq: 1, ...}
+  B->>S: match.move {seq: 1, x: 8, y: 8}
+  S-->>B: error MATCH_STALE_STATE
+  B->>S: match.sync → nhận match.state, đi lại với seq: 2
+  Note over A,B: ... tới khi A có 5 quân liên tiếp
+  A->>S: match.move {seq: 9, ...}
+  S-->>A: match.moved {seq: 9, next_turn: ""}
+  S-->>A: match.ended {result: x_win, reason: five_in_row, winning_line}
+  S-->>B: match.moved + match.ended
+```
+
+## 5. Message
+
+| Client → Server | Payload | Kết quả |
+|---|---|---|
+| `match.move` | `{"match_uuid", "seq", "x", "y"}` | `match.moved` (+ `match.ended`) cho cả hai |
+| `match.resign` | `{"match_uuid"}` | `match.ended` cho cả hai |
+| `match.sync` | `{"match_uuid"}` | `match.state` cho người gửi |
+
+| Server → Client | Payload |
+|---|---|
+| `match.started` / `match.state` | `match_uuid, mode, board_size, win_length, you, players {x, o: {user_uuid, display_name} \| null nếu là máy}, bot_level, moves [{seq, x, y, symbol, played_at}], turn, turn_deadline, status (playing / ended), result, end_reason, winning_line` |
+| `match.moved` | `{"match_uuid", "seq", "x", "y", "symbol", "next_turn", "turn_deadline"}` — `next_turn` rỗng khi nước này kết thúc trận |
+| `match.ended` | `{"match_uuid", "result", "reason", "winning_line"}` |
+| `opponent.disconnected` / `opponent.reconnected` | `{"match_uuid"}` |
+| `error` | `{"code", "message"}`, `reply_to` = `id` của message gây lỗi |
+
+## 6. Lỗi
+
+| Mã | Khi nào |
+|---|---|
+| `MATCH_NOT_FOUND` | Trận không tồn tại / đã lưu xong / mình không tham gia |
+| `MATCH_ALREADY_ENDED` | Đi hoặc đầu hàng khi trận đã kết thúc |
+| `MATCH_NOT_YOUR_TURN` | Chưa tới lượt |
+| `MATCH_STALE_STATE` | `seq` không khớp — cần `match.sync` |
+| `MATCH_CELL_OCCUPIED` | Ô đã có quân |
+| `MATCH_OUT_OF_BOUNDS` | Ô ngoài bàn |
+| `AUTH_UNAUTHENTICATED` | Phiên hết hạn (kết nối bị đóng mã `4401`) |
+
+## 7. Ngoài phạm vi / chưa làm
+
+- Xin hòa, đi lại (undo), chat trong trận, tạm dừng đồng hồ khi mất kết nối.
+- Tổng thời gian cả ván, luật mở đầu (ví dụ cấm đi gần tâm).
+- Nhiều instance service — xem [Giới hạn hiện tại](../architecture.md#7-giới-hạn-hiện-tại).
+
+## 8. Lịch sử
+
+- Phase 1: chốt toàn bộ nội dung trên.

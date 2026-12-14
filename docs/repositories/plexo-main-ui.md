@@ -24,6 +24,9 @@ Quy ước chung (Atomic Design, API client, i18n…): [`architecture.md` → Fr
 
 ## Luồng vận hành
 
+Nghiệp vụ: [Tài khoản và phiên](../specs/0001-account-and-session.md), [Danh sách ứng dụng mở rộng](../specs/0003-extension-apps.md), [Ngôn ngữ và giao diện](../specs/0002-user-preferences.md).
+
+
 - Phiên là cookie `httpOnly` do `plexo-admin-service` đặt. Trình duyệt gọi API với `credentials: "include"`; Server Component đọc cookie (`SESSION_COOKIE_NAME`) rồi gửi `Authorization: Bearer`.
 - Gặp `401` khi đang dùng (phiên hết hạn) → `/login?returnTo=<trang hiện tại>` (`src/lib/query-client.ts`).
 - Mở ứng dụng mở rộng bằng thẻ `<a>` theo `path` của `extension_apps` (app Next.js khác, cùng origin).

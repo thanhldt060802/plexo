@@ -54,7 +54,8 @@ Repo `plexo` public; các repo source code và thư viện private trong organiz
 | Tài liệu | Nội dung |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Kiến trúc chung và mọi quy ước code / hạ tầng |
-| [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, tính năng, luồng vận hành, API, dữ liệu |
+| [`docs/specs/`](docs/specs/) | Đặc tả nghiệp vụ đã chốt (tài khoản, phiên, Caro…) |
+| [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, tính năng, API, dữ liệu, cấu hình |
 | [`docs/development.md`](docs/development.md) | Chạy local |
 | [`docs/deployment.md`](docs/deployment.md) | Dựng môi trường trên server, phát hành, vận hành |
 | [`docs/backlog.md`](docs/backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |

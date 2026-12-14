@@ -79,28 +79,7 @@ Domain `thanhldt.site` dùng chung cho mọi dự án cá nhân: mỗi app / mô
 - **Chưa có phân quyền**: API ghi dành cho quản trị (`extension-apps`) yêu cầu header `X-Admin-Key` (giá trị trong `config.json`).
 - **CSRF / WebSocket hijacking**: `SameSite=Lax` + CORS chỉ cho phép origin cấu hình (kèm credentials); WebSocket kiểm tra header `Origin` trước khi upgrade.
 
-```mermaid
-sequenceDiagram
-  actor U as Người dùng
-  participant P as plexo-main-ui
-  participant C as plexo-caro-game-ui
-  participant A as plexo-admin-service
-  participant G as plexo-caro-game-service
-  Note over U,G: 1. Mở game khi chưa đăng nhập
-  U->>C: GET /games/caro/history
-  C-->>U: middleware: chưa có cookie → /login?returnTo=/games/caro/history
-  U->>P: Nhập tài khoản
-  P->>A: POST /admin/v1/auth/login
-  A-->>P: 200 User + Set-Cookie plexo_session
-  P-->>U: Chuyển tới returnTo (chỉ chấp nhận đường dẫn tương đối)
-  Note over U,G: 2. Vào game với phiên sẵn có
-  U->>C: GET /games/caro/history (cookie tự gửi kèm)
-  C->>G: [Server] GET /caro-game/v1/me (Bearer token)
-  G->>A: GET /admin/v1/auth/verify (Bearer token)
-  A-->>G: 200 User
-  G-->>C: 200 {user, player, stats} (lần đầu: tạo Player tham chiếu User)
-  C-->>U: Trang game ở trạng thái đã đăng nhập
-```
+Quy tắc và luồng đăng nhập / đăng xuất liên ứng dụng (kèm sơ đồ): [spec Tài khoản và phiên](specs/0001-account-and-session.md).
 
 ## 5. Dữ liệu
 
@@ -118,7 +97,7 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 
 - WebSocket do service game phục vụ (ví dụ `wss://api-plexo.thanhldt.site/caro-game/v1/ws`); một kết nối mỗi tab trình duyệt.
 - Message JSON `{type, id, payload}` (client → server) / `{type, reply_to, payload}` (server → client).
-- Client tự kết nối lại (1s → 10s) rồi đồng bộ trạng thái; đồng hồ lượt chạy phía server.
+- Client tự kết nối lại (1s → 10s) rồi đồng bộ trạng thái; đồng hồ lượt chạy phía server. Giao thức Caro: [spec vào trận](specs/0004-caro-matchmaking.md), [spec diễn biến trận](specs/0005-caro-gameplay.md).
 
 ## 7. Giới hạn hiện tại
 

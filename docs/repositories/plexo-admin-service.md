@@ -38,7 +38,7 @@ Auth: `Session` = cookie phiên (tên theo `auth.cookie_name`) hoặc `Authoriza
 - **Đăng nhập**: kiểm tra mật khẩu (bcrypt) → sinh token 32 byte ngẫu nhiên → lưu phiên trong Redis theo SHA-256 của token → đặt cookie `httpOnly` (`Domain = auth.cookie_domain`, `Secure` theo `auth.cookie_secure`).
 - **Verify**: tra phiên theo hash token → gia hạn TTL (tối đa tới `session_max_age` kể từ lúc đăng nhập) → trả User.
 - **Đăng xuất**: xóa phiên và hash khỏi tập phiên của User; mọi ứng dụng mất phiên ở request tiếp theo.
-- Luồng đăng nhập liên ứng dụng: [`architecture.md` → Xác thực](../architecture.md#4-xác-thực-và-đăng-nhập-liên-ứng-dụng).
+- Quy tắc nghiệp vụ (đăng ký, đăng nhập, thời hạn phiên, dùng chung phiên): [Tài khoản và phiên](../specs/0001-account-and-session.md); ứng dụng mở rộng: [Danh sách ứng dụng mở rộng](../specs/0003-extension-apps.md).
 
 ## Dữ liệu
 

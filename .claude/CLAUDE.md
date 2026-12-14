@@ -14,19 +14,20 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 |---|---|
 | Kiến trúc tổng thể, routing, môi trường, xác thực, dữ liệu | [`docs/architecture.md`](../docs/architecture.md) — phần A |
 | **Quy ước code / hạ tầng** (BE Go, FE Next.js, CI/CD, đặt tên…) | [`docs/architecture.md`](../docs/architecture.md) — phần B (**nguồn duy nhất của quy ước**) |
-| Làm việc với một repo cụ thể (mục đích, API, luồng, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
+| **Nghiệp vụ đã chốt** (quy tắc, luồng, trạng thái, lỗi, contract REST / WebSocket) — mỗi cụm nghiệp vụ một file | [`docs/specs/`](../docs/specs/README.md) |
+| Làm việc với một repo cụ thể (mục đích, API, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
 | Chạy local | [`docs/development.md`](../docs/development.md) |
 | Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
 | Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`docs/backlog.md`](../docs/backlog.md) |
-| Spec, quyết định và tổng kết từng phase | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, tổng kết) |
+| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, tổng kết) |
 | Giới thiệu dự án | [`README.md`](../README.md) |
 
 Đọc tối thiểu theo loại việc:
 
-- **BE**: `architecture.md` (A + mục 8–13) → `docs/repositories/<repo>.md` → code liên quan.
-- **FE**: `architecture.md` (A + mục 8, 14) → `docs/repositories/<repo>.md` (cả repo BE mà nó gọi) → code liên quan.
+- **BE**: `architecture.md` (A + mục 8–13) → spec nghiệp vụ liên quan trong `docs/specs/` → `docs/repositories/<repo>.md` → code liên quan.
+- **FE**: `architecture.md` (A + mục 8, 14) → spec nghiệp vụ liên quan trong `docs/specs/` → `docs/repositories/<repo>.md` (cả repo BE mà nó gọi) → code liên quan.
 - **DevOps**: `architecture.md` (mục 3, 9–11) → `deployment.md` → file trong `infrastructure|service|ui|scripts`.
-- **Phase mới**: spec của phase trong `Task phases/` → tổng kết phase trước → các tài liệu trên.
+- **Phase mới**: yêu cầu của phase trong `Task phases/` → tổng kết phase trước → spec nghiệp vụ bị ảnh hưởng trong `docs/specs/` → các tài liệu trên. Nghiệp vụ chốt trong phase được ghi vào `docs/specs/` (thêm / sửa file, dòng *Lịch sử*); file trong `Task phases/` chỉ dẫn link, không chép lại.
 
 ---
 
@@ -68,7 +69,7 @@ Thực hiện theo thứ tự. **Không bắt đầu code trước khi hoàn th�
 3. **Review hiện trạng** — đọc tài liệu theo **mục 1** và code liên quan. Repo mới chưa có code: đối chiếu quy ước ở `docs/architecture.md` phần B.
 4. **Đề xuất kế hoạch** — ngắn gọn: thay đổi gì, ở đâu, theo pattern nào. Chờ xác nhận với thay đổi lớn hoặc khó hoàn tác.
 5. **Triển khai** — đúng kế hoạch đã thống nhất.
-6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi**.
+6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi** — đổi nghiệp vụ (quy tắc, luồng, lỗi, message) thì sửa spec trong `docs/specs/`.
 
 ---
 

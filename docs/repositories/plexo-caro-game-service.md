@@ -28,43 +28,20 @@ Mọi API cần đăng nhập (cookie phiên hoặc Bearer, verify qua `plexo-ad
 | GET | `/caro-game/v1/stats/matches/daily?from&to&tz` | Số trận kết thúc theo ngày và chế độ (mặc định 7 ngày, tối đa 90; `tz` múi giờ IANA, mặc định UTC; ngày trống trả 0) |
 | GET | `/caro-game/v1/ws` | WebSocket chơi game (giao thức bên dưới) |
 
-API thống kê chỉ trả số liệu tổng hợp, không có dữ liệu cá nhân; khi có phân quyền chỉ cần đổi middleware của `StatsHandler`. Mã lỗi: `STATS_INVALID_RANGE`, `STATS_INVALID_TIMEZONE`.
+Quy tắc lịch sử / thống kê: [Caro: lịch sử và thống kê](../specs/0006-caro-history-and-stats.md). Khi có phân quyền chỉ cần đổi middleware của `StatsHandler`.
 
 ### WebSocket `/caro-game/v1/ws`
 
-- **Xác thực trước khi upgrade**: token như REST; `Origin` phải nằm trong `http.cors_allowed_origins`. Lỗi → HTTP 401 / 403, không upgrade.
-- **Message**: `{"type", "id", "payload"}` (client → server, `id` tùy chọn) và `{"type", "reply_to", "payload"}` (server → client).
-
-| Client → Server | Payload |
-|---|---|
-| `bot.start` | `{"level": "normal"}` — tự rời hàng chờ / hủy phòng nếu có |
-| `queue.join` / `queue.leave` | — Vào / rời hàng chờ; có người đang chờ thì ghép ngay |
-| `room.create` | — Tạo phòng (hoặc trả về phòng đang có) → `room.created` |
-| `room.join` | `{"code"}` — không phân biệt hoa thường |
-| `room.leave` | — Hủy phòng của mình → `room.left` |
-| `match.move` | `{"match_uuid", "seq", "x", "y"}` — `seq` = số nước đã đi + 1 |
-| `match.resign` | `{"match_uuid"}` |
-| `match.sync` | `{"match_uuid"}` → nhận `match.state` |
-
-| Server → Client | Payload |
-|---|---|
-| `session.ready` | `{"active_match_uuid"}` — ngay sau khi kết nối; khác null thì gửi `match.sync` |
-| `match.started` / `match.state` | Toàn bộ trạng thái: `match_uuid, mode, board_size, win_length, you, players, moves, turn, turn_deadline, status, result, end_reason, winning_line` |
-| `match.moved` | `{"match_uuid", "seq", "x", "y", "symbol", "next_turn", "turn_deadline"}` (với bot: 2 message) |
-| `match.ended` | `{"match_uuid", "result", "reason", "winning_line"}` |
-| `queue.joined` / `queue.left` | `{}` |
-| `room.created` / `room.left` | `{"code", "expires_at"}` / `{"code"}` — mã bỏ ký tự dễ nhầm (0/O, 1/I/L) |
-| `opponent.disconnected` / `opponent.reconnected` | `{"match_uuid"}` |
-| `error` | `{"code", "message"}` — mã như REST (`MATCH_NOT_YOUR_TURN`, `MATCH_STALE_STATE`…) |
+Xác thực bằng token như REST **trước khi** upgrade (lỗi → HTTP 401 / 403); `Origin` phải nằm trong `http.cors_allowed_origins`. Giao thức (message, luồng, lỗi) là contract với FE, đặc tả ở spec: [Caro: vào trận](../specs/0004-caro-matchmaking.md) (kết nối, `bot.*`, `queue.*`, `room.*`) và [Caro: diễn biến trận đấu](../specs/0005-caro-gameplay.md) (`match.*`, `opponent.*`).
 
 ## Luồng vận hành
 
-- **Ghép trận**: mỗi User chỉ ở một nơi — vào hàng chờ thì hủy phòng của mình và ngược lại; đang có trận thì không vào hàng chờ / phòng (`PLAYER_ALREADY_IN_MATCH`). Ghép xong cả hai nhận `match.started`, quân X (đi trước) chọn ngẫu nhiên. Đóng kết nối cuối cùng → tự rời hàng chờ và hủy phòng. Lỗi: `ROOM_NOT_FOUND`, `ROOM_SELF_JOIN`.
-- **Lượt đi**: server kiểm tra lượt + `seq` (chống gửi trùng / trạng thái cũ), áp luật, đặt hẹn giờ lượt `game.turn_timeout` (lượt bot không tính giờ). Hết giờ → thua (`reason: timeout`).
-- **Kết thúc**: ghi trận + nước đi vào Postgres trong một transaction rồi xóa khỏi Redis. Lưu lỗi → giữ trạng thái và thử lại khi service khởi động.
-- **Kết nối lại / restart**: trạng thái trận nằm trong Redis; khi khởi động service khôi phục trận đang chơi và đặt lại hẹn giờ lượt.
-- **Phiên đăng nhập**: verify lại mỗi nước đi và mỗi 60s; phiên hết hạn → `error AUTH_UNAUTHENTICATED` rồi đóng kết nối mã `4401`. Server ping mỗi 20s.
-- **Luật** (`game` trong `config.json`): bàn `board_size` (15), thắng khi ≥ `win_length` (5) quân liên tiếp, `block_both_ends` (chặn hai đầu, mặc định tắt), hòa khi kín bàn.
+Quy tắc nghiệp vụ (ghép trận, luật, lượt đi, kết thúc, kết nối lại): [`docs/specs/`](../specs/README.md). Phần kỹ thuật:
+
+- **Đồng thời**: ghép trận tuần tự bằng một mutex; mỗi trận một khóa theo `match_uuid` (nước đi, đầu hàng, hết giờ không chen nhau). Hẹn giờ lượt trong bộ nhớ (`scheduler.go`).
+- **Kết thúc**: ghi trận + nước đi vào Postgres trong một transaction rồi xóa khỏi Redis. Lưu lỗi → đánh dấu chờ ghi, giữ trạng thái và thử lại khi service khởi động.
+- **Khởi động**: `Recover` đọc tập trận đang chơi trong Redis, đặt lại hẹn giờ lượt, thử lưu lại trận chờ ghi.
+- **WebSocket**: verify lại phiên mỗi nước đi và mỗi 60s (lỗi tạm thời của plexo-admin-service thì giữ kết nối), ping mỗi 20s; một User nhiều kết nối, sự kiện gửi tới mọi kết nối; kết nối đầu tiên / cuối cùng của User là online / offline.
 
 ## Dữ liệu
 

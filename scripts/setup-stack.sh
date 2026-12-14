@@ -53,7 +53,7 @@ fi
 if [ "$ENV" = local ]; then
   echo "  1. (cd infrastructure && docker compose up -d)"
   echo "  2. bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local"
-  echo "  3. Chạy từng service: go run ./cmd/server (BE, plexo-admin-service trước), pnpm dev (FE)"
+  echo "  3. Chạy từng service: go run ./cmd/server (BE, plexo-admin-service trước); sau đó chạy từng ui: pnpm dev (FE)"
 else
   echo "  1. (cd infrastructure && docker compose --profile server up -d)"
   echo "  2. bash infrastructure/postgres/setup.sh $ENV && bash infrastructure/redis/setup.sh $ENV"

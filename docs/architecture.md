@@ -105,7 +105,7 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 - Biến `NEXT_PUBLIC_*` của FE được gắn vào bundle lúc build, nên image FE gắn với một môi trường: CI build riêng cho dev (`develop`) và prod (tag `v*`), không dùng lại image dev cho prod.
 - Chưa có phân quyền; API thống kê chỉ yêu cầu đăng nhập.
 
-Hướng xử lý và các tồn đọng khác: [`backlog.md`](backlog.md).
+Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%20phases/Backlog.md).
 
 ---
 

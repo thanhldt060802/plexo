@@ -1,0 +1,126 @@
+# PHASE 2 — Plexo Coin, giftcode và cải tiến game Caro
+
+> Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
+> Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
+
+Trạng thái: **đã chốt yêu cầu** (2026-12-16) — tiếp theo: Checkpoint 1 (thiết kế M1).
+
+---
+
+## 0. Mục tiêu
+
+1. **Plexo Coin** — tiền tệ ảo dùng chung trong hệ sinh thái (cược trong game, sau này mua item ở Marketplace). Chưa có nạp tiền (cần giấy phép kinh doanh, làm sau).
+2. **Giftcode** — tạo và nhập giftcode; hiện tại có một loại: tặng Plexo Coin.
+3. **Caro**: phòng chờ cho chơi online, cược Plexo Coin, điểm xếp hạng theo mùa + bảng xếp hạng, ghép trận theo điểm và mức cược, layout giao diện riêng của game.
+
+Game **Cờ tỷ phú** chuyển sang Phase 3. [Backlog](Backlog.md) làm ở cuối phase nếu còn thời gian, không thì sang Phase 3.
+
+---
+
+## 1. Repository tạo mới
+
+| Repository | Loại | Vai trò |
+|---|---|---|
+| `plexo-wallet-service` | BE (Go) | Ví Plexo Coin: số dư, sổ giao dịch, xử lý giftcode tặng coin, API nội bộ giữ / trả / chuyển tiền cược. |
+| `plexo-gift-service` | BE (Go) | Giftcode: loại xử lý, tạo code, nhập code (gọi service xử lý tương ứng), ghi lại ai đã nhập. |
+
+Tạo theo quy trình thêm repo ở `CLAUDE.md` mục 3 (bảng repo, `architecture.md`, `docs/repositories/`, hạ tầng: database / user Postgres, placeholder secret, `scripts/setup-stack.sh`, compose `service/`). Việc người dùng tự làm: tạo repo GitHub trong organization `thanhldt-plexo`, repo Docker Hub, chạy lại `setup-stack.sh` trên server.
+
+Không có FE mới: nhập giftcode ở `plexo-main-ui`; số dư hiện trên header mọi UI.
+
+---
+
+## 2. Yêu cầu đã chốt
+
+### 2.1 Plexo Coin (`plexo-wallet-service`)
+
+- Số dư không bao giờ âm. Mọi thay đổi số dư là một dòng trong **sổ giao dịch** (không sửa số dư trực tiếp); mỗi thao tác có khóa chống lặp (ví dụ `match_uuid`, `gift_code + user`) để gọi lại không cộng / trừ hai lần.
+- Tài khoản mới **không** có sẵn coin; coin chỉ đến từ giftcode (mỗi tài khoản đã có được tặng một code coin khởi đầu).
+- Tiền cược đi theo 3 bước: **giữ** tiền của các bên lúc trận bắt đầu → **chuyển** cho người thắng lúc kết thúc → **trả lại** khi hòa. Không thu phí.
+- API cho người dùng: số dư, lịch sử giao dịch. API nội bộ (giữ / chuyển / trả, xử lý giftcode) chỉ cho service khác gọi.
+
+### 2.2 Giftcode (`plexo-gift-service`)
+
+- **Loại xử lý lưu trong bảng** (ví dụ `wallet.coin` → service và API xử lý tương ứng); mỗi giftcode tham chiếu một loại. Thêm service xử lý giftcode mới = thêm một dòng, không sửa code gift-service.
+- Dữ liệu của giftcode là `jsonb` (hiện tại: số coin tặng; sau này: tập item của game, sự kiện…), kèm mô tả hiển thị cho người dùng.
+- Số lượt nhập tối đa và ngày hết hạn: tùy chọn. Mỗi người nhập một code **một lần**.
+- Mã code: tự sinh ngẫu nhiên hoặc quản trị tự đặt (ví dụ `TET2027`).
+- Tạo giftcode / loại xử lý: API quản trị dùng `X-Admin-Key` (như `extension-apps`), chưa có màn hình quản trị.
+- Nhập code chỉ ở màn hình chính Plexo (`plexo-main-ui`); nhập xong hiện mô tả của giftcode và kết quả xử lý. Ghi lại ai đã nhập, lúc nào.
+
+### 2.3 Caro — phòng chờ
+
+**Phòng tự ghép** (từ "Tìm trận"):
+- Phòng 2 người: bên trái là mình, bên phải "Đang tìm đối thủ…"; ghép được thì hiện tên đối thủ.
+- Cả hai bấm sẵn sàng → đếm ngược 3 giây → vào trận. Kết thúc trận → quay về phòng chờ, chờ sẵn sàng lại hoặc rời phòng.
+- Không có chủ phòng, không có kick. Một người rời → người còn lại cũng rời, phòng tự hủy.
+- 60 giây sau khi đủ 2 người mà chưa cùng sẵn sàng → phòng giải tán.
+
+**Phòng tự tạo** (từ "Tạo phòng", có mã để chơi với bạn bè):
+- Bên phải "Đang chờ đối thủ vào phòng…"; đối thủ vào thì hiện tên; sẵn sàng + đếm ngược 3 giây như trên. Không giới hạn thời gian chờ.
+- Chủ phòng rời → phòng hủy; đối thủ rời → phòng vẫn còn.
+- Chủ phòng kick được đối thủ; người bị kick vào **danh sách đen** của phòng, không nhập mã vào lại được.
+
+**Trong lúc chờ** (chưa vào trận): dùng được các menu khác của sảnh (lịch sử…); có một **lối tắt nhỏ** cho biết trạng thái phòng (phòng tự ghép: đã tìm được bao lâu; phòng tự tạo: đang chờ đối thủ), bấm vào thì về phòng chờ. Tìm được đối thủ / đối thủ vào phòng → tự chuyển về phòng chờ.
+
+**Từ lúc vào trận**:
+- Không vào sảnh / menu khác được; tắt trang rồi mở lại Plexo → Caro thì tự chuyển về trận đang chơi.
+- Đồng hồ lượt vẫn chạy khi mất kết nối hay tự thoát trang; hết giờ → thua.
+- **Đầu hàng**: thua, quay về phòng chờ. **Thoát trận**: thua, rời phòng chờ về sảnh (áp dụng quy tắc rời phòng ở trên).
+
+**Chơi với máy**: giữ như hiện tại (không phòng chờ, không cược, không điểm).
+
+### 2.4 Caro — cược Plexo Coin
+
+- **Tìm trận**: chọn một mức cược hoặc một phạm vi trong các mức 0, 10, 20, …, 100. Hai người ghép được khi phạm vi giao nhau; mức cược của trận = **mức lớn nhất cả hai chấp nhận** (30–60 gặp 40 → 40; 30–60 gặp 20–50 → 50).
+- **Tạo phòng**: chủ phòng nhập mức cược bất kỳ (số nguyên không âm).
+- Không chọn được mức cược / phạm vi có mức lớn hơn số dư (có cảnh báo).
+- Vào phòng bằng mã khi số dư nhỏ hơn mức cược: **vào được nhưng không bấm sẵn sàng được** (có cảnh báo). Giữa các ván, số dư không còn đủ → cũng không bấm sẵn sàng được.
+- Chủ phòng đổi được mức cược khi **chính mình chưa sẵn sàng** (kể cả khi đối thủ đã sẵn sàng); đổi xong thì đối thủ về lại chưa sẵn sàng. Chủ phòng đã bấm sẵn sàng thì không đổi được nữa.
+- Hòa → trả lại tiền cược cho cả hai.
+
+### 2.5 Caro — điểm xếp hạng
+
+- Riêng cho Caro (mỗi game một hệ điểm riêng), độc lập với Plexo Coin.
+- Chỉ áp dụng cho **phòng tự ghép** (tìm trận); phòng tự tạo chỉ có cược, chơi với máy không có cả hai.
+- Mốc mặc định **20 điểm** một trận. Điểm không âm: điểm về 0 thì không trừ nữa (người thắng vẫn được cộng đủ).
+- **Chuỗi thắng / thua**: chỉ tính các trận liên tiếp với **đối thủ khác nhau, chưa từng gặp trong mùa**; hiệu ứng chuỗi áp dụng **từ trận thứ 4** của chuỗi: trận thứ k (k ≥ 4) thắng `+20 × (1 + 0,1 × (k − 3))` → +22, +24, +26…, tối đa +40; thua trừ theo cùng công thức. Thắng / thua đối thủ đã gặp: chuỗi giữ nguyên (không tăng, không có hiệu ứng chuỗi, tính theo hệ số hai người). **Thua thì mất chuỗi thắng** (đếm lại từ đầu); tương tự thắng thì mất chuỗi thua.
+- **Hệ số giữa hai người**: chưa gặp nhau thì chưa có. A thắng B → có hệ số của A đối với B; A tiếp tục thắng B thì A được cộng ít hơn, B bị trừ ít hơn, hệ số mạnh dần; **5 lần liên tiếp** thì không cộng / trừ nữa. B thắng lại → B được cộng nhiều hơn, A bị trừ nhiều hơn theo hệ số hiện có, rồi hệ số reset và đổi chiều (B đối với A). Công thức (A đã thắng B n lần liên tiếp): A thắng tiếp `A +20 × (1 − 0,2n)`, B trừ đúng chừng đó (n = 5 → 0); B thắng `B +20 × (1 + 0,2n)`, A trừ đúng chừng đó, rồi hệ số đổi chiều với n = 1. Tiền cược vẫn tính bình thường.
+- **Theo mùa, mỗi mùa 90 ngày**, mùa sau nối tiếp mùa trước (không cần bắt đầu đầu tháng; mùa 1 bắt đầu khi tính năng lên prod). Hết mùa: điểm, chuỗi và hệ số hai người về 0. Bảng xếp hạng của mùa: top 100 + hạng của mình; xem lại được các mùa trước.
+- **Ghép trận theo cả điểm và mức cược**: chênh điểm cho phép bắt đầu ±100, nới thêm 50 mỗi 10 giây chờ; sau 60 giây bỏ điều kiện điểm (chỉ còn mức cược) để không phải chờ mãi.
+
+### 2.6 Caro — layout riêng
+
+Layout hiện tại giống trang chủ Plexo; mỗi game cần bản sắc giao diện riêng (`architecture.md` mục 14). Đề xuất 2–3 phương án bằng prototype để chọn, **trước** khi vẽ các màn phòng chờ / cược / xếp hạng.
+
+---
+
+## 3. Thứ tự triển khai & checkpoint
+
+Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có UI) → **người dùng duyệt** → code → kiểm tra → cập nhật tài liệu.
+
+| Mốc | Nội dung | Spec dự kiến |
+|---|---|---|
+| M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
+| M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) | — (prototype) |
+| M3 | Phòng chờ Caro | sửa `0004`, `0005` |
+| M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
+| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm | spec mới |
+| — | [Backlog](Backlog.md) (nếu còn thời gian; mục nào làm thì ghi vào đây) | — |
+
+**Checkpoint 1 — thiết kế M1** (chờ duyệt): spec `0007`, `0008`; thiết kế 2 service (bảng dữ liệu, API công khai / nội bộ, cách service gọi nhau và xác thực nội bộ, khóa chống lặp); prototype màn nhập giftcode và số dư.
+
+---
+
+## 4. Quy ước hiển thị
+
+- Plexo Coin viết tắt `PXC`, icon đồng xu.
+
+---
+
+## 5. Ngoài phạm vi Phase 2
+
+- Game Cờ tỷ phú (Phase 3).
+- Nạp tiền, Marketplace.
+- Màn hình quản trị (giftcode tạo qua API).
+- Thưởng cuối mùa xếp hạng.

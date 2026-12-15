@@ -1,6 +1,6 @@
 # PHASE 1 — Tổng kết
 
-> **Lưu trữ** — tài liệu của Phase 1, giữ nội dung như lúc duyệt; tên repo / thư mục / đường dẫn và tham chiếu tài liệu đã cập nhật đến **2026-12-07** (repo `plexo`, `plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`), chỗ thiết kế đã thay đổi về sau có ghi chú **Cập nhật**. Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`, tồn đọng `docs/backlog.md`; khi mâu thuẫn, `docs/` thắng.
+> **Lưu trữ** — tài liệu của Phase 1, giữ nội dung như lúc duyệt; tên repo / thư mục / đường dẫn và tham chiếu tài liệu đã cập nhật đến **2026-12-07** (repo `plexo`, `plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`), chỗ thiết kế đã thay đổi về sau có ghi chú **Cập nhật**. Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`, tồn đọng `docs/backlog.md` (**Cập nhật** 2026-12-16: nay ở `.claude/Task phases/Backlog.md`); khi mâu thuẫn, `docs/` thắng.
 
 > Kết quả thực hiện `Phase 1.md` theo thiết kế `Phase 1 - Checkpoint 1.md`. Hoàn thành 2026-11-23.
 > Kiến trúc và quy ước: `docs/architecture.md` (quy ước: phần B; lúc tổng kết nằm ở `.claude/CLAUDE.md` mục 6).
@@ -47,7 +47,7 @@
 2. ~~**`NEXT_PUBLIC_*` gắn vào bundle lúc build**~~ — **đã xử lý (2026-11-25)**: CI truyền build-arg từ Variables của GitHub Environment (`dev` / `prod`), Dockerfile FE báo lỗi nếu thiếu. **Cập nhật**: không dùng GitHub Environments (repo private gói Free) — Variables đặt ở từng repo với tiền tố `DEV_` / `PROD_` (`docs/architecture.md` mục 10).
 3. ~~**Compose deploy (`plexo/service`) chưa chạy thử thật**~~ — **đã chạy thử local (2026-11-25)** 2 stack `plexo-prod` / `plexo-dev` song song sau Traefik riêng (tách biệt host, cookie, phiên). Còn lại: chạy thật trên server qua Cloudflare Tunnel (hướng dẫn trong `docs/deployment.md`). **Cập nhật**: stack dev chạy thật trên server từ 2026-11-30; stack prod chưa dựng.
 
-**Cải tiến sau** (**Cập nhật**: các mục 4–11 đã chuyển sang `docs/backlog.md`, theo dõi ở đó)
+**Cải tiến sau** (**Cập nhật**: các mục 4–11 đã chuyển sang `docs/backlog.md`, theo dõi ở đó; từ 2026-12-16 file này nằm ở [`Backlog.md`](Backlog.md))
 4. `plexo-caro-game-service` chỉ chạy được một instance (khóa trận, hẹn giờ, WebSocket trong bộ nhớ). Mở rộng: khóa lạc quan theo `version` + pub/sub Redis.
 5. Trận lưu Postgres lỗi chỉ thử lại khi khởi động lại → thêm job thử lại định kỳ.
 6. `match.state` chưa mang trạng thái kết nối của đối thủ: tải lại trang khi đối thủ đang offline thì không thấy thông báo; tải lại trang làm đối thủ thấy thông báo mất kết nối chớp nhanh.

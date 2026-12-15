@@ -1,6 +1,6 @@
 # PHASE 1 — Nền tảng hệ sinh thái Plexo & Game Caro
 
-> **Lưu trữ** — tài liệu của Phase 1, giữ nội dung như lúc duyệt; tên repo / thư mục / đường dẫn và tham chiếu tài liệu đã cập nhật đến **2026-12-07** (repo `plexo`, `plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`), chỗ thiết kế đã thay đổi về sau có ghi chú **Cập nhật**. Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`, tồn đọng `docs/backlog.md`; khi mâu thuẫn, `docs/` thắng.
+> **Lưu trữ** — tài liệu của Phase 1, giữ nội dung như lúc duyệt; tên repo / thư mục / đường dẫn và tham chiếu tài liệu đã cập nhật đến **2026-12-07** (repo `plexo`, `plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`), chỗ thiết kế đã thay đổi về sau có ghi chú **Cập nhật**. Tài liệu hiện hành: `docs/` — kiến trúc và quy ước ở `docs/architecture.md` (quy ước: phần B), chạy local `docs/development.md`, triển khai `docs/deployment.md`, tồn đọng `docs/backlog.md` (**Cập nhật** 2026-12-16: nay ở `.claude/Task phases/Backlog.md`); khi mâu thuẫn, `docs/` thắng.
 
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md` của workspace Plexo. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 

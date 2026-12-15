@@ -19,8 +19,8 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Làm việc với một repo cụ thể (mục đích, API, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
 | Chạy local | [`docs/development.md`](../docs/development.md) |
 | Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
-| Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`docs/backlog.md`](../docs/backlog.md) |
-| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, tổng kết) |
+| Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`Task phases/Backlog.md`](Task%20phases/Backlog.md) |
+| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, tổng kết, `Backlog.md`) |
 | Giới thiệu dự án | [`README.md`](../README.md) |
 
 Đọc tối thiểu theo loại việc:
@@ -112,4 +112,4 @@ Thay đổi hạ tầng thường khó hoàn tác, nên thận trọng hơn:
 - Ảnh hưởng tới service khác (nếu có) và các bước khi chạy / deploy (migration, biến môi trường mới, lệnh cần chạy trên server, restart…).
 - **Server** — luôn có dòng này: thay đổi không ảnh hưởng cấu hình → "CI/CD bình thường, không cần làm gì trên server". Có ảnh hưởng (file mẫu `config.json.<env>.example` / `<tầng>/.env.<env>.example`, file mẫu tài khoản hạ tầng `infrastructure/**/*.example`, `scripts/placeholders.reqvar`, compose, service / database / user Redis mới) → liệt kê lệnh theo từng môi trường, đúng thứ tự: push repo `plexo` → trên server `git pull` trong `/srv/plexo/<env>` → `bash scripts/setup-stack.sh <env>` (tự sinh lại file; đang ghim tag / sửa tay thì nhắc sao lưu `.bk` trước và chỉnh lại sau) → `bash infrastructure/postgres/setup.sh <env> && bash infrastructure/redis/setup.sh <env>` → `docker compose up -d` lại tầng có file đổi → rồi mới push code service (`develop` tự CD, prod tạo tag) để CI/CD không lỗi.
 - Tài liệu đã cập nhật (`docs/…`, file này).
-- Điểm tồn đọng hoặc đề xuất cải tiến (việc chưa làm ngay → ghi vào `docs/backlog.md`).
+- Điểm tồn đọng hoặc đề xuất cải tiến (việc chưa làm ngay → ghi vào `.claude/Task phases/Backlog.md`).

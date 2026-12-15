@@ -1,9 +1,9 @@
 # Backlog
 
-Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, việc vận hành chưa chốt. Không chứa spec tính năng của phase (spec nằm ở [`.claude/Task phases/`](../.claude/Task%20phases/)).
+Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, việc vận hành chưa chốt. Không thuộc riêng phase nào: khi một phase nhận mục nào thì ghi trong `Phase <n>.md` của phase đó. Không chứa nghiệp vụ: nghiệp vụ đã chốt ở [`docs/specs/`](../../docs/specs/README.md).
 
 - Thêm mục khi phát hiện việc cần làm mà chưa làm ngay; ghi rõ vùng ảnh hưởng và lý do.
-- Làm xong → xóa mục khỏi file này trong cùng thay đổi; nếu là quyết định / quy ước mới thì ghi vào [`architecture.md`](architecture.md).
+- Làm xong → xóa mục khỏi file này trong cùng thay đổi; nếu là quyết định / quy ước mới thì ghi vào [`architecture.md`](../../docs/architecture.md).
 
 ## Vận hành / DevOps
 

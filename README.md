@@ -58,5 +58,5 @@ Repo `plexo` public; các repo source code và thư viện private trong organiz
 | [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, tính năng, API, dữ liệu, cấu hình |
 | [`docs/development.md`](docs/development.md) | Chạy local |
 | [`docs/deployment.md`](docs/deployment.md) | Dựng môi trường trên server, phát hành, vận hành |
-| [`docs/backlog.md`](docs/backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |
+| [`.claude/Task phases/Backlog.md`](.claude/Task%20phases/Backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |
 | [`.claude/`](.claude/) | Hướng dẫn cho AI agent (`CLAUDE.md`) và spec / tổng kết từng phase (`Task phases/`) |

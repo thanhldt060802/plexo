@@ -11,7 +11,7 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 | [0001](../specs/0001-account-and-session.md) | [Đăng nhập](0001-account-and-session/login.html) · [Đăng ký](0001-account-and-session/register.html) | mặc định, lỗi nhập liệu, lỗi từ API |
 | [0002](../specs/0002-user-preferences.md) | Nút ngôn ngữ / giao diện trên header của mọi prototype | — |
 | [0003](../specs/0003-extension-apps.md) | [Trang chủ](0003-extension-apps/home.html) | có ứng dụng, đang tải, rỗng, lỗi |
-| [0007](../specs/0007-plexo-coin-wallet.md) | [Ví Plexo Coin](0007-plexo-coin-wallet/wallet.html) | hai thẻ số dư khả dụng / số tiền đang giữ (lịch sử giao dịch, các khoản đang giữ, không có khoản nào), chi tiết giao dịch (thắng cược, đặt cược, giftcode, khoản đang giữ), tài khoản mới, đang tải, lỗi; số dư trên header trang chủ; header màn hẹp |
+| [0007](../specs/0007-plexo-coin-wallet.md) | [Ví Plexo Coin](0007-plexo-coin-wallet/wallet.html) | hai thẻ số dư khả dụng / số tiền đang giữ (lịch sử giao dịch, các khoản đang giữ, không có khoản nào), chi tiết giao dịch (nhận tiền cược khi thắng / hòa, đặt cược, giftcode, khoản đang giữ), tài khoản mới, đang tải, lỗi; số dư trên header trang chủ; header màn hẹp |
 | [0008](../specs/0008-giftcode.md) | [Nhập giftcode](0008-giftcode/redeem.html) | menu tài khoản (nhập giftcode, đăng xuất), mở hộp thoại, lỗi nhập liệu, đang xử lý, thành công (chỉ mô tả), đang trao nốt quà, 6 lỗi từ API |
 
 ### Caro — `plexo-caro-game-ui`

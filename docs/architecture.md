@@ -198,6 +198,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
   ```
   services/wallet/dto/      ↔ plexo-wallet-service/internal/dto/                (Details, HoldBetRequest, Bet…)
   services/wallet/service/  ↔ plexo-wallet-service/internal/service/errors.go   (mã lỗi WALLET_*)
+  services/gift/dto/        ↔ plexo-gift-service/internal/dto/                  (HandlerRequest — hợp đồng gọi handler giftcode)
   ```
   - Chỉ một service dùng → giữ trong `internal/` của service đó; khi service thứ hai cần mới chuyển sang `services/<service>/<tầng>` (giữ tên tầng, tên file).
   - Service sở hữu **dùng thẳng** bản trong thư viện (nhúng vào input / output Huma, dùng hằng mã lỗi), không khai báo lại — thư viện là nguồn duy nhất.

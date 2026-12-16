@@ -25,6 +25,7 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 | `repository`, `repository/db` | `Repository[T]` generic, `ErrNotFound`, `ErrUniqueViolation`; triển khai bun `Base[T]` |
 | `runner` | Chạy song song các thành phần dài hạn (HTTP server, worker…), dừng theo context |
 | `ws` | `OriginPatterns` kiểm tra `Origin` cho WebSocket |
+| `services/gift/dto` | ↔ `plexo-gift-service/internal/dto`: hợp đồng gọi handler giftcode `HandlerRequest` / `HandlerResponse` (spec 0008) |
 | `services/wallet/dto` | ↔ `plexo-wallet-service/internal/dto`: chi tiết giao dịch `Details` / `Field` / `Item` / `Text`, `HoldBetRequest`, `SettleBetRequest`, `Bet` + trạng thái ván |
 | `services/wallet/service` | ↔ `plexo-wallet-service/internal/service/errors.go`: mã lỗi `WALLET_*` |
 

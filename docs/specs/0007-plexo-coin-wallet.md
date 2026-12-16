@@ -66,17 +66,20 @@ Loại là danh sách mở (thêm loại mới không đổi cấu trúc dữ li
 
 ### Chi tiết giao dịch
 
+- **Mọi giao dịch đều có chi tiết**, ít nhất một trường cho biết giao dịch dùng vào việc gì (giữ cược thiếu chi tiết → `VALIDATION_FAILED`). Giftcode: ví tự ghi trường *Giftcode*; tiền cược: service game gửi lúc giữ cược, có thể bổ sung lúc chia.
 - Service phát sinh giao dịch gửi kèm chi tiết; ví lưu nguyên (JSON) cùng giao dịch, không tự hiểu nội dung — ứng dụng mới không phải sửa ví hay FE.
 - Chi tiết gồm danh sách **trường hiển thị** (nhãn theo ngôn ngữ `vi` / `en`, giá trị, đường dẫn tùy chọn trên domain FE) và tùy chọn danh sách **item** (tên theo ngôn ngữ, số lượng, số PXC). Không ghi đích danh người chơi khác (game nhiều người; quyền riêng tư).
-- Ví dụ: Caro — *Mã trận* (`01a273c8…`, link *Xem lại trận* khi trận đã kết thúc), *Chế độ* (Online / Phòng riêng), *Mức cược*; giftcode — *Giftcode* `TET2027`; Marketplace (sau này) — danh sách item đã mua / bán.
+- Trường có đường dẫn: **giá trị hiển thị thành link** (chữ màu link kèm `›`), bấm vào mở trang đó; không có nút / chữ riêng cho link.
+- Ví dụ: Caro — *Mã trận* (`01a273c8…`; khi chia tiền, service game gửi lại trường này kèm đường dẫn trang xem lại trận → giá trị thành link; trận bị hủy thì không có trang xem lại), *Chế độ* (Online / Phòng riêng), *Mức cược*; giftcode — *Giftcode* `TET2027`; Marketplace (sau này) — danh sách item đã mua / bán.
 
 ### Hiển thị
 
 - **Số dư trên header của mọi FE**: số dư khả dụng kèm icon đồng xu và `PXC` (màn hẹp chỉ hiện số). Mỗi FE tự trình bày theo bản sắc giao diện của mình; chỉ ở `plexo-main-ui` bấm vào số dư mới mở trang ví (`/wallet`), ở game chỉ để xem.
 - **Trang ví** (`/wallet` của `plexo-main-ui`, cùng layout trang chính), hai thẻ cạnh nhau, chọn thẻ nào thì bên dưới hiện danh sách tương ứng (mặc định thẻ đầu):
-  - **Số dư khả dụng** → **Lịch sử giao dịch**: mới nhất trước, phân trang 20 dòng; mỗi dòng — loại + ứng dụng (ví dụ *Đặt cược · Cờ Caro*, *Nhận từ giftcode · Plexo*), thời gian, số PXC có dấu (`+100`, `−50`), số dư sau giao dịch. Không ghi tên đối thủ.
+  - **Số dư khả dụng** → **Lịch sử giao dịch**: mới nhất trước, phân trang 20 dòng; mỗi dòng — loại + ứng dụng (ví dụ *Đặt cược · Cờ Caro*, *Nhận tiền cược · Cờ Caro*, *Nhận từ giftcode · Plexo*), thời gian, số PXC có dấu (`+100`, `−50`), số dư sau giao dịch. Không ghi tên đối thủ.
   - **Số tiền hệ thống đang giữ** (luôn hiện, kể cả 0) → **Các khoản hệ thống đang giữ**: mỗi khoản một dòng — ứng dụng, thời điểm giữ, số PXC; không có khoản nào → thông báo trống.
 - Bấm một dòng (giao dịch hoặc khoản đang giữ) → hộp thoại **chi tiết giao dịch**: loại, ứng dụng, số PXC, số dư sau giao dịch (khoản đang giữ: trạng thái *Đang giữ*), thời gian, mã giao dịch, rồi các trường / item trong chi tiết.
+- Tên hiển thị theo loại giao dịch: `gift_redeem` → *Nhận từ giftcode*, `bet_hold` → *Đặt cược*, `bet_payout` → *Nhận tiền cược* (thắng, hòa hay chia theo hạng xem ở trường *Kết quả* trong chi tiết), `bet_refund` → *Hoàn cược*; loại mới thêm tên khi thêm loại.
 - Tên ứng dụng lấy theo [ứng dụng mở rộng](0003-extension-apps.md) (`caro` → *Cờ Caro*), `plexo` → *Plexo*.
 - Số định dạng theo ngôn ngữ (`1.250` với `vi`, `1,250` với `en`).
 

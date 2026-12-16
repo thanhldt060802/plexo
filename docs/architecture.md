@@ -173,6 +173,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 - Token nằm trong **cookie `httpOnly` dùng chung** giữa các ứng dụng FE.
 - Service nhận token từ `Authorization: Bearer <token>` hoặc cookie. Middleware chung `plexo-common-go/auth`: `RequireSession(cfg, verifier)` cho API cần đăng nhập, `RequireAdminKey(cfg)` cho API quản trị; lấy User / token trong handler bằng `auth.UserFrom(ctx)` / `auth.TokenFrom(ctx)`.
 - Chưa có phân quyền: API ghi dành cho quản trị yêu cầu header **`X-Admin-Key`** (giá trị trong `config.json` của service). Sau này thay bằng tính năng quản lý API key riêng.
+- **API nội bộ giữa các service** (ví dụ gift → wallet, game → wallet): HTTP server thứ hai trong container ở port **8080**, base path `/<service>/internal`, **không có label Traefik** (chỉ gọi trong mạng Docker). Yêu cầu header **`X-Internal-Key`**: bên nhận cấu hình `internal.api_keys` = `{tên bên gọi: khóa}`, mỗi cặp (gọi → nhận) một khóa do `setup-stack.sh` sinh (placeholder `shared.service.internal.<bên gọi>.<bên nhận>.api_key`); middleware `auth.RequireInternalKey(cfg)` (sai khóa → 403 `AUTH_INVALID_INTERNAL_KEY`), tên bên gọi lấy bằng `auth.CallerFrom(ctx)` và được ghi log.
 
 ## 13. Backend (Go)
 
@@ -192,7 +193,17 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 **Thư viện chung `plexo-common-go`**
 
 - Repo riêng `thanhldt-plexo/plexo-common-go`, module `github.com/thanhldt-plexo/plexo-common-go`, private. Mọi code hạ tầng dùng chung giữa các BE nằm ở đây, không import code của service. Chi tiết: [`repositories/plexo-common-go.md`](repositories/plexo-common-go.md).
-- Gồm: `apperror` (lỗi RFC 9457), `auth` (token, `RequireSession`, `RequireAdminKey`), `clients/admin` (gọi plexo-admin-service, cũng là `Verifier`), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redis`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
+- Gồm: `apperror` (lỗi RFC 9457), `auth` (token, `RequireSession`, `RequireAdminKey`, `RequireInternalKey`), `clients/admin` (gọi plexo-admin-service, cũng là `Verifier`), `clients/wallet` (gọi API nội bộ plexo-wallet-service), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redis`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
+- **Thành phần riêng của một service mà service khác cũng cần** (dto của API nội bộ, mã lỗi để bên gọi xử lý…) đặt ở `services/<service>/<tầng>`, **soi gương `internal/<tầng>` của service sở hữu** — đọc đường dẫn import là biết vị trí gốc:
+  ```
+  services/wallet/dto/      ↔ plexo-wallet-service/internal/dto/                (Details, HoldBetRequest, Bet…)
+  services/wallet/service/  ↔ plexo-wallet-service/internal/service/errors.go   (mã lỗi WALLET_*)
+  ```
+  - Chỉ một service dùng → giữ trong `internal/` của service đó; khi service thứ hai cần mới chuyển sang `services/<service>/<tầng>` (giữ tên tầng, tên file).
+  - Service sở hữu **dùng thẳng** bản trong thư viện (nhúng vào input / output Huma, dùng hằng mã lỗi), không khai báo lại — thư viện là nguồn duy nhất.
+  - `clients/<service>` chỉ chứa code gọi HTTP, kiểu dữ liệu lấy từ `services/<service>/…`.
+  - Import với alias `<service><tầng>`: `walletdto`, `walletsvc` (tránh trùng `dto` / `service` của service đang import).
+  - Ngoại lệ: kiểu gắn với xác thực (`auth.User` — response verify của plexo-admin-service) nằm trong `auth` cùng middleware.
 - **Import trong service**: package trùng tên với package của service hoặc thư viện ngoài dùng alias `common<tên>` chữ thường — `commonauth`, `commonconfig`, `commonrepo` (`repository`), `commonredis` (`redis`); trong chính thư viện, `go-redis` import với tên `goredis`.
 - **Phát hành**: làm việc trên `main`, phát hành bằng tag semver `v0.MINOR.PATCH` (thay đổi phá vỡ API → tăng MINOR khi còn `v0`; quy ước đầy đủ: mục 10 — *Đánh version*); service ghim version trong `go.mod` và cập nhật bằng `go get github.com/thanhldt-plexo/plexo-common-go@<tag> && go mod tidy`.
 - **Repo private**: `GOPRIVATE=github.com/thanhldt-plexo/*` (tải thẳng qua git, không qua proxy / sumdb) — local dùng quyền git của người dùng, CI / Docker dùng token GitHub App (mục 10).

@@ -11,6 +11,8 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 | [0001](../specs/0001-account-and-session.md) | [Đăng nhập](0001-account-and-session/login.html) · [Đăng ký](0001-account-and-session/register.html) | mặc định, lỗi nhập liệu, lỗi từ API |
 | [0002](../specs/0002-user-preferences.md) | Nút ngôn ngữ / giao diện trên header của mọi prototype | — |
 | [0003](../specs/0003-extension-apps.md) | [Trang chủ](0003-extension-apps/home.html) | có ứng dụng, đang tải, rỗng, lỗi |
+| [0007](../specs/0007-plexo-coin-wallet.md) | [Ví Plexo Coin](0007-plexo-coin-wallet/wallet.html) | hai thẻ số dư khả dụng / số tiền đang giữ (lịch sử giao dịch, các khoản đang giữ, không có khoản nào), chi tiết giao dịch (thắng cược, đặt cược, giftcode, khoản đang giữ), tài khoản mới, đang tải, lỗi; số dư trên header trang chủ; header màn hẹp |
+| [0008](../specs/0008-giftcode.md) | [Nhập giftcode](0008-giftcode/redeem.html) | menu tài khoản (nhập giftcode, đăng xuất), mở hộp thoại, lỗi nhập liệu, đang xử lý, thành công (chỉ mô tả), đang trao nốt quà, 6 lỗi từ API |
 
 ### Caro — `plexo-caro-game-ui`
 
@@ -20,7 +22,7 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 | [0005](../specs/0005-caro-gameplay.md) | [Màn chơi](0005-caro-gameplay/play.html) | tới lượt / chờ đối thủ, sắp hết giờ, đối thủ mất kết nối, mình mất kết nối, chơi với máy, kết quả thắng / thua, đã kết thúc, đang kết nối, trận không còn diễn ra |
 | [0006](../specs/0006-caro-history-and-stats.md) | [Lịch sử](0006-caro-history-and-stats/history.html) · [Xem lại trận](0006-caro-history-and-stats/replay.html) · thống kê ở [Sảnh](0004-caro-matchmaking/lobby.html) | có trận, đang tải, rỗng, lỗi; xem lại cuối trận / giữa trận |
 
-> Các prototype trên là **bản ghi lại UI hiện tại** (Phase 1), dựng từ DOM của UI thật chạy local ngày 2026-12-14 với dữ liệu giả. Khi lệch nhau, **UI thật là nguồn sự thật**; sửa prototype khi đổi màn hình đó.
+> Các prototype 0001–0006 là **bản ghi lại UI hiện tại** (Phase 1), dựng từ DOM của UI thật chạy local ngày 2026-12-14 với dữ liệu giả. Khi lệch nhau, **UI thật là nguồn sự thật**; sửa prototype khi đổi màn hình đó.
 
 ## Quy ước
 

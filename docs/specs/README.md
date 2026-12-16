@@ -9,6 +9,8 @@ Nghiệp vụ **đã chốt và đang đúng với code**: quy tắc, luồng, t
 | 0001 | [Tài khoản và phiên đăng nhập dùng chung](0001-account-and-session.md) | Đăng ký, đăng nhập, đăng xuất, thời hạn phiên, đăng nhập một lần cho mọi ứng dụng |
 | 0002 | [Ngôn ngữ và giao diện dùng chung](0002-user-preferences.md) | Tiếng Việt / tiếng Anh, sáng / tối, dùng chung giữa các ứng dụng |
 | 0003 | [Danh sách ứng dụng mở rộng](0003-extension-apps.md) | Trang chủ plexo-main-ui, quản trị danh sách ứng dụng |
+| 0007 | [Plexo Coin và ví](0007-plexo-coin-wallet.md) | Số dư, giao dịch, giữ / chia tiền cược (Phase 2, chưa triển khai) |
+| 0008 | [Giftcode](0008-giftcode.md) | Handler, giftcode nhiều phần quà, nhập code (Phase 2, chưa triển khai) |
 
 ### Caro
 

@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
 
-Trạng thái: **đã chốt yêu cầu** (2026-12-16) — tiếp theo: Checkpoint 1 (thiết kế M1).
+Trạng thái: **đã chốt yêu cầu** (2026-12-16) — đang ở Checkpoint 1 (thiết kế M1).
 
 ---
 
@@ -11,7 +11,7 @@ Trạng thái: **đã chốt yêu cầu** (2026-12-16) — tiếp theo: Checkpoi
 
 1. **Plexo Coin** — tiền tệ ảo dùng chung trong hệ sinh thái (cược trong game, sau này mua item ở Marketplace). Chưa có nạp tiền (cần giấy phép kinh doanh, làm sau).
 2. **Giftcode** — tạo và nhập giftcode; hiện tại có một loại: tặng Plexo Coin.
-3. **Caro**: phòng chờ cho chơi online, cược Plexo Coin, điểm xếp hạng theo mùa + bảng xếp hạng, ghép trận theo điểm và mức cược, layout giao diện riêng của game.
+3. **Caro**: phòng chờ cho chơi online, cược Plexo Coin, điểm xếp hạng theo mùa + bảng xếp hạng, ghép trận theo điểm và mức cược, layout giao diện riêng của game; cuối phase: item đầu tiên — vé điểm.
 
 Game **Cờ tỷ phú** chuyển sang Phase 3. [Backlog](Backlog.md) làm ở cuối phase nếu còn thời gian, không thì sang Phase 3.
 
@@ -26,7 +26,7 @@ Game **Cờ tỷ phú** chuyển sang Phase 3. [Backlog](Backlog.md) làm ở cu
 
 Tạo theo quy trình thêm repo ở `CLAUDE.md` mục 3 (bảng repo, `architecture.md`, `docs/repositories/`, hạ tầng: database / user Postgres, placeholder secret, `scripts/setup-stack.sh`, compose `service/`). Việc người dùng tự làm: tạo repo GitHub trong organization `thanhldt-plexo`, repo Docker Hub, chạy lại `setup-stack.sh` trên server.
 
-Không có FE mới: nhập giftcode ở `plexo-main-ui`; số dư hiện trên header mọi UI.
+Không có FE mới: trang ví và nhập giftcode ở `plexo-main-ui`; số dư hiện trên header mọi UI.
 
 ---
 
@@ -37,16 +37,22 @@ Không có FE mới: nhập giftcode ở `plexo-main-ui`; số dư hiện trên 
 - Số dư không bao giờ âm. Mọi thay đổi số dư là một dòng trong **sổ giao dịch** (không sửa số dư trực tiếp); mỗi thao tác có khóa chống lặp (ví dụ `match_uuid`, `gift_code + user`) để gọi lại không cộng / trừ hai lần.
 - Tài khoản mới **không** có sẵn coin; coin chỉ đến từ giftcode (mỗi tài khoản đã có được tặng một code coin khởi đầu).
 - Tiền cược đi theo 3 bước: **giữ** tiền của các bên lúc trận bắt đầu → **chuyển** cho người thắng lúc kết thúc → **trả lại** khi hòa. Không thu phí.
+- Giao dịch ghi **ứng dụng** phát sinh (`plexo`, `caro`, sau này `marketplace`…) và **loại** (danh sách mở: `gift_redeem`, `bet_*`, sau này mua / bán item, nạp tiền…).
 - API cho người dùng: số dư, lịch sử giao dịch. API nội bộ (giữ / chuyển / trả, xử lý giftcode) chỉ cho service khác gọi.
+- Số dư hiện trên header mọi FE, mỗi FE trình bày theo bản sắc riêng; **chỉ ở `plexo-main-ui`** bấm vào số dư mới mở trang ví `/wallet` (cùng layout trang chính hiện tại). Layout trang chính bàn lại sau khi xong Cờ tỷ phú.
+
+Chi tiết: [spec 0007](../../docs/specs/0007-plexo-coin-wallet.md).
 
 ### 2.2 Giftcode (`plexo-gift-service`)
 
-- **Loại xử lý lưu trong bảng** (ví dụ `wallet.coin` → service và API xử lý tương ứng); mỗi giftcode tham chiếu một loại. Thêm service xử lý giftcode mới = thêm một dòng, không sửa code gift-service.
-- Dữ liệu của giftcode là `jsonb` (hiện tại: số coin tặng; sau này: tập item của game, sự kiện…), kèm mô tả hiển thị cho người dùng.
-- Số lượt nhập tối đa và ngày hết hạn: tùy chọn. Mỗi người nhập một code **một lần**.
-- Mã code: tự sinh ngẫu nhiên hoặc quản trị tự đặt (ví dụ `TET2027`).
-- Tạo giftcode / loại xử lý: API quản trị dùng `X-Admin-Key` (như `extension-apps`), chưa có màn hình quản trị.
-- Nhập code chỉ ở màn hình chính Plexo (`plexo-main-ui`); nhập xong hiện mô tả của giftcode và kết quả xử lý. Ghi lại ai đã nhập, lúc nào.
+- Một giftcode gồm **một hoặc nhiều phần quà**, mỗi phần do một **handler** (API của một service) trao, dữ liệu quà của một phần có thể chứa nhiều item: ví dụ PXC (`plexo-wallet-service`), vé điểm Caro (`plexo-caro-game-service`), item game khác. Nhập code → gọi mọi handler liên quan. Phase 2 chỉ có handler tặng PXC nhưng thiết kế phải mở rộng được.
+- Handler (địa chỉ gọi, khóa, định dạng dữ liệu quà…) **quản lý trong database**; dữ liệu quà là `jsonb`.
+- Số lượt nhập tối đa và ngày hết hạn: tùy chọn. Mỗi người nhập một code **một lần**. Mã code tự sinh hoặc quản trị tự đặt.
+- Tạo handler / giftcode: API quản trị dùng `X-Admin-Key`, chưa có màn hình quản trị.
+- Nhập code chỉ ở `plexo-main-ui`: **bấm avatar → menu tài khoản → Nhập giftcode** (menu gồm *Nhập giftcode*, *Đăng xuất*; sau thêm tải ảnh đại diện). Nhập xong **chỉ hiện mô tả** của giftcode. Ghi đầy đủ mỗi lượt nhập (kể cả từng phần quà).
+- Chỉ phần quà PXC tạo giao dịch ví; item game / Marketplace không phải giao dịch ví.
+
+Chi tiết: [spec 0008](../../docs/specs/0008-giftcode.md), thiết kế: [Checkpoint 1](Phase%202%20-%20Checkpoint%201.md).
 
 ### 2.3 Caro — phòng chờ
 
@@ -93,6 +99,13 @@ Không có FE mới: nhập giftcode ở `plexo-main-ui`; số dư hiện trên 
 
 Layout hiện tại giống trang chủ Plexo; mỗi game cần bản sắc giao diện riêng (`architecture.md` mục 14). Đề xuất 2–3 phương án bằng prototype để chọn, **trước** khi vẽ các màn phòng chờ / cược / xếp hạng.
 
+### 2.7 Caro — vé điểm (M6, cuối phase)
+
+- Item đầu tiên của Caro: vé **miễn trừ điểm**, **giảm trừ điểm**, **cộng thêm điểm**, tác động lên điểm xếp hạng (2.5).
+- Nhận vé qua giftcode (handler `caro.ticket`, [spec 0008](../../docs/specs/0008-giftcode.md)); cần kho vé của người chơi và giao diện xem / dùng vé.
+- Luật chi tiết (nhận từ đâu ngoài giftcode, dùng lúc nào, mấy vé một trận, cộng dồn, hết hạn / hết mùa) chốt khi bắt đầu M6. M5 thiết kế cách tính điểm có chỗ để vé điều chỉnh điểm, không phải sửa công thức sau này.
+- Làm sau M5; nếu Phase 2 đã dài thì chuyển sang Phase 3.
+
 ---
 
 ## 3. Thứ tự triển khai & checkpoint
@@ -105,10 +118,11 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) | — (prototype) |
 | M3 | Phòng chờ Caro | sửa `0004`, `0005` |
 | M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
-| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm | spec mới |
+| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
+| M6 | Vé điểm Caro (miễn trừ / giảm trừ / cộng thêm), handler giftcode `caro.ticket` — có thể chuyển sang Phase 3 | spec mới |
 | — | [Backlog](Backlog.md) (nếu còn thời gian; mục nào làm thì ghi vào đây) | — |
 
-**Checkpoint 1 — thiết kế M1** (chờ duyệt): spec `0007`, `0008`; thiết kế 2 service (bảng dữ liệu, API công khai / nội bộ, cách service gọi nhau và xác thực nội bộ, khóa chống lặp); prototype màn nhập giftcode và số dư.
+**Checkpoint 1 — thiết kế M1** ([đã duyệt](Phase%202%20-%20Checkpoint%201.md) 2026-12-16): spec `0007`, `0008`; thiết kế 2 service (bảng dữ liệu, API công khai / nội bộ, cách service gọi nhau và xác thực nội bộ, khóa chống lặp); prototype màn nhập giftcode và số dư.
 
 ---
 

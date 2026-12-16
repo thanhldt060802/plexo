@@ -1,0 +1,49 @@
+{
+    "app": {
+        "name": "plexo-wallet-service",
+        "env": "prod"
+    },
+    "http": {
+        "port": 8000,
+        "base_path": "/wallet",
+        "cors_allowed_origins": [
+            "https://plexo.thanhldt.site"
+        ]
+    },
+    "internal_http": {
+        "port": 8080,
+        "base_path": "/wallet/internal"
+    },
+    "log": {
+        "level": "info",
+        "format": "json",
+        "file": "/app/tmp/console.log"
+    },
+    "database": {
+        "host": "postgres",
+        "port": 5432,
+        "username": "user_plexo_wallet",
+        "password": "{private.service.plexo-wallet-service.database.user_plexo_wallet.password}",
+        "name": "plexo_wallet",
+        "ssl_mode": "disable",
+        "auto_migrate": true
+    },
+    "auth": {
+        "cookie_name": "plexo_session"
+    },
+    "internal": {
+        "api_keys": {
+            "gift": "{shared.service.internal.gift.wallet.api_key}"
+        }
+    },
+    "services": {
+        "admin": {
+            "base_url": "http://plexo-admin-service:8000/admin/v1",
+            "timeout": "3s"
+        }
+    },
+    "wallet": {
+        "bet_ttl": "24h",
+        "expire_interval": "10m"
+    }
+}

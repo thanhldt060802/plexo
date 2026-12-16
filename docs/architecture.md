@@ -16,11 +16,13 @@ Tài liệu chung của hệ sinh thái Plexo: kiến trúc tổng thể (phần
 | `plexo-common-go` | Thư viện Go | Code hạ tầng dùng chung cho mọi BE (cấu hình, HTTP server, lỗi, xác thực, Postgres / Redis, repository generic, WebSocket) | — | [plexo-common-go](repositories/plexo-common-go.md) |
 | `plexo-admin-service` | BE (Go) | Nguồn sự thật duy nhất về User; đăng ký / đăng nhập / đăng xuất / verify; danh sách ứng dụng mở rộng | `api-plexo.thanhldt.site/admin/v1` | [plexo-admin-service](repositories/plexo-admin-service.md) |
 | `plexo-caro-game-service` | BE (Go) | Game Caro: tham chiếu User, engine trận đấu, bot, hàng chờ / phòng, WebSocket, lịch sử, thống kê | `api-plexo.thanhldt.site/caro-game/v1` | [plexo-caro-game-service](repositories/plexo-caro-game-service.md) |
+| `plexo-wallet-service` | BE (Go) | Ví Plexo Coin: số dư, giao dịch, giữ / chia / hủy cược, trao PXC của giftcode; API nội bộ cho service khác | `api-plexo.thanhldt.site/wallet/v1` | [plexo-wallet-service](repositories/plexo-wallet-service.md) |
+| `plexo-gift-service` | BE (Go) | Giftcode: handler trao quà, giftcode nhiều phần quà, nhập code, tự gọi lại phần quà lỗi | `api-plexo.thanhldt.site/gift/v1` | [plexo-gift-service](repositories/plexo-gift-service.md) |
 | `plexo-notification-service` | BE (Go) | Thông báo (chưa có nghiệp vụ) | `api-plexo.thanhldt.site/notification/v1` | [plexo-notification-service](repositories/plexo-notification-service.md) |
 | `plexo-main-ui` | FE (Next.js) | Ứng dụng chính: đăng nhập, đăng ký, danh sách ứng dụng mở rộng | `plexo.thanhldt.site/` | [plexo-main-ui](repositories/plexo-main-ui.md) |
 | `plexo-caro-game-ui` | FE (Next.js) | Giao diện game Caro | `plexo.thanhldt.site/games/caro` | [plexo-caro-game-ui](repositories/plexo-caro-game-ui.md) |
 
-Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 5 repo source code và thư viện `plexo-common-go` private trong GitHub organization `thanhldt-plexo`.
+Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 7 repo source code và thư viện `plexo-common-go` private trong GitHub organization `thanhldt-plexo`.
 
 ```
               plexo.thanhldt.site (cùng origin)                     api-plexo.thanhldt.site
@@ -29,12 +31,18 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 5 repo source c
                 │  /games/caro/* ──▶ plexo-caro-game-ui :3000 │      │  /admin/*        ──▶ plexo-admin-service        :8000 │
                 │  /*            ──▶ plexo-main-ui     :3000 │      │  /caro-game/*    ──▶ plexo-caro-game-service    :8000 │
                 └───────────────────────────────────────┘      │  /notification/* ──▶ plexo-notification-service :8000 │
+                                                               │  /wallet/*       ──▶ plexo-wallet-service       :8000 │
+                                                               │  /gift/*         ──▶ plexo-gift-service         :8000 │
                                                                └─────────────────────────────────────────────┘
        Cookie plexo_session (httpOnly, SameSite=Lax, Domain=thanhldt.site) gửi kèm tới cả FE lẫn API (REST + WebSocket)
 
    plexo-caro-game-service ──(network nội bộ, Bearer token của User)──▶ plexo-admin-service: verify, lấy thông tin User
    plexo-admin-service     ──▶ Postgres (plexo_admin)     + Redis (prefix admin:)
    plexo-caro-game-service ──▶ Postgres (plexo_caro_game) + Redis (prefix caro:)
+   plexo-wallet-service    ──▶ Postgres (plexo_wallet)
+   plexo-gift-service      ──▶ Postgres (plexo_gift)      + Redis (prefix gift:)
+   plexo-wallet-service, plexo-gift-service ──(Bearer token của User)──▶ plexo-admin-service: verify
+   plexo-gift-service ──(:8080 nội bộ, X-Internal-Key)──▶ plexo-wallet-service: trao phần quà PXC
 ```
 
 ## 2. Routing
@@ -46,6 +54,8 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 5 repo source c
 | plexo-notification-service | `api-plexo.thanhldt.site/notification` | `http://localhost:8001/notification` |
 | plexo-admin-service | `api-plexo.thanhldt.site/admin` | `http://localhost:8002/admin` |
 | plexo-caro-game-service | `api-plexo.thanhldt.site/caro-game` | `http://localhost:8003/caro-game` |
+| plexo-wallet-service | `api-plexo.thanhldt.site/wallet`; API nội bộ `http://plexo-wallet-service:8080/wallet/internal` (chỉ trong mạng stack) | `http://localhost:8004/wallet`; nội bộ `http://localhost:8104/wallet/internal` |
+| plexo-gift-service | `api-plexo.thanhldt.site/gift` | `http://localhost:8005/gift` |
 
 - BE: API nghiệp vụ dưới `/<service>/v1/...`; `/<service>/health`, `/<service>/docs` (OpenAPI tự sinh), `/<service>/openapi.json` không có version.
 - FE: mọi ứng dụng cùng origin; ứng dụng chính ở root, game ở `/games/<game-name>` (Next.js `basePath`). Chuyển giữa các ứng dụng FE bằng điều hướng thường (thẻ `<a>`), không dùng router nội bộ.
@@ -89,6 +99,8 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 |---|---|---|
 | plexo-admin-service | `plexo_admin` / `user_plexo_admin`: `users`, `extension_apps` | `user_plexo` / `admin:`: phiên đăng nhập |
 | plexo-caro-game-service | `plexo_caro_game` / `user_plexo_caro_game`: `players` (tham chiếu `user_uuid`), `matches`, `match_moves` | `user_plexo` / `caro:`: trận đang chơi, hàng chờ, phòng |
+| plexo-wallet-service | `plexo_wallet` / `user_plexo_wallet`: `accounts`, `transactions`, `bets`, `bet_entries` | — |
+| plexo-gift-service | `plexo_gift` / `user_plexo_gift`: `gift_handlers`, `gift_codes`, `gift_code_parts`, `gift_redemptions`, `gift_redemption_parts` | `user_plexo` / `gift:`: chống dò code, khóa lượt nhập |
 
 - ID: UUID v7 sinh trong Go. Migration SQL nằm trong repo của service, tự chạy khi khởi động.
 - Dữ liệu tạm của nghiệp vụ realtime (trận đang chơi) chỉ nằm trong Redis; kết thúc mới ghi Postgres. Chi tiết bảng / key: tài liệu của từng service.
@@ -125,12 +137,12 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 - Mọi service / ứng dụng chạy sau **Traefik**, không expose port ra ngoài.
 - **Host**: FE `<app>[-<env>].thanhldt.site`, BE `api-<app>[-<env>].thanhldt.site` (1 cấp). Plexo prod: `plexo` + `api-plexo`; dev: `plexo-dev` + `api-plexo-dev`.
 - **Cookie phiên**: `cookie_domain` của plexo-admin-service = `thanhldt.site`; **tên cookie riêng theo app / môi trường** (`plexo_session` prod, `plexo_dev_session` dev) — khớp `auth.cookie_name` của mọi BE và `SESSION_COOKIE_NAME` của FE.
-- **BE**: port **8000** trong container; route `<api-domain>/<service-name>/v1/...` với `<service-name>` = tên repo bỏ tiền tố `plexo-` và hậu tố `-service` (`/admin`, `/caro-game`, `/notification`); `/health`, `/docs`, `/openapi.json` ở gốc `/<service-name>`. Service gọi nhau qua network nội bộ, không đi qua domain public.
+- **BE**: port **8000** trong container; route `<api-domain>/<service-name>/v1/...` với `<service-name>` = tên repo bỏ tiền tố `plexo-` và hậu tố `-service` (`/admin`, `/caro-game`, `/notification`, `/wallet`, `/gift`); `/health`, `/docs`, `/openapi.json` ở gốc `/<service-name>`. Service gọi nhau qua network nội bộ, không đi qua domain public.
 - **FE**: port **3000** trong container; cùng origin, ứng dụng chính ở root, game ở `/games/<game-name>` (Next.js `basePath`).
 - **Repo `plexo`**: `infrastructure/` (Postgres, Redis, Traefik, cloudflared — Traefik / cloudflared thuộc profile `server`), `service/` (compose + config BE), `ui/` (compose FE) — mỗi thư mục một compose project (`<STACK_NAME>-infrastructure|service|ui`), chung network `<STACK_NAME>`.
-- **Tên trong compose**: tên repo kebab-case (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-main-ui`, `plexo-caro-game-ui`) dùng chung cho tên service compose (cũng là hostname nội bộ, ví dụ `http://plexo-admin-service:8000`), container `<STACK_NAME>-<tên>`, thư mục `service/<tên>/` và `COMPOSE_SERVICE` trong CI. Tag image **riêng từng ứng dụng**: biến `<TÊN_SNAKE_HOA>_IMAGE_TAG` trong `service/.env` / `ui/.env` (ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG`) để ghim / rollback từng ứng dụng.
+- **Tên trong compose**: tên repo kebab-case (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-wallet-service`, `plexo-gift-service`, `plexo-main-ui`, `plexo-caro-game-ui`) dùng chung cho tên service compose (cũng là hostname nội bộ, ví dụ `http://plexo-admin-service:8000`), container `<STACK_NAME>-<tên>`, thư mục `service/<tên>/` và `COMPOSE_SERVICE` trong CI. Tag image **riêng từng ứng dụng**: biến `<TÊN_SNAKE_HOA>_IMAGE_TAG` trong `service/.env` / `ui/.env` (ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG`) để ghim / rollback từng ứng dụng.
 - **Triển khai**: mỗi môi trường một bản clone repo `plexo` (`/srv/plexo/prod`, `/srv/plexo/dev`), cấu hình sinh bằng `scripts/setup-stack.sh dev|prod` (chỉ sinh file), tài khoản Postgres / Redis tạo bằng `infrastructure/postgres/setup.sh`, `infrastructure/redis/setup.sh` (đều chạy lại được: đã có thì giữ, thiếu thì tạo); mọi tên theo `STACK_NAME=<app>-<env>`.
-- **Local**: chạy trực tiếp từng service (`go run`, `pnpm dev`), Postgres / Redis từ `infrastructure/` của repo `plexo` (`STACK_NAME=plexo-local`). Port: `plexo-main-ui` 3000, `plexo-caro-game-ui` 3001, `plexo-notification-service` 8001, `plexo-admin-service` 8002, `plexo-caro-game-service` 8003. `plexo-main-ui` chuyển tiếp `/games/*` sang app game (`rewrites`, biến `*_DEV_URL`).
+- **Local**: chạy trực tiếp từng service (`go run`, `pnpm dev`), Postgres / Redis từ `infrastructure/` của repo `plexo` (`STACK_NAME=plexo-local`). Port: `plexo-main-ui` 3000, `plexo-caro-game-ui` 3001, `plexo-notification-service` 8001, `plexo-admin-service` 8002, `plexo-caro-game-service` 8003, `plexo-wallet-service` 8004 (nội bộ 8104), `plexo-gift-service` 8005. `plexo-main-ui` chuyển tiếp `/games/*` sang app game (`rewrites`, biến `*_DEV_URL`).
 
 ## 10. GitHub và CI/CD
 

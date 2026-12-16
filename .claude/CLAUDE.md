@@ -2,7 +2,7 @@
 
 Phạm vi, quy trình và bản đồ tài liệu cho mọi session Claude Code trong workspace Plexo. Thư mục gốc workspace chính là repo `plexo` (file này: `.claude/CLAUDE.md`). **Đọc toàn bộ trước khi thực hiện bất kỳ thay đổi nào.**
 
-Plexo là dự án cá nhân, đang ở giai đoạn đầu; phạm vi gồm **Backend (BE), Frontend (FE) và DevOps**. Các repository source code nằm trong `src/` của repo `plexo` (thư mục bị ignore, mỗi repo một git riêng): `src/plexo-common-go/`, `src/plexo-admin-service/`, `src/plexo-caro-game-service/`, `src/plexo-notification-service/`, `src/plexo-main-ui/`, `src/plexo-caro-game-ui/`.
+Plexo là dự án cá nhân, đang ở giai đoạn đầu; phạm vi gồm **Backend (BE), Frontend (FE) và DevOps**. Các repository source code nằm trong `src/` của repo `plexo` (thư mục bị ignore, mỗi repo một git riêng): `src/plexo-common-go/`, `src/plexo-admin-service/`, `src/plexo-caro-game-service/`, `src/plexo-notification-service/`, `src/plexo-wallet-service/`, `src/plexo-gift-service/`, `src/plexo-main-ui/`, `src/plexo-caro-game-ui/`.
 
 ---
 
@@ -41,6 +41,8 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | `plexo-notification-service` | BE (Go) | Đã khởi tạo, chưa có nghiệp vụ | Các tính năng liên quan đến thông báo. |
 | `plexo-admin-service` | BE (Go) | Hoàn thành Phase 1 | User dùng chung, xác thực tập trung (login / logout / verify), resource dùng chung (`extension-apps`). |
 | `plexo-caro-game-service` | BE (Go) | Hoàn thành Phase 1 | Game Caro: tham chiếu User, trận đấu, bot, matchmaking, realtime, lịch sử, API thống kê. |
+| `plexo-wallet-service` | BE (Go) | Đang làm Phase 2 (M1) | Ví Plexo Coin (PXC): số dư, giao dịch, giữ / chia / hủy cược; API nội bộ cho service khác. |
+| `plexo-gift-service` | BE (Go) | Đang làm Phase 2 (M1) | Giftcode: handler trao quà, giftcode nhiều phần quà, nhập code. |
 | `plexo-main-ui` | FE (Next.js) | Hoàn thành Phase 1 | Ứng dụng chính: đăng nhập, đăng ký, đăng xuất, danh sách ứng dụng mở rộng. |
 | `plexo-caro-game-ui` | FE (Next.js) | Hoàn thành Phase 1 | Giao diện game Caro: chơi với bot, chơi online, lịch sử trận. |
 

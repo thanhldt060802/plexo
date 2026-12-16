@@ -6,7 +6,7 @@ Workspace là repo `plexo`; clone các repository source code vào `src/` (đã 
 
 ```bash
 git clone https://github.com/thanhldt060802/plexo.git && cd plexo
-git clone https://github.com/thanhldt-plexo/<tên-repo>.git src/<tên-repo>   # plexo-common-go, plexo-admin-service, plexo-caro-game-service, plexo-notification-service, plexo-main-ui, plexo-caro-game-ui
+git clone https://github.com/thanhldt-plexo/<tên-repo>.git src/<tên-repo>   # plexo-common-go, plexo-admin-service, plexo-caro-game-service, plexo-notification-service, plexo-wallet-service, plexo-gift-service, plexo-main-ui, plexo-caro-game-ui
 ```
 
 Thư viện chung `plexo-common-go` là repo private: lệnh Go cần tải module (`go mod tidy`, `go get`, `go mod download`) phải cho Go tải thẳng qua git (`GOPRIVATE`, không qua proxy / sumdb) bằng SSH key của tài khoản GitHub có quyền vào organization — Go tắt hỏi mật khẩu của git nên HTTPS không có credential lưu sẵn sẽ lỗi `could not read Username`. Mọi thứ đặt theo từng lệnh, không ghi vào cấu hình Go / git chung (`go env -w`, `git config --global`) để không ảnh hưởng dự án khác.
@@ -32,7 +32,7 @@ Module đã tải nằm trong cache Go (`~/go/pkg/mod`), build / test sau đó k
 Tạo Go workspace để các service dùng bản thư viện trong `src/` (sửa thư viện thấy ngay ở service, không cần tag):
 
 ```bash
-cd src && go work init ./plexo-common-go ./plexo-admin-service ./plexo-caro-game-service ./plexo-notification-service && go work edit -go=1.26.10 && cd ..
+cd src && go work init ./plexo-common-go ./plexo-admin-service ./plexo-caro-game-service ./plexo-notification-service ./plexo-wallet-service ./plexo-gift-service && go work edit -go=1.26.10 && cd ..
 ```
 
 `src/go.work` không commit (nằm trong `src/`); thêm repo BE mới thì `go work use ./<repo>`. Chi tiết thư viện: [`repositories/plexo-common-go.md`](repositories/plexo-common-go.md).
@@ -73,7 +73,7 @@ Trong mỗi repo BE (`config/config.json` đã có từ bước 1):
 go run ./cmd/server                                # mặc định đọc config/config.json, đổi bằng -config <path>
 ```
 
-Chạy `plexo-admin-service` trước: service khác dùng nó để xác thực. Tài khoản dev tạo sẵn khi khởi động: `seed.dev_users` trong `config.json` của `plexo-admin-service`. Mỗi BE có tài liệu OpenAPI tự sinh tại `<base_path>/docs`.
+Chạy `plexo-admin-service` trước: service khác dùng nó để xác thực. Nhập giftcode PXC cần `plexo-wallet-service` chạy (gift-service gọi API nội bộ của nó). Tài khoản dev tạo sẵn khi khởi động: `seed.dev_users` trong `config.json` của `plexo-admin-service`. Mỗi BE có tài liệu OpenAPI tự sinh tại `<base_path>/docs`.
 
 ## 3. Frontend
 
@@ -95,6 +95,8 @@ Mở `http://localhost:3000`; game Caro mở qua `http://localhost:3000/games/ca
 | `plexo-notification-service` | http://localhost:8001/notification |
 | `plexo-admin-service` | http://localhost:8002/admin |
 | `plexo-caro-game-service` | http://localhost:8003/caro-game |
+| `plexo-wallet-service` | http://localhost:8004/wallet (API nội bộ http://localhost:8104/wallet/internal) |
+| `plexo-gift-service` | http://localhost:8005/gift (handler `wallet.coin` gọi API nội bộ của wallet ở 8104) |
 | Postgres / Redis | `localhost:5432` / `localhost:6379` (theo `POSTGRES_PORT` / `REDIS_PORT`) |
 
 ## 4. Kiểm tra code

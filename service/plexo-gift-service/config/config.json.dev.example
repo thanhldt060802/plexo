@@ -1,0 +1,70 @@
+{
+    "app": {
+        "name": "plexo-gift-service",
+        "env": "dev"
+    },
+    "http": {
+        "port": 8000,
+        "base_path": "/gift",
+        "cors_allowed_origins": [
+            "https://plexo-dev.thanhldt.site"
+        ]
+    },
+    "log": {
+        "level": "info",
+        "format": "json",
+        "file": "/app/tmp/console.log"
+    },
+    "database": {
+        "host": "postgres",
+        "port": 5432,
+        "username": "user_plexo_gift",
+        "password": "{private.service.plexo-gift-service.database.user_plexo_gift.password}",
+        "name": "plexo_gift",
+        "ssl_mode": "disable",
+        "auto_migrate": true
+    },
+    "redis": {
+        "addr": "redis:6379",
+        "username": "user_plexo",
+        "password": "{shared.service.redis.user_plexo.password}",
+        "db": 0
+    },
+    "auth": {
+        "cookie_name": "plexo_dev_session",
+        "admin_api_key": "{private.service.plexo-gift-service.auth.admin_api_key}"
+    },
+    "security": {
+        "handler_key_secret": "{private.service.plexo-gift-service.security.handler_key_secret}"
+    },
+    "services": {
+        "admin": {
+            "base_url": "http://plexo-admin-service:8000/admin/v1",
+            "timeout": "3s"
+        }
+    },
+    "gift": {
+        "retry_interval": "1m",
+        "retry_window": "24h"
+    },
+    "seed": {
+        "handlers": [
+            {
+                "code": "wallet.coin",
+                "service": "plexo-wallet-service",
+                "url": "http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts",
+                "api_key": "{shared.service.internal.gift.wallet.api_key}",
+                "timeout": "5s",
+                "payload_schema": "{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":1000000000,\"description\":\"Số PXC\"}},\"required\":[\"amount\"],\"additionalProperties\":false}",
+                "name": {
+                    "vi": "Plexo Coin",
+                    "en": "Plexo Coin"
+                },
+                "description": {
+                    "vi": "Cộng PXC vào ví Plexo",
+                    "en": "Add PXC to the Plexo wallet"
+                }
+            }
+        ]
+    }
+}

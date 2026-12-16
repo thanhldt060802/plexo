@@ -35,3 +35,29 @@ CREATE DATABASE plexo_caro_game OWNER user_plexo_caro_game;
 REVOKE ALL ON DATABASE plexo_caro_game FROM PUBLIC;
 \echo + Postgres database plexo_caro_game (owner user_plexo_caro_game)
 \endif
+
+-- plexo-wallet-service
+SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'user_plexo_wallet') AS need \gset
+\if :need
+CREATE ROLE user_plexo_wallet LOGIN PASSWORD '{private.service.plexo-wallet-service.database.user_plexo_wallet.password}';
+\echo + Postgres user user_plexo_wallet
+\endif
+SELECT NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'plexo_wallet') AS need \gset
+\if :need
+CREATE DATABASE plexo_wallet OWNER user_plexo_wallet;
+REVOKE ALL ON DATABASE plexo_wallet FROM PUBLIC;
+\echo + Postgres database plexo_wallet (owner user_plexo_wallet)
+\endif
+
+-- plexo-gift-service
+SELECT NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'user_plexo_gift') AS need \gset
+\if :need
+CREATE ROLE user_plexo_gift LOGIN PASSWORD '{private.service.plexo-gift-service.database.user_plexo_gift.password}';
+\echo + Postgres user user_plexo_gift
+\endif
+SELECT NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'plexo_gift') AS need \gset
+\if :need
+CREATE DATABASE plexo_gift OWNER user_plexo_gift;
+REVOKE ALL ON DATABASE plexo_gift FROM PUBLIC;
+\echo + Postgres database plexo_gift (owner user_plexo_gift)
+\endif

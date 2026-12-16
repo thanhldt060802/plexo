@@ -2,6 +2,7 @@
 # Ứng dụng FE nằm ở ui/docker-compose.yaml.
 #
 #   BE  → https://${API_DOMAIN}/<service>/...   (port 8000 trong container)
+#   API nội bộ giữa các service → http://<service>:8080/<service>/internal/... (không có label Traefik)
 #
 # Label `plexo.stack` để Traefik của đúng stack nhận container; tên router có STACK_NAME để không trùng.
 # CI deploy từng service: docker compose pull <service> && docker compose up -d <service>
@@ -53,6 +54,40 @@ services:
       - "traefik.http.routers.${STACK_NAME}-plexo-caro-game-service.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/caro-game`)"
       - "traefik.http.routers.${STACK_NAME}-plexo-caro-game-service.entrypoints=web"
       - "traefik.http.services.${STACK_NAME}-plexo-caro-game-service.loadbalancer.server.port=8000"
+    networks:
+      - stack
+
+  # API nội bộ ở port 8080 (/wallet/internal): KHÔNG có label Traefik — chỉ service khác trong mạng stack gọi được.
+  plexo-wallet-service:
+    image: ${DOCKERHUB_USERNAME}/plexo-wallet-service:${PLEXO_WALLET_SERVICE_IMAGE_TAG}
+    container_name: ${STACK_NAME}-plexo-wallet-service
+    restart: unless-stopped
+    volumes:
+      - ./plexo-wallet-service/config:/app/config
+      - ./plexo-wallet-service/tmp:/app/tmp
+    labels:
+      - "plexo.stack=${STACK_NAME}"
+      - "traefik.enable=true"
+      - "traefik.http.routers.${STACK_NAME}-plexo-wallet-service.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/wallet`)"
+      - "traefik.http.routers.${STACK_NAME}-plexo-wallet-service.entrypoints=web"
+      - "traefik.http.services.${STACK_NAME}-plexo-wallet-service.loadbalancer.server.port=8000"
+    networks:
+      - stack
+
+  # Gọi handler wallet.coin qua http://plexo-wallet-service:8080 (mạng stack).
+  plexo-gift-service:
+    image: ${DOCKERHUB_USERNAME}/plexo-gift-service:${PLEXO_GIFT_SERVICE_IMAGE_TAG}
+    container_name: ${STACK_NAME}-plexo-gift-service
+    restart: unless-stopped
+    volumes:
+      - ./plexo-gift-service/config:/app/config
+      - ./plexo-gift-service/tmp:/app/tmp
+    labels:
+      - "plexo.stack=${STACK_NAME}"
+      - "traefik.enable=true"
+      - "traefik.http.routers.${STACK_NAME}-plexo-gift-service.rule=Host(`${API_DOMAIN}`) && PathPrefix(`/gift`)"
+      - "traefik.http.routers.${STACK_NAME}-plexo-gift-service.entrypoints=web"
+      - "traefik.http.services.${STACK_NAME}-plexo-gift-service.loadbalancer.server.port=8000"
     networks:
       - stack
 

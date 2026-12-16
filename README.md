@@ -32,6 +32,8 @@
                                                        └─▶ api-plexo.thanhldt.site   /admin        plexo-admin-service (Go)
                                                                                    /caro-game    plexo-caro-game-service (Go)
                                                                                    /notification plexo-notification-service (Go)
+                                                                                   /wallet       plexo-wallet-service (Go)
+                                                                                   /gift         plexo-gift-service (Go)
                                                            PostgreSQL + Redis (mỗi service dữ liệu riêng)
 ```
 
@@ -44,6 +46,8 @@ Microservice nhỏ, mỗi service một repository, dữ liệu riêng và giao 
 | `plexo-admin-service` | User, đăng nhập / xác thực tập trung, ứng dụng mở rộng |
 | `plexo-caro-game-service` | Engine game Caro, bot, ghép trận, realtime, lịch sử, thống kê |
 | `plexo-notification-service` | Thông báo (đang phát triển) |
+| `plexo-wallet-service` | Ví Plexo Coin (PXC): số dư, giao dịch, tiền cược |
+| `plexo-gift-service` | Giftcode: nhập code nhận quà từ nhiều service |
 | `plexo-main-ui` | Ứng dụng chính: đăng nhập, đăng ký, danh sách ứng dụng |
 | `plexo-caro-game-ui` | Giao diện game Caro |
 

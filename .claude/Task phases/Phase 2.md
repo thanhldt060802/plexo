@@ -49,7 +49,8 @@ Chi tiết: [spec 0007](../../docs/specs/0007-plexo-coin-wallet.md).
 - Handler (địa chỉ gọi, khóa, định dạng dữ liệu quà…) **quản lý trong database**; dữ liệu quà là `jsonb`.
 - Số lượt nhập tối đa và ngày hết hạn: tùy chọn. Mỗi người nhập một code **một lần**. Mã code tự sinh hoặc quản trị tự đặt.
 - Tạo handler / giftcode: API quản trị dùng `X-Admin-Key`, chưa có màn hình quản trị.
-- Nhập code chỉ ở `plexo-main-ui`: **bấm avatar → menu tài khoản → Nhập giftcode** (menu gồm *Nhập giftcode*, *Đăng xuất*; sau thêm tải ảnh đại diện). Nhập xong **chỉ hiện mô tả** của giftcode. Ghi đầy đủ mỗi lượt nhập (kể cả từng phần quà).
+- Nhập code chỉ ở `plexo-main-ui`: **bấm avatar → menu tài khoản → Nhập giftcode** (menu gồm *Nhập giftcode*, *Đăng xuất*; sau thêm tải ảnh đại diện). Nhập xong (kể cả đang trao quà, bấm nhập nhiều lần cùng lúc) hiện **`<code> - <title> đã được phát đến bạn!`**. Ghi đầy đủ mỗi lượt nhập (kể cả từng phần quà).
+- *(Cập nhật 2026-12-17)* Giftcode có **`title`** (ví dụ *Quà Tết 2027*) thay cho mô tả; **mỗi phần quà có `description`** riêng.
 - Chỉ phần quà PXC tạo giao dịch ví; item game / Marketplace không phải giao dịch ví.
 
 Chi tiết: [spec 0008](../../docs/specs/0008-giftcode.md), thiết kế: [Checkpoint 1](Phase%202%20-%20Checkpoint%201.md).
@@ -138,3 +139,4 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 - Nạp tiền, Marketplace.
 - Màn hình quản trị (giftcode tạo qua API).
 - Thưởng cuối mùa xếp hạng.
+- **Hòm thư** chung (`plexo-notification-service`): lời mời kết bạn, bản cập nhật, thông báo theo app, giftcode. Khi có: thông báo nhập code thành `<code> - <title> đã được phát đến bạn, vui lòng kiểm tra hòm thư`; mỗi phần quà trao xong gửi một thư (cùng `title`, kèm mô tả phần quà và app). Xem [spec 0008](../../docs/specs/0008-giftcode.md) mục 6.

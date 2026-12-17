@@ -117,7 +117,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 |---|---|---|
 | M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
-| M3 | Phòng chờ Caro — spec `0004` / `0005` và prototype đã vẽ, chờ duyệt (2026-12-17) | sửa `0004`, `0005` |
+| M3 | Phòng chờ Caro — thiết kế đã duyệt (2026-12-17); BE xong, FE đang làm | sửa `0004`, `0005`, `0006` |
 | M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
 | M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
 | M6 | Vé điểm Caro (miễn trừ / giảm trừ / cộng thêm), handler giftcode `caro.ticket` — có thể chuyển sang Phase 3 | spec mới |
@@ -139,6 +139,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 - *(Góp ý 2026-12-17)* Nút / mục điều hướng không dùng được (đang ở phòng chờ, đang trong trận): vô hiệu + tooltip khi hover, không hiện biểu tượng khóa. Lịch sử và hộp kết quả: *Chiến thắng*, *Thất bại (thoát trận)* cho người thoát, *Thất bại* cho các trường hợp thua khác, *Hòa* — nên thoát trận cần lý do kết thúc riêng `left` (thêm vào ràng buộc `end_reason`, migration mới — **đã đồng ý** 2026-12-17). Hộp kết quả cũng *Chiến thắng / Thất bại*; lý do theo góc nhìn: thắng *Có 5 quân liên tiếp.* / *Đối thủ đầu hàng.* (cả khi đối thủ hết giờ, mất kết nối) / *Đối thủ đã thoát trận.*; thua *Đối thủ đã đủ 5 quân liên tiếp.* / *Bạn đã đầu hàng.*
 - *(Đề xuất trong lúc làm, đã đồng ý)* Có trận chưa kết thúc (kể cả với máy) thì FE tự chuyển về màn chơi, nên bỏ thẻ *trận dở* ở sảnh. Đang ở phòng chờ cũng không tìm / tạo / vào phòng khác. Phòng chờ chỉ ở Redis; bỏ `game.room_ttl`, thêm `ready_timeout` (60s), `ready_countdown` (3s), `room_disconnect_grace` (30s).
 
+- **M3 — BE** (2026-12-17, `plexo-caro-game-service`): thay hàng chờ / phòng mã bằng `RoomService` (phòng chờ trong Redis, hẹn giờ sẵn sàng 60s / đếm ngược 3s / giữ ghế 30s), message `room.find|create|join|ready|kick|leave|sync`, `room.state`, `room.closed`, `match.leave`; `session.ready` thêm `room`. Migration `20261217000001_add_end_reason_left`. Config `game`: bỏ `room_ttl`, thêm `ready_timeout`, `ready_countdown`, `room_disconnect_grace`. Test: unit (`room_test.go`) + E2E WebSocket trên stack local với 2 tài khoản test (ghép, sẵn sàng, đếm ngược, đầu hàng, thoát trận, tạo / vào / kick / chặn, mất kết nối 30s).
 ---
 
 ## 4. Quy ước hiển thị

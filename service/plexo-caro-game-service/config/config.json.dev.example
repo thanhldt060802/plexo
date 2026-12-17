@@ -45,6 +45,8 @@
         "block_both_ends": false,
         "turn_timeout": "30s",
         "state_ttl": "2h",
-        "room_ttl": "5m"
+        "ready_timeout": "60s",
+        "ready_countdown": "3s",
+        "room_disconnect_grace": "30s"
     }
 }

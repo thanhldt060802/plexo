@@ -15,7 +15,7 @@ Tài liệu chung của hệ sinh thái Plexo: kiến trúc tổng thể (phần
 | `plexo` | Tài liệu / DevOps | Tài liệu chung, docker-compose hạ tầng (`infrastructure/`) và deploy: BE (`service/`), FE (`ui/`) | — | [deployment](deployment.md) |
 | `plexo-common-go` | Thư viện Go | Code hạ tầng dùng chung cho mọi BE (cấu hình, HTTP server, lỗi, xác thực, Postgres / Redis, repository generic, WebSocket) | — | [plexo-common-go](repositories/plexo-common-go.md) |
 | `plexo-admin-service` | BE (Go) | Nguồn sự thật duy nhất về User; đăng ký / đăng nhập / đăng xuất / verify; danh sách ứng dụng mở rộng | `api-plexo.thanhldt.site/admin/v1` | [plexo-admin-service](repositories/plexo-admin-service.md) |
-| `plexo-caro-game-service` | BE (Go) | Game Caro: tham chiếu User, engine trận đấu, bot, hàng chờ / phòng, WebSocket, lịch sử, thống kê | `api-plexo.thanhldt.site/caro-game/v1` | [plexo-caro-game-service](repositories/plexo-caro-game-service.md) |
+| `plexo-caro-game-service` | BE (Go) | Game Caro: tham chiếu User, engine trận đấu, bot, phòng chờ, WebSocket, lịch sử, thống kê | `api-plexo.thanhldt.site/caro-game/v1` | [plexo-caro-game-service](repositories/plexo-caro-game-service.md) |
 | `plexo-wallet-service` | BE (Go) | Ví Plexo Coin: số dư, giao dịch, giữ / chia / hủy cược, trao PXC của giftcode; API nội bộ cho service khác | `api-plexo.thanhldt.site/wallet/v1` | [plexo-wallet-service](repositories/plexo-wallet-service.md) |
 | `plexo-gift-service` | BE (Go) | Giftcode: handler trao quà, giftcode nhiều phần quà, nhập code, tự gọi lại phần quà lỗi | `api-plexo.thanhldt.site/gift/v1` | [plexo-gift-service](repositories/plexo-gift-service.md) |
 | `plexo-notification-service` | BE (Go) | Thông báo (chưa có nghiệp vụ) | `api-plexo.thanhldt.site/notification/v1` | [plexo-notification-service](repositories/plexo-notification-service.md) |
@@ -98,7 +98,7 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 | Service | Postgres (database / user: bảng) | Redis (ACL user / prefix: nội dung) |
 |---|---|---|
 | plexo-admin-service | `plexo_admin` / `user_plexo_admin`: `users`, `extension_apps` | `user_plexo` / `admin:`: phiên đăng nhập |
-| plexo-caro-game-service | `plexo_caro_game` / `user_plexo_caro_game`: `players` (tham chiếu `user_uuid`), `matches`, `match_moves` | `user_plexo` / `caro:`: trận đang chơi, hàng chờ, phòng |
+| plexo-caro-game-service | `plexo_caro_game` / `user_plexo_caro_game`: `players` (tham chiếu `user_uuid`), `matches`, `match_moves` | `user_plexo` / `caro:`: trận đang chơi, phòng chờ |
 | plexo-wallet-service | `plexo_wallet` / `user_plexo_wallet`: `accounts` (tham chiếu `user_uuid`), `transactions`, `bets`, `bet_entries` | — |
 | plexo-gift-service | `plexo_gift` / `user_plexo_gift`: `gift_handlers`, `gift_codes`, `gift_code_parts`, `gift_redemptions`, `gift_redemption_parts` | `user_plexo` / `gift:`: chống dò code, khóa lượt nhập |
 

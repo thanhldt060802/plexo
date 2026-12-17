@@ -16,7 +16,7 @@ Nghiệp vụ **đã chốt và đang đúng với code**: quy tắc, luồng, t
 
 | # | Spec | Nội dung |
 |---|---|---|
-| 0004 | [Caro: vào trận](0004-caro-matchmaking.md) | Chơi với máy, hàng chờ, phòng có mã, kết nối realtime |
+| 0004 | [Caro: vào trận và phòng chờ](0004-caro-matchmaking.md) | Chơi với máy, phòng chờ (tự ghép / tự tạo có mã), sẵn sàng, kick, kết nối realtime |
 | 0005 | [Caro: diễn biến trận đấu](0005-caro-gameplay.md) | Luật, lượt đi, hết giờ, đầu hàng, kết thúc, mất kết nối |
 | 0006 | [Caro: lịch sử và thống kê](0006-caro-history-and-stats.md) | Lịch sử, xem lại trận, thống kê cá nhân và tổng quan |
 

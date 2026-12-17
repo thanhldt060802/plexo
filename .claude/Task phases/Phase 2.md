@@ -117,7 +117,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 |---|---|---|
 | M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
-| M3 | Phòng chờ Caro | sửa `0004`, `0005` |
+| M3 | Phòng chờ Caro — spec `0004` / `0005` và prototype đã vẽ, chờ duyệt (2026-12-17) | sửa `0004`, `0005` |
 | M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
 | M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
 | M6 | Vé điểm Caro (miễn trừ / giảm trừ / cộng thêm), handler giftcode `caro.ticket` — có thể chuyển sang Phase 3 | spec mới |
@@ -133,6 +133,11 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 - Áp C vào prototype [0004 sảnh](../../docs/prototypes/0004-caro-matchmaking/lobby.html), [0005 màn chơi](../../docs/prototypes/0005-caro-gameplay/play.html), [0006 lịch sử / xem lại](../../docs/prototypes/0006-caro-history-and-stats/history.html), giữ đủ trạng thái của Phase 1; bản sắc (màu, bàn gỗ, quân) ở `docs/prototypes/_shared/caro-theme.js`. Thành phần mới so với UI hiện tại, cần kiểm tra dữ liệu khi code: **bảng nước đi** (ký hiệu cột A–O, hàng 1–15) ở màn chơi và xem lại; **xem trước bàn cờ** của trận dở và **trận gần đây** ở sảnh; ngôn ngữ / giao diện, số dư, tài khoản chuyển xuống cuối rail (màn hẹp: nút cài đặt trên top bar).
 - *(Góp ý 2026-12-17)* Rail Caro: tên người dùng và số dư lên đầu rail; cuối rail là *Cài đặt* rồi *Plexo Games* (thay *Plexo*). *Cài đặt* mở hộp thoại (*Chủ đề*, *Ngôn ngữ*; sau này *Âm thanh*…). Màn chơi: bảng nước đi chiều cao cố định, cuộn dọc, luôn thấy nước mới nhất; bàn cờ có trục cột A–O, hàng 1–15. `plexo-main-ui`: menu avatar thêm *Cài đặt* mở cùng hộp thoại, bỏ nút ngôn ngữ / giao diện khỏi header sau đăng nhập ([spec 0002](../../docs/specs/0002-user-preferences.md), [prototype 0002](../../docs/prototypes/0002-user-preferences/settings.html); prototype 0007 / 0008 sửa header theo).
 - *(Duyệt 2026-12-17)* Chốt prototype 0002, 0004–0006 (cùng header 0007 / 0008). Trang công khai (đăng nhập, đăng ký) giữ nút ngôn ngữ / chủ đề trên header vì chưa có avatar. FE (`plexo-caro-game-ui` layout mới, `plexo-main-ui` hộp thoại Cài đặt) code cùng M3.
+
+**M3 — thiết kế** (2026-12-17): [spec 0004](../../docs/specs/0004-caro-matchmaking.md) viết lại thành *vào trận và phòng chờ*, [spec 0005](../../docs/specs/0005-caro-gameplay.md) thêm thoát trận; prototype [phòng chờ](../../docs/prototypes/0004-caro-matchmaking/room.html), sảnh (lối tắt, lỗi vào phòng, thông báo phòng đóng), màn chơi (khóa điều hướng, đầu hàng / thoát trận, về phòng chờ).
+- *(Quyết định 2026-12-17)* Mất kết nối khi đang ở phòng chờ: giữ phòng **30 giây** rồi tự rời. Hạn 60 giây của phòng tự ghép áp lại **sau mỗi trận**. Đang ở phòng chờ thì **không chơi với máy** được (phải rời phòng; cũng không tìm / tạo / vào phòng khác — `PLAYER_IN_ROOM`). Hết trận: hộp kết quả có **Về phòng chờ**.
+- *(Góp ý 2026-12-17)* Nút / mục điều hướng không dùng được (đang ở phòng chờ, đang trong trận): vô hiệu + tooltip khi hover, không hiện biểu tượng khóa. Lịch sử và hộp kết quả: *Chiến thắng*, *Thất bại (thoát trận)* cho người thoát, *Thất bại* cho các trường hợp thua khác, *Hòa* — nên thoát trận cần lý do kết thúc riêng `left` (thêm vào ràng buộc `end_reason`, migration mới — **đã đồng ý** 2026-12-17). Hộp kết quả cũng *Chiến thắng / Thất bại*; lý do theo góc nhìn: thắng *Có 5 quân liên tiếp.* / *Đối thủ đầu hàng.* (cả khi đối thủ hết giờ, mất kết nối) / *Đối thủ đã thoát trận.*; thua *Đối thủ đã đủ 5 quân liên tiếp.* / *Bạn đã đầu hàng.*
+- *(Đề xuất trong lúc làm, đã đồng ý)* Có trận chưa kết thúc (kể cả với máy) thì FE tự chuyển về màn chơi, nên bỏ thẻ *trận dở* ở sảnh. Đang ở phòng chờ cũng không tìm / tạo / vào phòng khác. Phòng chờ chỉ ở Redis; bỏ `game.room_ttl`, thêm `ready_timeout` (60s), `ready_countdown` (3s), `room_disconnect_grace` (30s).
 
 ---
 

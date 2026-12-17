@@ -13,9 +13,10 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 
 ### Lịch sử trận
 
-- Chỉ gồm trận **đã kết thúc** mà mình tham gia (trận đang chơi chưa có ở đây — xem nút tiếp tục ở sảnh).
+- Chỉ gồm trận **đã kết thúc** mà mình tham gia (trận đang chơi chưa có ở đây — có trận dở thì FE tự chuyển về màn chơi).
 - Mới nhất trước; lọc theo chế độ (`pvp` / `bot` / tất cả); phân trang (mặc định 20 trận / trang, tối đa 100).
 - Mỗi trận hiện: chế độ, người chơi hai quân (tên hiển thị, hoặc máy), quân của mình, kết quả theo góc nhìn của mình (`outcome`: thắng / thua / hòa) và lý do kết thúc, số nước, thời gian bắt đầu / kết thúc.
+- Nhãn kết quả (lịch sử, xem lại, trận gần đây ở sảnh, hộp kết quả cuối trận): thắng → **Chiến thắng**; thua do mình thoát trận (`end_reason = left`) → **Thất bại (thoát trận)**; thua vì lý do khác → **Thất bại**; hòa → **Hòa**. Lý do kèm theo dùng cùng bảng góc nhìn với hộp kết quả ([0005 — Kết thúc](0005-caro-gameplay.md#kết-thúc)).
 - Tên người chơi lấy từ `plexo-admin-service` tại thời điểm xem (đổi tên hiển thị thì lịch sử hiện tên mới).
 
 ### Xem lại trận
@@ -29,7 +30,7 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 
 ### Thống kê tổng quan (chưa có giao diện)
 
-- `GET /stats/overview`: số người đã từng vào game, số trận đã kết thúc (theo chế độ, theo kết quả `x_win` / `o_win` / `draw`), số trận đang chơi, số người trong hàng chờ.
+- `GET /stats/overview`: số người đã từng vào game, số trận đã kết thúc (theo chế độ, theo kết quả `x_win` / `o_win` / `draw`), số trận đang chơi, số phòng tự ghép đang tìm đối thủ.
 - `GET /stats/matches/daily?from&to&tz`: số trận kết thúc theo từng ngày và chế độ.
   - Mặc định 7 ngày gần nhất tính tới hôm nay; khoảng tối đa **90 ngày**, `from` không được sau `to`.
   - `tz`: múi giờ IANA (ví dụ `Asia/Ho_Chi_Minh`) để chia ngày, mặc định `UTC`.
@@ -54,3 +55,4 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 ## 4. Lịch sử
 
 - Phase 1: chốt toàn bộ nội dung trên.
+- Phase 2 (M3, 2026-12-17): nhãn kết quả *Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa*; thống kê tổng quan đếm phòng đang tìm đối thủ thay cho hàng chờ.

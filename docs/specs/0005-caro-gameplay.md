@@ -48,10 +48,28 @@ Cấu hình theo môi trường (`game` trong `config.json` của service); giá
 |---|---|---|
 | `five_in_row` | Một bên tạo chuỗi thắng | Bên đó thắng (`x_win` / `o_win`), kèm `winning_line` (các ô của chuỗi) |
 | `timeout` | Người tới lượt hết 30 giây | Bên còn lại thắng |
-| `resign` | Một bên gửi `match.resign` (bất kể lượt ai) | Bên còn lại thắng |
+| `resign` | Một bên gửi `match.resign` (**đầu hàng**), bất kể lượt ai | Bên còn lại thắng |
+| `left` | Một bên gửi `match.leave` (**thoát trận**), bất kể lượt ai | Bên còn lại thắng |
 | `board_full` | Bàn kín, không ai thắng | `draw` |
 
-- Kết thúc → cả hai nhận `match.ended`; màn chơi hiện hộp thoại kết quả (ván mới / xem lại / về sảnh).
+- Kết thúc → cả hai nhận `match.ended`; màn chơi hiện hộp thoại kết quả: tiêu đề *Chiến thắng* / *Thất bại* / *Hòa*, kèm lý do **theo góc nhìn của mình** (FE tự dựng từ `end_reason` + `result` + quân của mình):
+
+  | `end_reason` | Người thắng thấy | Người thua thấy |
+  |---|---|---|
+  | `five_in_row` | Có 5 quân liên tiếp. | Đối thủ đã đủ 5 quân liên tiếp. |
+  | `resign` | Đối thủ đầu hàng. | Bạn đã đầu hàng. |
+  | `timeout` (kể cả mất kết nối / bỏ đi không quay lại kịp) | Đối thủ đầu hàng. | Bạn đã hết thời gian lượt đi. |
+  | `left` | Đối thủ đã thoát trận. | Bạn đã thoát trận. |
+  | `board_full` | Hòa — Bàn cờ đã kín. | |
+
+  - Trận online (trong [phòng chờ](0004-caro-matchmaking.md#sẵn-sàng-và-vào-trận)): server gửi tiếp `room.state` (phòng về chờ sẵn sàng); hộp kết quả có *Về phòng chờ* và *Xem lại trận*, kèm trạng thái sẵn sàng của đối thủ.
+  - Chơi với máy: *Ván mới* / *Xem lại trận* / *Về sảnh*.
+
+### Đầu hàng, thoát trận (online)
+
+- **Đầu hàng** (`match.resign`): thua, cả hai về phòng chờ như mọi trận kết thúc.
+- **Thoát trận** (`match.leave`): thua, rồi **rời phòng chờ** về sảnh — áp dụng quy tắc rời phòng ([phòng tự ghép giải tán, chủ phòng rời thì hủy phòng, đối thủ rời thì phòng còn](0004-caro-matchmaking.md#rời-phòng-mất-kết-nối)). Lý do kết thúc `left`; lịch sử của người thoát hiện *Thất bại (thoát trận)*.
+- Cả hai có hộp xác nhận ở FE trước khi gửi. Chơi với máy chỉ có đầu hàng (không có phòng chờ).
 - Trận đã kết thúc được lưu vào lịch sử ([Caro: lịch sử và thống kê](0006-caro-history-and-stats.md)); không đi / đầu hàng được nữa (`MATCH_ALREADY_ENDED`).
 
 ## 3. Mất kết nối, kết nối lại, restart
@@ -90,7 +108,8 @@ sequenceDiagram
 | Client → Server | Payload | Kết quả |
 |---|---|---|
 | `match.move` | `{"match_uuid", "seq", "x", "y"}` | `match.moved` (+ `match.ended`) cho cả hai |
-| `match.resign` | `{"match_uuid"}` | `match.ended` cho cả hai |
+| `match.resign` | `{"match_uuid"}` | `match.ended` (+ `room.state` nếu trận online) cho cả hai |
+| `match.leave` | `{"match_uuid"}` | `match.ended` cho cả hai; người thoát nhận `room.closed {reason: left}`, người còn lại `room.closed` hoặc `room.state` theo quy tắc rời phòng |
 | `match.sync` | `{"match_uuid"}` | `match.state` cho người gửi |
 
 | Server → Client | Payload |
@@ -106,7 +125,8 @@ sequenceDiagram
 | Mã | Khi nào |
 |---|---|
 | `MATCH_NOT_FOUND` | Trận không tồn tại / đã lưu xong / mình không tham gia |
-| `MATCH_ALREADY_ENDED` | Đi hoặc đầu hàng khi trận đã kết thúc |
+| `MATCH_ALREADY_ENDED` | Đi, đầu hàng hoặc thoát khi trận đã kết thúc |
+| `MATCH_NOT_IN_ROOM` | `match.leave` với trận không thuộc phòng chờ (chơi với máy) |
 | `MATCH_NOT_YOUR_TURN` | Chưa tới lượt |
 | `MATCH_STALE_STATE` | `seq` không khớp — cần `match.sync` |
 | `MATCH_CELL_OCCUPIED` | Ô đã có quân |
@@ -122,3 +142,4 @@ sequenceDiagram
 ## 8. Lịch sử
 
 - Phase 1: chốt toàn bộ nội dung trên.
+- Phase 2 (M3, 2026-12-17): trận online nằm trong phòng chờ — hết trận về phòng chờ (*Về phòng chờ*), thêm *Thoát trận* (`match.leave`: thua + rời phòng, `end_reason = left`). Tiêu đề kết quả *Chiến thắng / Thất bại / Hòa*, lý do theo góc nhìn người xem.

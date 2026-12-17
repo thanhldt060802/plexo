@@ -23,7 +23,7 @@ Quy ước chung (Atomic Design, API client, i18n…): [`architecture.md` → Fr
 | `extension-apps` | Danh sách ứng dụng mở rộng, trạng thái loading / empty / error |
 | `wallet` | Số dư trên header (`HeaderBalance`, bấm mở `/wallet`), trang ví, chi tiết giao dịch (`useWalletFormat`: số / thời gian / tên loại / tên ứng dụng theo ngôn ngữ). Query key `["wallet", …]` |
 | `giftcode` | Hộp thoại nhập giftcode (mở từ menu avatar); thành công → làm mới `["wallet"]` |
-| `preferences` | Ngôn ngữ (server action ghi cookie `NEXT_LOCALE`) và giao diện sáng / tối — dùng chung cookie với các ứng dụng khác; màn hẹp gom vào nút cài đặt |
+| `preferences` | Ngôn ngữ (server action ghi cookie `NEXT_LOCALE`) và giao diện sáng / tối — dùng chung cookie với các ứng dụng khác; màn hẹp gom vào nút cài đặt (Phase 2 · M2 dự kiến: chuyển vào hộp thoại *Cài đặt* mở từ menu avatar, [spec 0002](../specs/0002-user-preferences.md)) |
 
 ## Luồng vận hành
 

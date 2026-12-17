@@ -9,25 +9,35 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 | Spec | Prototype | Trạng thái màn hình |
 |---|---|---|
 | [0001](../specs/0001-account-and-session.md) | [Đăng nhập](0001-account-and-session/login.html) · [Đăng ký](0001-account-and-session/register.html) | mặc định, lỗi nhập liệu, lỗi từ API |
-| [0002](../specs/0002-user-preferences.md) | Nút ngôn ngữ / giao diện trên header của mọi prototype | — |
+| [0002](../specs/0002-user-preferences.md) | [Cài đặt](0002-user-preferences/settings.html) · trang công khai: nút trên header của [0001](0001-account-and-session/login.html) | menu tài khoản có *Cài đặt*, hộp thoại Cài đặt (chủ đề, ngôn ngữ) |
 | [0003](../specs/0003-extension-apps.md) | [Trang chủ](0003-extension-apps/home.html) | có ứng dụng, đang tải, rỗng, lỗi |
-| [0007](../specs/0007-plexo-coin-wallet.md) | [Ví Plexo Coin](0007-plexo-coin-wallet/wallet.html) | hai thẻ số dư khả dụng / số tiền đang giữ (lịch sử giao dịch, các khoản đang giữ, không có khoản nào), chi tiết giao dịch (nhận tiền cược khi thắng / hòa, đặt cược, giftcode, khoản đang giữ), tài khoản mới, đang tải, lỗi; số dư trên header trang chủ; header màn hẹp |
-| [0008](../specs/0008-giftcode.md) | [Nhập giftcode](0008-giftcode/redeem.html) | menu tài khoản (nhập giftcode, đăng xuất), mở hộp thoại, lỗi nhập liệu, đang xử lý, thành công (`<code> - <title> đã được phát đến bạn!`, dùng chung cho đang trao quà), 6 lỗi từ API |
+| [0007](../specs/0007-plexo-coin-wallet.md) | [Ví Plexo Coin](0007-plexo-coin-wallet/wallet.html) | hai thẻ số dư khả dụng / số tiền đang giữ (lịch sử giao dịch, các khoản đang giữ, không có khoản nào), chi tiết giao dịch (nhận tiền cược khi thắng / hòa, đặt cược, giftcode, khoản đang giữ), tài khoản mới, đang tải, lỗi; số dư trên header trang chủ |
+| [0008](../specs/0008-giftcode.md) | [Nhập giftcode](0008-giftcode/redeem.html) | menu tài khoản (nhập giftcode, cài đặt, đăng xuất), mở hộp thoại, lỗi nhập liệu, đang xử lý, thành công (`<code> - <title> đã được phát đến bạn!`, dùng chung cho đang trao quà), 6 lỗi từ API |
 
 ### Caro — `plexo-caro-game-ui`
 
 | Spec | Prototype | Trạng thái màn hình |
 |---|---|---|
-| [0004](../specs/0004-caro-matchmaking.md) | [Sảnh](0004-caro-matchmaking/lobby.html) | mặc định, có trận dở, hàng chờ, phòng của bạn, mã phòng sai |
+| [0004](../specs/0004-caro-matchmaking.md) | [Sảnh](0004-caro-matchmaking/lobby.html) | mặc định, có trận dở, hàng chờ, phòng của bạn, mã phòng sai, cài đặt |
 | [0005](../specs/0005-caro-gameplay.md) | [Màn chơi](0005-caro-gameplay/play.html) | tới lượt / chờ đối thủ, sắp hết giờ, đối thủ mất kết nối, mình mất kết nối, chơi với máy, kết quả thắng / thua, đã kết thúc, đang kết nối, trận không còn diễn ra |
 | [0006](../specs/0006-caro-history-and-stats.md) | [Lịch sử](0006-caro-history-and-stats/history.html) · [Xem lại trận](0006-caro-history-and-stats/replay.html) · thống kê ở [Sảnh](0004-caro-matchmaking/lobby.html) | có trận, đang tải, rỗng, lỗi; xem lại cuối trận / giữa trận |
 
-> Các prototype 0001–0006 là **bản ghi lại UI hiện tại** (Phase 1), dựng từ DOM của UI thật chạy local ngày 2026-12-14 với dữ liệu giả. Khi lệch nhau, **UI thật là nguồn sự thật**; sửa prototype khi đổi màn hình đó.
+> Các prototype 0001–0003 là **bản ghi lại UI hiện tại** (Phase 1), dựng từ DOM của UI thật chạy local ngày 2026-12-14 với dữ liệu giả. Khi lệch nhau, **UI thật là nguồn sự thật**; sửa prototype khi đổi màn hình đó.
+>
+> 0004–0006 là **đã chốt Phase 2**: layout riêng của Caro (phương án *Đấu trường*, chốt 2026-12-17 ở mốc M2; bản sắc trong [`_shared/caro-theme.js`](_shared/caro-theme.js)). UI thật vẫn là layout Phase 1 cho tới khi FE code theo bản này.
+
+### Ý tưởng để dành
+
+[`_ideas/`](_ideas/): giao diện đã vẽ nhưng chưa dùng, giữ lại cho game sau. Không phải prototype của spec nào.
+
+| Ý tưởng | Nguồn gốc | Hợp với |
+|---|---|---|
+| [Arcade neon](_ideas/arcade-neon.html) | Phương án B khi chọn layout Caro (Phase 2 · M2) | Game hành động / nhịp nhanh: gradient tím – hồng, neon, nút khối nổi, HUD người chơi + *VS* |
 
 ## Quy ước
 
 - Thư mục theo spec: `NNNN-<tên spec>/<màn hình>.html` (cùng số và tên với file trong `docs/specs/`); một file cho một màn hình (route), mỗi trạng thái của màn hình là một `<template data-state="<key>" data-label="<mô tả>">` trong file. Trạng thái đầu tiên là mặc định.
-- Dùng chung [`_shared/proto.js`](_shared/proto.js): theme (cùng biến màu `globals.css` + `tailwind.config.ts` của các repo FE), thanh công cụ, dựng bàn cờ Caro từ `data-board`. Đổi theme ở FE thì sửa cả file này. Bản sắc riêng của một UI (nếu có) đặt trong `_shared/` hoặc ngay trong file của nó.
+- Dùng chung [`_shared/proto.js`](_shared/proto.js): theme (cùng biến màu `globals.css` + `tailwind.config.ts` của các repo FE), thanh công cụ, dựng bàn cờ Caro từ `data-board`. Đổi theme ở FE thì sửa cả file này. Bản sắc riêng của một UI (nếu có) đặt trong `_shared/` (VD: [`caro-theme.js`](_shared/caro-theme.js), nạp sau `proto.js`) hoặc ngay trong file của nó.
 - Viết bằng **đúng class Tailwind và icon (lucide, SVG inline) mà FE sẽ dùng**, bám component có sẵn (`atoms/`, `molecules/`…) để chuyển sang code thẳng. Text tiếng Việt như trong `messages/vi.json`; dữ liệu giả (tên, mã phòng…), không dùng dữ liệu thật.
 - Đủ trạng thái: mặc định, loading, rỗng, lỗi, các trạng thái nghiệp vụ trong spec (lượt, kết quả, mất kết nối…); kiểm tra ở mobile và desktop, sáng và tối.
 - Không có logic thật: chỉ chuyển trạng thái bằng thanh công cụ, link giữa các màn hình trỏ tới prototype tương ứng.

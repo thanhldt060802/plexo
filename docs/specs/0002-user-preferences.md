@@ -6,7 +6,7 @@ Người dùng chọn ngôn ngữ và giao diện sáng / tối một lần, áp
 |---|---|
 | Repo | `plexo-main-ui`, `plexo-caro-game-ui` (mọi FE mới cũng phải theo) |
 | Chi tiết kỹ thuật | [`architecture.md` → Frontend](../architecture.md#14-frontend-nextjs) |
-| Giao diện | Nút ngôn ngữ / giao diện trên header của mọi [prototype](../prototypes/README.md) |
+| Giao diện | [Cài đặt — main-ui](../prototypes/0002-user-preferences/settings.html) · Caro: trạng thái *Cài đặt* ở [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html) · trang công khai: nút trên header ([Đăng nhập](../prototypes/0001-account-and-session/login.html)) |
 
 ## 1. Quy tắc
 
@@ -21,12 +21,15 @@ Người dùng chọn ngôn ngữ và giao diện sáng / tối một lần, áp
 
 ### Giao diện
 
-- Ba lựa chọn: **sáng**, **tối**, **theo hệ thống** (mặc định).
+- Gọi là **Chủ đề** trên giao diện. Ba lựa chọn: **sáng**, **tối**, **theo hệ thống** (mặc định).
 - Lưu trong trình duyệt theo origin nên dùng chung giữa các ứng dụng; không lưu trên server (đổi thiết bị phải chọn lại).
 
 ### Vị trí điều khiển
 
-- Có ở trang công khai (đăng nhập, đăng ký) và trong ứng dụng sau khi đăng nhập (thanh điều hướng của plexo-main-ui và Caro).
+- **Trang công khai** (đăng nhập, đăng ký): nút ngôn ngữ và chủ đề ngay trên header.
+- **Sau khi đăng nhập**: gom vào hộp thoại **Cài đặt** (mục *Chủ đề*, *Ngôn ngữ*; đổi là áp dụng ngay, không có nút lưu). Hộp thoại là chỗ đặt các cài đặt sau này (ví dụ *Âm thanh* của game).
+  - `plexo-main-ui`: bấm avatar → menu tài khoản → *Cài đặt*.
+  - Caro: mục *Cài đặt* ở cuối rail, ngay trên *Plexo Games* (màn rộng); nút bánh răng trên top bar (màn hẹp).
 
 ## 2. Ngoài phạm vi / chưa làm
 
@@ -36,3 +39,4 @@ Người dùng chọn ngôn ngữ và giao diện sáng / tối một lần, áp
 ## 3. Lịch sử
 
 - Phase 1: chốt toàn bộ nội dung trên.
+- Phase 2 (M2, 2026-12-17): sau khi đăng nhập, ngôn ngữ / chủ đề chuyển từ header vào hộp thoại *Cài đặt*; đổi tên *Giao diện* thành *Chủ đề*.

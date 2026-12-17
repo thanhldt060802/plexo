@@ -51,7 +51,7 @@ Phase 2 có sẵn handler `wallet.coin` → `plexo-wallet-service`, dữ liệu 
 
 ### Nhập giftcode
 
-- Chỉ ở `plexo-main-ui`: bấm **avatar** ở góc phải header → menu tài khoản (*Nhập giftcode*, *Đăng xuất*; sau này thêm tải ảnh đại diện) → *Nhập giftcode* → hộp thoại. Bỏ khoảng trắng và dấu `-` người dùng gõ thêm.
+- Chỉ ở `plexo-main-ui`: bấm **avatar** ở góc phải header → menu tài khoản (*Nhập giftcode*, *Cài đặt*, *Đăng xuất*; sau này thêm tải ảnh đại diện) → *Nhập giftcode* → hộp thoại. Bỏ khoảng trắng và dấu `-` người dùng gõ thêm.
 - Kiểm tra theo thứ tự: code tồn tại và đang bật → người này chưa nhập (đã nhận đủ quà → `GIFT_CODE_ALREADY_REDEEMED`; lượt nhập đang trao dở → gọi tiếp phần còn thiếu, kể cả khi code đã hết hạn / hết lượt sau đó) → mọi handler của code đang bật → chưa hết hạn → còn lượt. Code không tồn tại và code bị tắt trả **cùng một lỗi** `GIFT_CODE_NOT_FOUND`.
 - Hợp lệ → tạo lượt nhập, giữ một lượt của code, gọi **lần lượt mọi handler** của các phần quà.
 - **Thông báo cho người dùng**: mọi phần quà thành công **hoặc** lượt nhập đang trao dở / chờ quản trị (kể cả request nhập khác tới khi lượt nhập đang được trao) đều hiện **cùng một thông báo** `<code> - <title> đã được phát đến bạn!` (ví dụ *TET2027 - Quà Tết 2027 đã được phát đến bạn!*); không hiện chi tiết từng phần quà hay số dư. Dữ liệu liên quan trên UI (ví dụ số dư header) tự cập nhật.

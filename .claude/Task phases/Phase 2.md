@@ -116,7 +116,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 | Mốc | Nội dung | Spec dự kiến |
 |---|---|---|
 | M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
-| M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) | — (prototype) |
+| M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
 | M3 | Phòng chờ Caro | sửa `0004`, `0005` |
 | M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
 | M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
@@ -127,6 +127,12 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 
 **M1 — tiến độ** (2026-12-17): BE `plexo-wallet-service`, `plexo-gift-service` (cùng `plexo-common-go` v0.1.1) và hạ tầng (compose, config mẫu, DB / secret) đã xong. FE: `plexo-main-ui` — số dư trên header, menu avatar (*Nhập giftcode*, *Đăng xuất*; màn hẹp gom ngôn ngữ / giao diện vào nút cài đặt), hộp thoại nhập giftcode, trang `/wallet`; `plexo-caro-game-ui` — số dư trên header (chỉ xem). Biến FE mới: `NEXT_PUBLIC_WALLET_API_URL` (2 UI), `NEXT_PUBLIC_GIFT_API_URL` (main-ui) — GitHub Variables `DEV_` / `PROD_`.
 - *(Quyết định 2026-12-17)* Thống nhất cách liên kết User trong DB: `accounts` của wallet đổi sang `uuid` riêng + `user_uuid` unique như `players` của caro; `transactions` / `bet_entries` tham chiếu `account_uuid` (sửa thẳng migration khởi tạo vì wallet chưa deploy); kết quả chia tiền chuyển từ `bets.payouts` (jsonb theo `user_uuid`) sang cột `bet_entries.payout`. Quy ước ghi ở [`architecture.md` mục 11](../../docs/architecture.md#11-dữ-liệu).
+
+**M2 — kết quả** (2026-12-17): vẽ 3 phương án (A · Vở ô ly, B · Arcade neon, C · Đấu trường), mỗi phương án 4 màn, đủ sáng / tối và mobile.
+- *(Quyết định 2026-12-17)* Chọn **C · Đấu trường**. Lý do: caro là game tư duy, người chơi nhìn bàn cờ lâu nên bàn cờ phải dễ đọc và ít thứ tranh chú ý; ô bấm trên mobile rộng; bố cục (rail trái, thanh người chơi + đồng hồ kẹp trên / dưới bàn cờ, cột phải) có sẵn chỗ cho phòng chờ, cược, xếp hạng (M3–M5); công code thấp nhất. B (Arcade neon) không hợp game tư duy nhưng được giữ ở [`docs/prototypes/_ideas/`](../../docs/prototypes/_ideas/arcade-neon.html) cho một game hành động sau này.
+- Áp C vào prototype [0004 sảnh](../../docs/prototypes/0004-caro-matchmaking/lobby.html), [0005 màn chơi](../../docs/prototypes/0005-caro-gameplay/play.html), [0006 lịch sử / xem lại](../../docs/prototypes/0006-caro-history-and-stats/history.html), giữ đủ trạng thái của Phase 1; bản sắc (màu, bàn gỗ, quân) ở `docs/prototypes/_shared/caro-theme.js`. Thành phần mới so với UI hiện tại, cần kiểm tra dữ liệu khi code: **bảng nước đi** (ký hiệu cột A–O, hàng 1–15) ở màn chơi và xem lại; **xem trước bàn cờ** của trận dở và **trận gần đây** ở sảnh; ngôn ngữ / giao diện, số dư, tài khoản chuyển xuống cuối rail (màn hẹp: nút cài đặt trên top bar).
+- *(Góp ý 2026-12-17)* Rail Caro: tên người dùng và số dư lên đầu rail; cuối rail là *Cài đặt* rồi *Plexo Games* (thay *Plexo*). *Cài đặt* mở hộp thoại (*Chủ đề*, *Ngôn ngữ*; sau này *Âm thanh*…). Màn chơi: bảng nước đi chiều cao cố định, cuộn dọc, luôn thấy nước mới nhất; bàn cờ có trục cột A–O, hàng 1–15. `plexo-main-ui`: menu avatar thêm *Cài đặt* mở cùng hộp thoại, bỏ nút ngôn ngữ / giao diện khỏi header sau đăng nhập ([spec 0002](../../docs/specs/0002-user-preferences.md), [prototype 0002](../../docs/prototypes/0002-user-preferences/settings.html); prototype 0007 / 0008 sửa header theo).
+- *(Duyệt 2026-12-17)* Chốt prototype 0002, 0004–0006 (cùng header 0007 / 0008). Trang công khai (đăng nhập, đăng ký) giữ nút ngôn ngữ / chủ đề trên header vì chưa có avatar. FE (`plexo-caro-game-ui` layout mới, `plexo-main-ui` hộp thoại Cài đặt) code cùng M3.
 
 ---
 

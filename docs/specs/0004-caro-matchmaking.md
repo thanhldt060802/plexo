@@ -21,9 +21,10 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 
 - Mỗi tab mở một WebSocket `wss://api-plexo[-dev].thanhldt.site/caro-game/v1/ws`. Xác thực bằng phiên đăng nhập **trước khi** mở kết nối (lỗi → HTTP 401 / 403, không mở); `Origin` phải là FE được phép.
 - Message client → server: `{"type", "id", "payload"}` (`id` tùy chọn, server trả lỗi kèm `reply_to = id`). Server → client: `{"type", "reply_to", "payload"}`.
-- Ngay khi kết nối, server gửi `session.ready {"active_match_uuid", "room"}`:
+- Ngay khi kết nối, server gửi `session.ready {"active_match_uuid", "room", "rules"}`:
   - `active_match_uuid` khác `null`: đang có trận dở → FE chuyển thẳng tới màn chơi.
   - `room` khác `null` (trạng thái phòng, như `room.state`): đang ở phòng chờ → FE hiện lối tắt / phòng chờ.
+  - `rules`: luật chơi và thời lượng server đang áp dụng (cấu hình `game`). FE hiển thị theo đó (luật chơi, đồng hồ lượt, hạn sẵn sàng, thời gian giữ ghế, thông báo), **không hard code** — đổi cấu hình server thì FE tự đúng.
 - Một User mở nhiều tab: mọi sự kiện (phòng, trận…) gửi tới **tất cả** tab của User.
 
 ## 3. Quy tắc
@@ -152,8 +153,8 @@ sequenceDiagram
 
 | Server → Client | Payload |
 |---|---|
-| `session.ready` | `{"active_match_uuid", "room"}` (`room` như `room.state` hoặc `null`) |
-| `room.state` | `room_uuid, kind (matched / custom), code (custom), host_user_uuid (custom), status, seats [{user_uuid, display_name, ready, online}] (mình luôn ở ghế đầu), searching_since, ready_deadline, countdown_ends_at, match_uuid, last_match {match_uuid, result, you}` |
+| `session.ready` | `{"active_match_uuid", "room", "rules"}` (`room` như `room.state` hoặc `null`; `rules {board_size, win_length, turn_timeout_seconds, ready_timeout_seconds, room_disconnect_grace_seconds}`) |
+| `room.state` | `room_uuid, kind (matched / custom), code (custom), host_user_uuid (custom), status, seats [{user_uuid, display_name, ready, online, offline_since}] (mình luôn ở ghế đầu; `offline_since` null khi online), searching_since, ready_deadline, countdown_ends_at, match_uuid, last_match {match_uuid, result, you}` |
 | `room.closed` | `{"room_uuid", "reason"}` — `left`, `opponent_left`, `host_left`, `kicked`, `ready_timeout`, `disconnected`, `none` |
 | `match.started` | Trạng thái trận — xem [diễn biến trận đấu](0005-caro-gameplay.md#5-message) |
 | `error` | `{"code", "message"}` |
@@ -185,3 +186,4 @@ sequenceDiagram
 
 - Phase 1: hàng chờ ghép ngẫu nhiên, phòng mã hết hạn sau 5 phút; ghép xong vào trận ngay, trận xong về sảnh.
 - Phase 2 (M3, 2026-12-17): thay hàng chờ / phòng mã bằng **phòng chờ** (tự ghép / tự tạo) tồn tại qua nhiều ván: sẵn sàng + đếm ngược 3 giây, hạn 60 giây cho phòng tự ghép, kick + danh sách đen, giữ phòng 30 giây khi mất kết nối, lối tắt trạng thái phòng; `queue.*` / `room.created` / `room.left` thay bằng `room.find` / `room.state` / `room.closed`.
+- Phase 2 (M3, 2026-12-18): `session.ready` thêm `rules` (luật chơi / thời lượng từ cấu hình server), ghế trong `room.state` thêm `offline_since` — FE không còn hard code thời lượng.

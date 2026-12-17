@@ -28,6 +28,8 @@ Cấu hình theo môi trường (`game` trong `config.json` của service); giá
 | Hòa | Bàn kín mà không ai thắng |
 | Thời gian mỗi lượt | **30 giây** (`turn_timeout`) — hết giờ thì người đang tới lượt **thua** |
 
+Các giá trị trên là cấu hình `game` của server; FE nhận qua `session.ready.rules` để hiển thị.
+
 ### Lượt đi
 
 - Chỉ người tới lượt mới được đi; ô phải nằm trong bàn và còn trống.
@@ -143,3 +145,4 @@ sequenceDiagram
 
 - Phase 1: chốt toàn bộ nội dung trên.
 - Phase 2 (M3, 2026-12-17): trận online nằm trong phòng chờ — hết trận về phòng chờ (*Về phòng chờ*), thêm *Thoát trận* (`match.leave`: thua + rời phòng, `end_reason = left`). Tiêu đề kết quả *Chiến thắng / Thất bại / Hòa*, lý do theo góc nhìn người xem.
+- Phase 2 (M3, 2026-12-18): các giá trị trong bảng luật chơi FE nhận qua `session.ready.rules` ([0004](0004-caro-matchmaking.md#2-kết-nối-realtime)), không hard code.

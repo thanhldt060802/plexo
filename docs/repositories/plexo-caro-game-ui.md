@@ -14,19 +14,21 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 
 | Route | Mô tả |
 |---|---|
-| `/games/caro` | Sảnh: chơi với máy, chơi online (tìm trận ngẫu nhiên, tạo phòng / vào phòng bằng mã), tiếp tục trận đang dở, thống kê cá nhân |
-| `/games/caro/play/[matchUuid]` | Màn chơi: bàn cờ, đồng hồ lượt, đầu hàng, hộp thoại kết quả (ván mới / xem lại / về sảnh) |
-| `/games/caro/history` | Lịch sử trận (lọc theo chế độ, phân trang) |
-| `/games/caro/history/[matchUuid]` | Xem lại trận từng nước (về đầu / lùi / tiến / tới cuối / thanh trượt) |
+| `/games/caro` | Sảnh: tìm trận, chơi với máy, chơi với bạn bè (tạo phòng / vào phòng bằng mã); đang ở phòng chờ thì thay nút Tìm trận bằng thẻ phòng chờ và vô hiệu các cách chơi khác (tooltip); thông báo phòng đóng; thống kê, trận gần đây |
+| `/games/caro/room` | Phòng chờ: hai ghế, sẵn sàng / bỏ sẵn sàng, hạn sẵn sàng, đếm ngược vào trận, mã phòng + mời ra (chủ phòng tự tạo), kết quả ván trước; không ở phòng nào → về sảnh |
+| `/games/caro/play/[matchUuid]` | Màn chơi: bàn cờ gỗ có trục tọa độ, đồng hồ lượt, danh sách nước đi, đầu hàng / thoát trận (có xác nhận), hộp kết quả phủ bàn cờ (lý do theo phía mình; online: về phòng chờ / về sảnh nếu phòng đã giải tán; với máy: ván mới) |
+| `/games/caro/history` | Lịch sử trận (lọc theo chế độ, phân trang; nhãn Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa) |
+| `/games/caro/history/[matchUuid]` | Xem lại trận từng nước (về đầu / lùi / tiến / tới cuối) |
 
 | Feature | Nội dung |
 |---|---|
-| `session` | `getMe()` (Server Component, `GET /me` — tạo Player lần đầu), đăng xuất, kết nối realtime theo phiên, thanh điều hướng |
-| `lobby` | `useBotMatch`, `useMatchmaking` (hàng chờ, phòng; hộp thoại chờ có mã phòng + thời gian còn lại; form mã phòng), `useActiveMatch` |
-| `match` | `useMatch` — trạng thái trận qua WebSocket (đồng bộ khi mở / kết nối lại, nước đi, kết thúc, đối thủ mất kết nối), màn chơi, hộp thoại kết quả |
+| `session` | `getMe()` (Server Component, `GET /me` — tạo Player lần đầu), đăng xuất, kết nối realtime theo phiên, `GameShell` (khung Đấu trường: rail / top bar / tab bar, menu tài khoản, lối tắt phòng chờ, khóa điều hướng khi đang trong trận) |
+| `room` | `RoomProvider` / `useRoom` — một nguồn trạng thái phòng chờ và trận hiện tại (`session.ready`, `room.state`, `room.closed`, `match.started` / `ended`), thao tác `room.*`, tự điều hướng; màn phòng chờ |
+| `lobby` | Sảnh, `useBotMatch`, form mã phòng |
+| `match` | `useMatch` — trạng thái trận qua WebSocket (đồng bộ khi mở / kết nối lại, nước đi, kết thúc, đối thủ mất kết nối, đầu hàng, thoát trận), `useResultText` (tiêu đề / nhãn / lý do kết thúc theo phía mình), màn chơi, hộp kết quả |
 | `history` | Danh sách trận, chi tiết + xem lại (`useReplay`) |
-| `wallet` | Số dư Plexo Coin trên header, chỉ xem (trang ví ở plexo-main-ui) |
-| `preferences` | Ngôn ngữ / giao diện (dùng chung cookie với plexo-main-ui) |
+| `wallet` | Số dư Plexo Coin trên rail / top bar, chỉ xem (trang ví ở plexo-main-ui) |
+| `preferences` | Hộp thoại Cài đặt: chủ đề, ngôn ngữ (dùng chung cookie với plexo-main-ui) |
 
 ## Luồng vận hành
 
@@ -35,6 +37,8 @@ Nghiệp vụ: [Caro: vào trận](../specs/0004-caro-matchmaking.md), [diễn b
 
 - **Đăng nhập**: chưa có cookie → `middleware.ts` chuyển sang `{NEXT_PUBLIC_PLEXO_UI_URL}/login?returnTo=/games/caro/...`. Phiên hết hạn khi đang chơi (REST 401 hoặc WebSocket đóng mã `4401`) → chuyển sang đăng nhập.
 - **Realtime**: một kết nối WebSocket mỗi tab (`RealtimeProvider` trong `(game)/layout.tsx`); mất kết nối → tự kết nối lại (1s, 2s, 4s… tối đa 10s) rồi `match.sync`.
+- **Điều hướng tự động** (`RoomProvider`): có trận chưa kết thúc → mọi trang chuyển sang màn chơi (điều hướng bị khóa, tooltip "Đang trong trận, không thể thao tác!"); vừa tìm / tạo / vào phòng hoặc ghép được đối thủ → phòng chờ; phòng đóng khi đang ở phòng chờ → sảnh (kèm thông báo lý do; ở màn chơi thì hộp kết quả đã báo nên không báo lại).
+- Luật chơi / thời lượng (kích thước bàn, số quân thắng, thời gian mỗi lượt, hạn sẵn sàng, thời gian giữ ghế) lấy từ `session.ready.rules` (`useRoom().rules`), không hard code; thời gian giữ ghế còn lại tính từ `seats[].offline_since`.
 - Link nội bộ dùng `next/link` / router (tự gắn `basePath`); link sang plexo-main-ui dùng thẻ `<a>` (`src/lib/plexo-urls.ts`).
 
 ## Cấu hình (`.env`)

@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
 
-Trạng thái: **đã chốt yêu cầu** (2026-12-16) — đang ở Checkpoint 1 (thiết kế M1).
+Trạng thái: **đã chốt yêu cầu** (2026-12-16) — đang làm M1 (BE và FE đã code xong, chờ deploy dev).
 
 ---
 
@@ -124,6 +124,9 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 | — | [Backlog](Backlog.md) (nếu còn thời gian; mục nào làm thì ghi vào đây) | — |
 
 **Checkpoint 1 — thiết kế M1** ([đã duyệt](Phase%202%20-%20Checkpoint%201.md) 2026-12-16): spec `0007`, `0008`; thiết kế 2 service (bảng dữ liệu, API công khai / nội bộ, cách service gọi nhau và xác thực nội bộ, khóa chống lặp); prototype màn nhập giftcode và số dư.
+
+**M1 — tiến độ** (2026-12-17): BE `plexo-wallet-service`, `plexo-gift-service` (cùng `plexo-common-go` v0.1.1) và hạ tầng (compose, config mẫu, DB / secret) đã xong. FE: `plexo-main-ui` — số dư trên header, menu avatar (*Nhập giftcode*, *Đăng xuất*; màn hẹp gom ngôn ngữ / giao diện vào nút cài đặt), hộp thoại nhập giftcode, trang `/wallet`; `plexo-caro-game-ui` — số dư trên header (chỉ xem). Biến FE mới: `NEXT_PUBLIC_WALLET_API_URL` (2 UI), `NEXT_PUBLIC_GIFT_API_URL` (main-ui) — GitHub Variables `DEV_` / `PROD_`.
+- *(Quyết định 2026-12-17)* Thống nhất cách liên kết User trong DB: `accounts` của wallet đổi sang `uuid` riêng + `user_uuid` unique như `players` của caro; `transactions` / `bet_entries` tham chiếu `account_uuid` (sửa thẳng migration khởi tạo vì wallet chưa deploy); kết quả chia tiền chuyển từ `bets.payouts` (jsonb theo `user_uuid`) sang cột `bet_entries.payout`. Quy ước ghi ở [`architecture.md` mục 11](../../docs/architecture.md#11-dữ-liệu).
 
 ---
 

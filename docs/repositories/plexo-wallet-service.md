@@ -35,7 +35,7 @@ Gọi lại cùng thao tác trả kết quả cũ: giữ cùng `reference` + cù
 ## Luồng vận hành
 
 - **Một transaction Postgres mỗi thao tác đổi số dư**: tạo ví còn thiếu rồi khóa các ví `SELECT … FOR UPDATE` theo thứ tự `user_uuid` (tránh deadlock), kiểm tra, ghi `accounts` + `transactions` (+ `bets`). Ràng buộc `CHECK (balance >= 0 AND held >= 0)` chặn số dư âm ở tầng database.
-- **Chống ghi hai lần**: unique `bets.reference` và `transactions (type, ref_type, ref_id, user_uuid)`; hai lệnh trùng chạy đồng thời → lệnh sau gặp unique, đọc lại và trả kết quả của lệnh trước.
+- **Chống ghi hai lần**: unique `bets.reference` và `transactions (type, ref_type, ref_id, account_uuid)`; hai lệnh trùng chạy đồng thời → lệnh sau gặp unique, đọc lại và trả kết quả của lệnh trước.
 - **Giao dịch**: `bet_hold` (−stake mỗi người), `bet_payout` (+payout, mỗi người nhận > 0 — thắng, hòa, chia theo hạng; người nhận 0 không có giao dịch vì số dư khả dụng không đổi), `bet_refund` (+stake khi hủy / quá hạn), `gift_redeem` (`app = plexo`). `ref_type` / `ref_id`: `bet` + uuid ván, `gift_part` + `part_uuid`.
 - **Job hoàn cược quá hạn** (`BetExpirer`, chạy cùng hai HTTP server trong `runner.Run`): mỗi `wallet.expire_interval` tìm tối đa 100 ván `held` tạo trước `now − wallet.bet_ttl` → hoàn tiền, trạng thái `expired`.
 - **Chi tiết giao dịch** (`details`): bắt buộc khi giữ cược (ít nhất một trường; giftcode ví tự ghi trường *Giftcode*), kiểm tra rồi lưu nguyên — tối đa 8 KB, 20 trường, 50 item; trường cần `key`, `label`, `value`; `href` chỉ là đường dẫn tương đối bắt đầu bằng `/`. `bet_payout` / `bet_refund` dùng chi tiết của ván (đã gộp chi tiết lúc chia).
@@ -46,10 +46,10 @@ Postgres `plexo_wallet` (user `user_plexo_wallet`), không dùng Redis:
 
 | Bảng | Cột chính |
 |---|---|
-| `accounts` | `user_uuid` (PK), `balance`, `held`, `created_at`, `updated_at` |
-| `transactions` | `uuid`, `user_uuid`, `app`, `type`, `amount` (có dấu), `balance_after`, `ref_type`, `ref_id`, `details` jsonb, `created_at` — index `(user_uuid, created_at DESC)`, unique `(type, ref_type, ref_id, user_uuid)` |
-| `bets` | `uuid`, `reference` (unique), `app`, `stake`, `status` (`held` / `settled` / `cancelled` / `expired`), `details` jsonb, `payouts` jsonb, `created_at`, `closed_at` |
-| `bet_entries` | `bet_uuid`, `user_uuid`, `stake` (PK `bet_uuid, user_uuid`) |
+| `accounts` | `uuid` (PK), `user_uuid` (unique — liên kết User), `balance`, `held`, `created_at`, `updated_at` |
+| `transactions` | `uuid`, `account_uuid` → `accounts.uuid`, `app`, `type`, `amount` (có dấu), `balance_after`, `ref_type`, `ref_id`, `details` jsonb, `created_at` — index `(account_uuid, created_at DESC)`, unique `(type, ref_type, ref_id, account_uuid)` |
+| `bets` | `uuid`, `reference` (unique), `app`, `stake`, `status` (`held` / `settled` / `cancelled` / `expired`), `details` jsonb, `created_at`, `closed_at` |
+| `bet_entries` | `bet_uuid`, `account_uuid` → `accounts.uuid`, `stake` (tiền cược), `payout` (số nhận về khi chốt, `NULL` = chưa chốt, `>= 0`, có thể lớn hơn `stake`; tổng `payout` của ván = tổng `stake`) — PK `bet_uuid, account_uuid` |
 
 `app` / `type` là text, kiểm tra theo danh sách trong code (`model.Apps`, hằng `Tx*`) — thêm ứng dụng / loại không cần migration.
 

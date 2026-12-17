@@ -94,6 +94,10 @@ Repo `plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanh
 | Secret | `GHAPP_PLEXO_CI_PRIVATE_KEY` | Nội dung file private key (`.pem`) của GitHub App `plexo-ci` | 5 repo BE |
 | Variable | `DEV_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo-dev.thanhldt.site/admin/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
 | Variable | `PROD_NEXT_PUBLIC_ADMIN_API_URL` | `https://api-plexo.thanhldt.site/admin/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
+| Variable | `DEV_NEXT_PUBLIC_WALLET_API_URL` | `https://api-plexo-dev.thanhldt.site/wallet/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
+| Variable | `PROD_NEXT_PUBLIC_WALLET_API_URL` | `https://api-plexo.thanhldt.site/wallet/v1` | `plexo-main-ui`, `plexo-caro-game-ui` |
+| Variable | `DEV_NEXT_PUBLIC_GIFT_API_URL` | `https://api-plexo-dev.thanhldt.site/gift/v1` | `plexo-main-ui` |
+| Variable | `PROD_NEXT_PUBLIC_GIFT_API_URL` | `https://api-plexo.thanhldt.site/gift/v1` | `plexo-main-ui` |
 | Variable | `DEV_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo-dev.thanhldt.site/caro-game/v1` | `plexo-caro-game-ui` |
 | Variable | `PROD_NEXT_PUBLIC_CARO_GAME_API_URL` | `https://api-plexo.thanhldt.site/caro-game/v1` | `plexo-caro-game-ui` |
 | Variable | `DEV_NEXT_PUBLIC_CARO_GAME_WS_URL` | `wss://api-plexo-dev.thanhldt.site/caro-game/v1/ws` | `plexo-caro-game-ui` |

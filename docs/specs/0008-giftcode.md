@@ -143,3 +143,4 @@ Lỗi đếm vào giới hạn chống dò: `GIFT_CODE_NOT_FOUND`, `GIFT_CODE_EX
 - Phase 2 (Checkpoint 1, 2026-12-16): chốt toàn bộ nội dung trên; chưa triển khai (M1).
 - Phase 2 (M1, 2026-12-16): triển khai `plexo-gift-service`; làm rõ thứ tự kiểm tra (lượt nhập đang trao dở được gọi tiếp trước khi xét hạn / lượt), lỗi 4xx của handler, nhập đồng thời, lỗi quản trị gọi lại.
 - Phase 2 (M1, 2026-12-17): giftcode đổi `description` → `title`, mỗi phần quà có `description`; nhập thành công và đang trao quà hiện cùng thông báo `<code> - <title> đã được phát đến bạn!`; hòm thư để phase sau.
+- Phase 2 (M1, 2026-12-17): FE — hộp thoại nhập giftcode mở từ menu avatar ở `plexo-main-ui`.

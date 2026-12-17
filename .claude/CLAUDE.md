@@ -43,8 +43,8 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | `plexo-caro-game-service` | BE (Go) | Hoàn thành Phase 1 | Game Caro: tham chiếu User, trận đấu, bot, matchmaking, realtime, lịch sử, API thống kê. |
 | `plexo-wallet-service` | BE (Go) | Đang làm Phase 2 (M1) | Ví Plexo Coin (PXC): số dư, giao dịch, giữ / chia / hủy cược; API nội bộ cho service khác. |
 | `plexo-gift-service` | BE (Go) | Đang làm Phase 2 (M1) | Giftcode: handler trao quà, giftcode nhiều phần quà, nhập code. |
-| `plexo-main-ui` | FE (Next.js) | Hoàn thành Phase 1 | Ứng dụng chính: đăng nhập, đăng ký, đăng xuất, danh sách ứng dụng mở rộng. |
-| `plexo-caro-game-ui` | FE (Next.js) | Hoàn thành Phase 1 | Giao diện game Caro: chơi với bot, chơi online, lịch sử trận. |
+| `plexo-main-ui` | FE (Next.js) | Đang làm Phase 2 (M1) | Ứng dụng chính: đăng nhập, đăng ký, đăng xuất, danh sách ứng dụng mở rộng, ví Plexo Coin, nhập giftcode. |
+| `plexo-caro-game-ui` | FE (Next.js) | Đang làm Phase 2 (M1) | Giao diện game Caro: chơi với bot, chơi online, lịch sử trận. |
 
 - **Không đọc, không sửa** repository nào ngoài bảng trên khi chưa được hỏi ý kiến.
 - `plexo` public (tài khoản cá nhân `thanhldt060802`) — **không đưa secret, mật khẩu, token, dữ liệu cá nhân vào bất kỳ file nào của repo này**, kể cả `.claude/`. Các repo còn lại private trong organization `thanhldt-plexo`.

@@ -136,3 +136,4 @@ sequenceDiagram
 ## 7. Lịch sử
 
 - Phase 2 (Checkpoint 1, 2026-12-16): chốt toàn bộ nội dung trên (kèm mục tiền đang giữ, chi tiết giao dịch); chưa triển khai (M1).
+- Phase 2 (M1, 2026-12-17): triển khai `plexo-wallet-service`; FE — số dư trên header (`plexo-main-ui` bấm mở `/wallet`, `plexo-caro-game-ui` chỉ xem), trang ví, chi tiết giao dịch.

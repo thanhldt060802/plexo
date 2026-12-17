@@ -25,6 +25,7 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 | `lobby` | `useBotMatch`, `useMatchmaking` (hàng chờ, phòng; hộp thoại chờ có mã phòng + thời gian còn lại; form mã phòng), `useActiveMatch` |
 | `match` | `useMatch` — trạng thái trận qua WebSocket (đồng bộ khi mở / kết nối lại, nước đi, kết thúc, đối thủ mất kết nối), màn chơi, hộp thoại kết quả |
 | `history` | Danh sách trận, chi tiết + xem lại (`useReplay`) |
+| `wallet` | Số dư Plexo Coin trên header, chỉ xem (trang ví ở plexo-main-ui) |
 | `preferences` | Ngôn ngữ / giao diện (dùng chung cookie với plexo-main-ui) |
 
 ## Luồng vận hành
@@ -42,6 +43,7 @@ Nghiệp vụ: [Caro: vào trận](../specs/0004-caro-matchmaking.md), [diễn b
 |---|---|
 | `NEXT_PUBLIC_CARO_GAME_API_URL`, `NEXT_PUBLIC_CARO_GAME_WS_URL` | REST / WebSocket của `plexo-caro-game-service` (gắn lúc build) |
 | `NEXT_PUBLIC_ADMIN_API_URL` | Đăng xuất qua `plexo-admin-service` |
+| `NEXT_PUBLIC_WALLET_API_URL` | Số dư trên header (`plexo-wallet-service`) |
 | `NEXT_PUBLIC_PLEXO_UI_URL` | Trang đăng nhập / trang chủ Plexo |
 | `CARO_GAME_API_INTERNAL_URL` | URL nội bộ cho Server Component trên server |
 | `SESSION_COOKIE_NAME` | Tên cookie phiên của môi trường (đọc lúc chạy, trong `middleware.ts`) |

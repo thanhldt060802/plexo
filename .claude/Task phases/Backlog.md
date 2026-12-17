@@ -22,3 +22,9 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `plexo-caro-game-service` | Nhỏ nhưng tăng dần theo số trận. |
 | Đồng hồ lượt phía client theo độ lệch giờ server | `plexo-caro-game-ui` | Đang tính theo giờ máy người chơi → lệch giờ máy thì lệch vài giây hiển thị. |
 | Phân quyền / quản lý API key | `plexo-admin-service` | API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng một `X-Admin-Key` chung. |
+
+## Cải tiến kiến trúc
+
+| Việc | Vùng | Lý do / ghi chú |
+|---|---|---|
+| Khi User đăng ký, phát sự kiện qua message queue để các service cần tài khoản liên kết tự tạo bất đồng bộ | `plexo-admin-service` (phát `user.registered`), `plexo-wallet-service` (ví), `plexo-caro-game-service` (Player), service sau này | Hiện mỗi service tự tạo bản ghi lần đầu dùng tới: ví tạo khi có tiền vào / ra (`GET /me` trả ví rỗng), Player Caro tạo ở `GET /me`. Queue giúp dữ liệu có sẵn từ đầu và bỏ logic "tạo nếu thiếu" rải rác. Cần chốt trước: chọn message queue (Redis Streams đã có sẵn / NATS / RabbitMQ…), consumer idempotent theo `user_uuid`, cách bù cho User đã có từ trước (backfill), giữ "tạo nếu thiếu" làm phương án dự phòng khi sự kiện đến trễ. |

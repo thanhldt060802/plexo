@@ -99,7 +99,7 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 |---|---|---|
 | plexo-admin-service | `plexo_admin` / `user_plexo_admin`: `users`, `extension_apps` | `user_plexo` / `admin:`: phiên đăng nhập |
 | plexo-caro-game-service | `plexo_caro_game` / `user_plexo_caro_game`: `players` (tham chiếu `user_uuid`), `matches`, `match_moves` | `user_plexo` / `caro:`: trận đang chơi, hàng chờ, phòng |
-| plexo-wallet-service | `plexo_wallet` / `user_plexo_wallet`: `accounts`, `transactions`, `bets`, `bet_entries` | — |
+| plexo-wallet-service | `plexo_wallet` / `user_plexo_wallet`: `accounts` (tham chiếu `user_uuid`), `transactions`, `bets`, `bet_entries` | — |
 | plexo-gift-service | `plexo_gift` / `user_plexo_gift`: `gift_handlers`, `gift_codes`, `gift_code_parts`, `gift_redemptions`, `gift_redemption_parts` | `user_plexo` / `gift:`: chống dò code, khóa lượt nhập |
 
 - ID: UUID v7 sinh trong Go. Migration SQL nằm trong repo của service, tự chạy khi khởi động.
@@ -177,6 +177,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 - **Khai báo tài khoản**: file mẫu trong `infrastructure/` là nguồn sự thật — `postgres/init-database-with-account.sql.example` (user + database của từng service), `redis/users.acl.example` (ACL user); mật khẩu là placeholder secret. `scripts/setup-stack.sh` sinh file thật (không commit, mỗi lần chạy đều ghi đè từ file mẫu), `setup.sh` tạo tài khoản chưa có trong container. Tên user / database / placeholder phải khớp khối `database` / `redis` trong `config.json.<env>.example` của service.
 - **Secret trong file mẫu**: ghi placeholder `{<shared|private>.<tầng>.<chủ sở hữu>.<đường dẫn>}` (không bao giờ ghi giá trị thật), khai báo kèm loại (`gen` / `gen:<n>` / `input`) và môi trường (tùy chọn) trong `scripts/placeholders.reqvar`; `setup-stack.sh` lưu giá trị ở `scripts/.secrets/<env>.env` (không commit, khóa = tên) rồi điền vào file sinh ra — placeholder không khai báo được giữ nguyên. Secret dùng chung giữa nhiều service (mật khẩu Redis `user_plexo`) là `shared`, còn lại `private` của đúng chủ sở hữu. Chi tiết: [`deployment.md`](deployment.md).
 - Không service nào đọc database / key của service khác — trao đổi qua API.
+- **Liên kết User**: User chỉ lưu ở `plexo-admin-service`. Service cần dữ liệu riêng theo User thì có **một bảng liên kết** với `uuid` riêng (PK) + `user_uuid` `NOT NULL UNIQUE` (không có khóa ngoại thật vì khác database), ví dụ `players` (caro), `accounts` (wallet); các bảng khác trong service tham chiếu `uuid` của bảng liên kết, không tham chiếu thẳng `user_uuid`. API giữa các service và API công khai vẫn dùng `user_uuid` — service tự đổi sang uuid nội bộ. Bản ghi liên kết tạo khi lần đầu được dùng tới. Bảng chỉ ghi lại một sự kiện của User mà service không có bảng liên kết (ví dụ `redemptions` của gift) lưu `user_uuid` trực tiếp.
 - Migration bằng code (`bun/migrate`), nằm trong repo của service.
 
 ## 12. Xác thực

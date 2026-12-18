@@ -179,6 +179,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 - Không service nào đọc database / key của service khác — trao đổi qua API.
 - **Liên kết User**: User chỉ lưu ở `plexo-admin-service`. Service cần dữ liệu riêng theo User thì có **một bảng liên kết** với `uuid` riêng (PK) + `user_uuid` `NOT NULL UNIQUE` (không có khóa ngoại thật vì khác database), ví dụ `players` (caro), `accounts` (wallet); các bảng khác trong service tham chiếu `uuid` của bảng liên kết, không tham chiếu thẳng `user_uuid`. API giữa các service và API công khai vẫn dùng `user_uuid` — service tự đổi sang uuid nội bộ. Bản ghi liên kết tạo khi lần đầu được dùng tới. Bảng chỉ ghi lại một sự kiện của User mà service không có bảng liên kết (ví dụ `redemptions` của gift) lưu `user_uuid` trực tiếp.
 - Migration bằng code (`bun/migrate`), nằm trong repo của service.
+- **Cấu hình "cứng"** — giá trị đặt một lần rồi không được đổi vì dữ liệu phụ thuộc vào nó (ví dụ mốc mùa xếp hạng Caro): không đặt trong `config.json`, mà lưu trong bảng **`app_settings`** của service (`key` varchar PK dạng `<nhóm>.<tên>`, `value` jsonb, `created_at`). Giá trị đầu tiên do migration ghi (`INSERT … ON CONFLICT (key) DO NOTHING`); service đọc lúc khởi động. Muốn đổi là thao tác dữ liệu có chủ đích (SQL tay, cân nhắc dữ liệu đã có), không phải sửa config. Cấu hình chỉnh được bất cứ lúc nào (ngưỡng, chu kỳ, timeout…) vẫn ở `config.json`.
 
 ## 12. Xác thực
 

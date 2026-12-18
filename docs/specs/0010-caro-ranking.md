@@ -27,9 +27,9 @@ Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của m
 
 ### Mùa
 
-- Mùa 1 bắt đầu lúc `ranking.season_start` (cấu hình server; prod: khi tính năng lên prod). Mùa *n* = `[start + (n − 1) × 90 ngày, start + n × 90 ngày)`. Thời điểm bắt đầu **không đổi** sau khi đã có mùa (đổi sẽ làm lệch các mùa đã qua).
+- Mùa 1 bắt đầu **00:00 (giờ Việt Nam) ngày tính năng được triển khai** lên môi trường đó (migration ghi mốc vào `app_settings`; prod: khi tính năng lên prod). Mùa *n* = `[start + (n − 1) × 90 ngày, start + n × 90 ngày)`. Thời điểm bắt đầu **không đổi** sau khi đã có mùa (đổi sẽ làm lệch các mùa đã qua).
 - Trận tính vào **mùa lúc trận bắt đầu**, kể cả khi kết thúc sau khi mùa mới đã bắt đầu.
-- Trước `season_start`: chưa có mùa — trận không cộng / trừ điểm, ghép trận chỉ theo mức cược.
+- Trước mốc mùa 1 (hoặc khi chưa có mốc): chưa có mùa — trận không cộng / trừ điểm, ghép trận chỉ theo mức cược.
 - Mùa mới: điểm, chuỗi, "đã gặp" và hệ số hai người đều bắt đầu lại từ 0 (dữ liệu mùa cũ giữ nguyên để xem lại).
 
 ### Chuỗi thắng / thua
@@ -134,7 +134,7 @@ sequenceDiagram
 
 | Server → Client | Trường thêm |
 |---|---|
-| `session.ready` | `rules.ranking {season_start, window_start, window_step, window_step_seconds, window_open_seconds}` (`season_start`: lúc mùa 1 bắt đầu, `null` khi server chưa cấu hình — sảnh đếm ngược tới mùa 1; ngưỡng 100, 50, 10, 60) |
+| `session.ready` | `rules.ranking {season_start, window_start, window_step, window_step_seconds, window_open_seconds}` (`season_start`: lúc mùa 1 bắt đầu, `null` khi chưa có mốc; mốc ở tương lai → sảnh đếm ngược tới mùa 1; ngưỡng 100, 50, 10, 60) |
 | `room.state` | ghế: `points` (điểm mùa hiện tại, chỉ phòng tự ghép); phòng đang tìm: `searching_since` để FE tính phạm vi |
 | `match.ended` | `rating` theo góc nhìn người nhận (`null` khi không phải trận xếp hạng): `{season, delta, points, win_streak, loss_streak, parts: {base, pair, streak, cap, adjust, floor}}` — các phần theo thứ tự tính, cộng lại bằng `delta` (`cap`: phần cắt để không quá 40, `floor`: phần không trừ vì điểm không âm) |
 
@@ -159,4 +159,4 @@ sequenceDiagram
 
 ## 7. Lịch sử
 
-- Phase 2 (M5, 2026-12-19): chốt nghiệp vụ điểm xếp hạng, mùa, bảng xếp hạng, ghép theo điểm cùng prototype; triển khai `plexo-caro-game-service` (mùa, tính điểm cùng giao dịch lưu trận, ghép theo điểm + job ghép định kỳ, API bảng xếp hạng), `plexo-caro-game-ui` (trang *Xếp hạng*, thẻ mùa, điểm ở phòng chờ / hộp kết quả / lịch sử). Thêm `rules.ranking.season_start` và phần `cap` trong `rating.parts` lúc code.
+- Phase 2 (M5, 2026-12-19): chốt nghiệp vụ điểm xếp hạng, mùa, bảng xếp hạng, ghép theo điểm cùng prototype; triển khai `plexo-caro-game-service` (mùa, tính điểm cùng giao dịch lưu trận, ghép theo điểm + job ghép định kỳ, API bảng xếp hạng), `plexo-caro-game-ui` (trang *Xếp hạng*, thẻ mùa, điểm ở phòng chờ / hộp kết quả / lịch sử). Thêm `rules.ranking.season_start` và phần `cap` trong `rating.parts` lúc code; mốc / độ dài mùa lưu trong bảng `app_settings` (migration ghi lúc triển khai), không nằm trong cấu hình.

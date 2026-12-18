@@ -57,8 +57,6 @@
         "bet_settle_interval": "1m"
     },
     "ranking": {
-        "season_start": "2026-12-01T00:00:00+07:00",
-        "season_length": "2160h",
         "window_start": 100,
         "window_step": 50,
         "window_step_interval": "10s",

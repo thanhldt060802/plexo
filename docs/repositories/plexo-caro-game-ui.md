@@ -14,11 +14,12 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 
 | Route | Mô tả |
 |---|---|
-| `/games/caro` | Sảnh: tìm trận (hộp thoại chọn mức cược — một mức / khoảng, nhớ lựa chọn trong `localStorage` `caro.find_stake`), chơi với máy, chơi với bạn bè (tạo phòng / vào phòng bằng mã); đang ở phòng chờ thì thay nút Tìm trận bằng thẻ phòng chờ và vô hiệu các cách chơi khác (tooltip); thông báo phòng đóng; thống kê, trận gần đây (kèm số PXC được / mất) |
-| `/games/caro/room` | Phòng chờ: thanh mức cược (chủ phòng tự tạo đổi được khi chưa sẵn sàng), báo số dư không đủ / giữ tiền lỗi / chủ phòng đổi mức cược, hai ghế, sẵn sàng / bỏ sẵn sàng, hạn sẵn sàng, đếm ngược vào trận, mã phòng + mời ra (chủ phòng tự tạo), kết quả ván trước; không ở phòng nào → về sảnh |
-| `/games/caro/play/[matchUuid]` | Màn chơi: bàn cờ gỗ có trục tọa độ, đồng hồ lượt, danh sách nước đi, đầu hàng / thoát trận (có xác nhận), thẻ thông tin (chế độ, mức cược), hộp kết quả phủ bàn cờ (lý do và số PXC được / mất theo phía mình; online: về phòng chờ / về sảnh nếu phòng đã giải tán; với máy: ván mới) |
-| `/games/caro/history` | Lịch sử trận (lọc theo chế độ, phân trang; nhãn Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa, số PXC được / mất) |
-| `/games/caro/history/[matchUuid]` | Xem lại trận từng nước (về đầu / lùi / tiến / tới cuối); loại phòng, số PXC được / mất và mức cược |
+| `/games/caro` | Sảnh: tìm trận (hộp thoại chọn mức cược — một mức / khoảng, nhớ lựa chọn trong `localStorage` `caro.find_stake`), chơi với máy, chơi với bạn bè (tạo phòng / vào phòng bằng mã); đang ở phòng chờ thì thay nút Tìm trận bằng thẻ phòng chờ và vô hiệu các cách chơi khác (tooltip); thông báo phòng đóng; thẻ mùa xếp hạng (điểm, hạng, chuỗi, còn bao lâu hết mùa; trước khi có mùa: đếm ngược tới mùa 1), thống kê, trận gần đây (kèm số PXC / điểm được / mất) |
+| `/games/caro/room` | Phòng chờ: thanh mức cược (chủ phòng tự tạo đổi được khi chưa sẵn sàng), báo số dư không đủ / giữ tiền lỗi / chủ phòng đổi mức cược, hai ghế, sẵn sàng / bỏ sẵn sàng, hạn sẵn sàng, đếm ngược vào trận, mã phòng + mời ra (chủ phòng tự tạo), kết quả ván trước; phòng tự ghép: điểm hai người, khoảng điểm đang tìm (tính từ `rules.ranking` và `searching_since`); không ở phòng nào → về sảnh |
+| `/games/caro/play/[matchUuid]` | Màn chơi: bàn cờ gỗ có trục tọa độ, đồng hồ lượt, danh sách nước đi, đầu hàng / thoát trận (có xác nhận), thẻ thông tin (chế độ, mức cược), hộp kết quả phủ bàn cờ (lý do, số PXC được / mất, điểm xếp hạng và các phần cộng lại theo phía mình; online: về phòng chờ / về sảnh nếu phòng đã giải tán; với máy: ván mới) |
+| `/games/caro/history` | Lịch sử trận (lọc theo chế độ, phân trang; nhãn Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa, số PXC / điểm được / mất) |
+| `/games/caro/history/[matchUuid]` | Xem lại trận từng nước (về đầu / lùi / tiến / tới cuối); loại phòng, số PXC được / mất và mức cược, số điểm và điểm sau trận |
+| `/games/caro/ranking` | Bảng xếp hạng: chọn mùa, thời gian mùa, thẻ của mình (hạng, điểm, chuỗi, thắng / thua / hòa), top 100, dòng của mình ghim dưới khi ngoài top; chưa có hạng / chưa có mùa |
 
 | Feature | Nội dung |
 |---|---|
@@ -27,6 +28,7 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 | `lobby` | Sảnh, `useBotMatch`, form mã phòng, `FindMatchDialog` (chọn mức cược) |
 | `match` | `useMatch` — trạng thái trận qua WebSocket (đồng bộ khi mở / kết nối lại, nước đi, kết thúc, đối thủ mất kết nối, đầu hàng, thoát trận), `useResultText` (tiêu đề / nhãn / lý do kết thúc theo phía mình), màn chơi, hộp kết quả |
 | `history` | Danh sách trận, chi tiết + xem lại (`useReplay`) |
+| `ranking` | Trang bảng xếp hạng (`useSeasons`, `useLeaderboard`), `SeasonCard` (sảnh), `RatingBreakdown` (hộp kết quả: diễn giải `rating.parts`), `useRankingFormat`; `match.ended` có `rating` → đọc lại query xếp hạng và `router.refresh()` (thẻ mùa ở sảnh) |
 | `wallet` | Số dư Plexo Coin trên rail / top bar, chỉ xem (trang ví ở plexo-main-ui) |
 | `preferences` | Hộp thoại Cài đặt: chủ đề, ngôn ngữ (dùng chung cookie với plexo-main-ui) |
 

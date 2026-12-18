@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
 
-Trạng thái: **đã chốt yêu cầu** (2026-12-16) — M1–M3 xong và đã lên dev (2026-12-18); đang thiết kế M4.
+Trạng thái: **đã chốt yêu cầu** (2026-12-16) — M1–M3 xong và đã lên dev (2026-12-18); M4, M5 code xong (local); tiếp theo M6. M4–M6 lên dev một lần sau khi xong M6.
 
 ---
 
@@ -119,7 +119,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
 | M3 | Phòng chờ Caro — thiết kế đã duyệt (2026-12-17); BE, FE caro-ui, hộp thoại Cài đặt plexo-main-ui xong (2026-12-18) — **xong** | sửa `0004`, `0005`, `0006` |
 | M4 | Cược trong Caro — thiết kế đã duyệt (2026-12-18); BE, FE caro-ui xong, test local (2026-12-18) — chờ deploy dev | [`0009`](../../docs/specs/0009-caro-betting.md), sửa `0007` |
-| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
+| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) — code xong (2026-12-19, local) | [`0010`](../../docs/specs/0010-caro-ranking.md) |
 | M6 | Vé điểm Caro (miễn trừ / giảm trừ / cộng thêm), handler giftcode `caro.ticket` — có thể chuyển sang Phase 3 | spec mới |
 | — | [Backlog](Backlog.md) (nếu còn thời gian; mục nào làm thì ghi vào đây) | — |
 
@@ -161,6 +161,26 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
   - `plexo-caro-game-ui`: hộp thoại *Tìm trận* (một mức / khoảng, nhớ lựa chọn), thanh mức cược + hộp *Đổi mức cược* ở phòng chờ, báo số dư không đủ / giữ tiền lỗi / chủ phòng đổi mức, thẻ thông tin + hộp kết quả ở màn chơi, số PXC ở trận gần đây / lịch sử / xem lại, đọc lại số dư khi trận bắt đầu / kết thúc.
   - Hạ tầng: placeholder `shared.service.internal.caro.wallet.api_key`, `internal.api_keys.caro` (wallet), `services.wallet` (caro) trong file mẫu dev / prod / local.
   - Test: unit (`bet_test.go` — khoảng cược, số dư, đổi mức, giữ / chia / hòa, giữ lỗi, hủy khi tạo trận lỗi, job chia lại; wallet `TestWalletTransactions` thêm Balances) + E2E WebSocket trên stack local (`an_nguyen_m1`, `m1_tester`, `m1_browser`): tự ghép 20–50 gặp 30–40 → cược 40, giữ / chia đúng số dư; phòng tự tạo (tạo không kiểm tra số dư, khách thiếu tiền không sẵn sàng được, đổi mức → khách về chưa sẵn sàng, `ROOM_NOT_HOST`, `ROOM_HOST_READY`); tìm trận vượt số dư; ví tắt lúc giữ → cả hai `WALLET_UNAVAILABLE`, phòng về chờ sẵn sàng; ví tắt lúc chia → `held`, bật lại thì job chia xong (`settled`); chi tiết giao dịch ví (chế độ, link trận). Trình duyệt: hộp thoại Tìm trận, phòng chờ, số dư header giảm khi bắt đầu / tăng khi thắng, hộp kết quả +50 PXC, lịch sử, xem lại, đổi mức cược (kiểm tra số không hợp lệ), sẵn sàng khi thiếu tiền.
+
+**M5 — thiết kế** (2026-12-19, đã duyệt "Duyệt, code đi"): [spec 0010](../../docs/specs/0010-caro-ranking.md) — mùa 90 ngày từ `ranking.season_start`, chuỗi thắng / thua, hệ số hai người, công thức điểm (cộng phần hai người và phần chuỗi, tối đa 40, bước điều chỉnh cho vé M6, không âm), ghép theo điểm (ngưỡng nới theo thời gian chờ, thử ghép định kỳ), bảng xếp hạng (top 100 + hạng của mình, các mùa trước); prototype [bảng xếp hạng](../../docs/prototypes/0010-caro-ranking/leaderboard.html) và phần điểm trên sảnh / phòng chờ / màn chơi / lịch sử / xem lại, mục *Xếp hạng* trên rail.
+- *(Chốt luật 2026-12-19)* Chuỗi W/L và hệ số hai người là **hai tiêu chí độc lập**. Thắng → mất chuỗi thua, thua → mất chuỗi thắng (mọi trận, kể cả trận 0 điểm). Chuỗi thắng chỉ tăng khi thắng người **chưa gặp trong mùa** hoặc người **đang dẫn mình** (≥ 1 trận); chuỗi thua chỉ tăng khi thua người chưa gặp hoặc thua người **mình đang dẫn**; còn lại chuỗi giữ nguyên. Phần chuỗi `0,1 × (k − 3)` chỉ áp khi chuỗi **vừa tăng** lên k ≥ 4. Thắng ngược: phần hai người `+0,2n` **cộng** với phần chuỗi (không nhân). Phía người thua đối xứng với phía người thắng. Hòa: 0 điểm, không đổi chuỗi / hệ số, vẫn tính là đã gặp. Trận tính vào mùa lúc bắt đầu. Bằng điểm → ai đạt điểm đó trước đứng trên; bảng chỉ gồm người đã chơi ≥ 1 trận xếp hạng trong mùa.
+- Thiết kế dữ liệu (`plexo-caro-game-service`, migration mới — đã duyệt):
+  - `matches.season` (số mùa chốt lúc trận bắt đầu; `null` = không xếp hạng: phòng tự tạo, máy, trước khi có mùa).
+  - `season_players` (`season`, `player_uuid`, `points`, `win_streak`, `loss_streak`, `wins`, `losses`, `draws`, `points_changed_at`) — khóa (`season`, `player_uuid`), index (`season`, `points` giảm dần, `points_changed_at`) cho bảng xếp hạng / hạng của mình.
+  - `season_pairs` (`season`, `player_a_uuid` < `player_b_uuid`, `leader_uuid` (null = chưa ai dẫn), `lead` 0–5) — có dòng = đã gặp.
+  - `match_ratings` (`match_uuid`, `player_uuid`, `season`, `delta`, `points_after`, `base`, `pair`, `streak`, `adjust`, `floor`, `win_streak_after`, `loss_streak_after`) — hiển thị ở hộp kết quả / lịch sử / xem lại; `adjust` để M6 ghi phần vé.
+  - Tính điểm trong **cùng giao dịch DB** với lúc lưu kết quả trận (khóa 2 dòng `season_players` + dòng `season_pairs` theo thứ tự cố định) → không cộng hai lần, không lệch khi service restart.
+  - Ghép theo điểm: ghế phòng đang tìm lưu điểm lúc bấm tìm; job thử ghép định kỳ (`ranking.match_sweep_interval`, đề xuất 2 giây) dùng lại `OldestSearching` với điều kiện mới.
+  - Config mới `ranking`: `season_start` (RFC3339, rỗng = chưa có mùa), `season_length` (2160h), `window_start` (100), `window_step` (50), `window_step_interval` (10s), `window_open_after` (60s), `match_sweep_interval` (2s). Không có secret / placeholder mới.
+  - REST mới `GET /ranking/seasons`, `GET /ranking/seasons/{number}`; `/me`, `/matches`, `match.ended`, `room.state`, `session.ready.rules` thêm trường (spec mục 4). Không đổi service khác.
+
+- **M5 — code** (2026-12-19):
+  - `plexo-caro-game-service`: gói `internal/ranking` (luật thuần: `Win` tính điểm / chuỗi / hệ số, `Seasons`, `Window`); migration `20261219000001_add_ranking` (`matches.season`, `season_players`, `season_pairs`, `match_ratings`); tính điểm trong transaction lưu trận (callback `RateFunc` qua `CreateWithMoves`, khóa `season_players` theo thứ tự + `season_pairs`); `match.ended.rating` theo từng người; ghép theo điểm khi `room.find` + job `RoomMatcher` (gộp hai phòng đang tìm); REST `/ranking/seasons[/{number}]`, `/me.ranking`, `rating` ở `/matches`. Config `ranking.*`.
+  - Thay đổi lúc code (đã ghi vào spec): `rating.parts` thêm `cap` (phần cắt để không quá 40 — để các phần luôn cộng lại bằng `delta`); `rules.ranking.season_start` (FE đếm ngược *Mùa 1 bắt đầu sau …*, vì `/me.ranking` là `null` trước khi có mùa). Bỏ ý "ghế lưu điểm lúc bấm tìm": điểm đọc từ DB lúc tìm / lúc job ghép, ghế chỉ mang `points` để hiển thị.
+  - `plexo-caro-game-ui`: trang `/ranking` (chọn mùa, thẻ của mình, top 100, dòng của mình ghim dưới, chưa có hạng / chưa có mùa, tải, lỗi), mục *Xếp hạng* trên rail / tab bar, thẻ mùa ở sảnh, điểm hai người + khoảng điểm đang tìm ở phòng chờ, `RatingBreakdown` ở hộp kết quả, số điểm ở trận gần đây / lịch sử / xem lại; i18n vi / en. Nhãn xem lại đổi thành *+22 điểm (Mùa 1 · 342 điểm sau trận)* (prototype ghi "còn 342 điểm" dễ hiểu nhầm); đã sửa prototype.
+  - Hạ tầng: khối `ranking` trong `config.json.{dev,prod}.example` của caro (dev `season_start` = `2026-12-01T00:00:00+07:00`, prod rỗng = chưa có mùa); không có placeholder / secret mới.
+  - Test: unit `internal/ranking` (8 ca `Win`, điều chỉnh, mùa, ngưỡng), service (`rating_test.go`: thắng liên tiếp +20/+16/+12, thắng ngược +32/−32, mốc không âm, trận phòng tự tạo không tính, mùa chốt lúc bắt đầu, hòa giữ chuỗi; `room_test.go`: ngưỡng 100 → 150 sau 10 giây, bỏ điều kiện sau 60 giây, job ghép gộp phòng không gửi `room.closed`, khoảng cược không giao). E2E WebSocket trên stack local: 4 trận `m1_tester` – `m1_browser` cho đúng điểm / các phần / chuỗi, `/me.ranking`, `/ranking/seasons`, bảng xếp hạng + `me`, mùa 9 → `SEASON_NOT_FOUND`, `rating` ở lịch sử / chi tiết; chênh 484 điểm → ghép sau ~60 giây qua job. FE: typecheck / lint / format / build; SSR sảnh hiện thẻ mùa. Chưa xem trực quan trên trình duyệt (cần đăng nhập trong pane).
+
 ---
 
 ## 4. Quy ước hiển thị

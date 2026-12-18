@@ -55,5 +55,14 @@
         "room_disconnect_grace": "30s",
         "stake_levels": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
         "bet_settle_interval": "1m"
+    },
+    "ranking": {
+        "season_start": "2026-12-01T00:00:00+07:00",
+        "season_length": "2160h",
+        "window_start": 100,
+        "window_step": 50,
+        "window_step_interval": "10s",
+        "window_open_after": "60s",
+        "match_sweep_interval": "2s"
     }
 }

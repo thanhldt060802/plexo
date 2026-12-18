@@ -1,0 +1,162 @@
+# Caro: điểm xếp hạng theo mùa
+
+Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của mùa hiện tại. Điểm phụ thuộc chuỗi thắng / thua với các đối thủ khác nhau và lịch sử đối đầu giữa hai người; mỗi mùa 90 ngày có một bảng xếp hạng. *Tìm trận* ghép người gần điểm nhau trước. Điểm xếp hạng độc lập với Plexo Coin: tiền cược ([0009](0009-caro-betting.md)) vẫn tính như cũ.
+
+| | |
+|---|---|
+| Repo | `plexo-caro-game-service` (mùa, tính điểm khi trận kết thúc, ghép theo điểm, bảng xếp hạng), `plexo-caro-game-ui` (điểm ở sảnh / phòng chờ / hộp kết quả / lịch sử, trang *Xếp hạng*) |
+| Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
+| Giao diện | Prototype: [Bảng xếp hạng](../prototypes/0010-caro-ranking/leaderboard.html) · điểm trên [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html), [Phòng chờ](../prototypes/0004-caro-matchmaking/room.html), [Màn chơi](../prototypes/0005-caro-gameplay/play.html), [Lịch sử](../prototypes/0006-caro-history-and-stats/history.html) |
+| Điều kiện | Đã đăng nhập ([Tài khoản và phiên](0001-account-and-session.md)) |
+
+## 1. Thuật ngữ
+
+- **Điểm** (`points`): điểm xếp hạng Caro của một người trong một mùa; số nguyên ≥ 0, đầu mùa là 0.
+- **Mùa** (`season`): 90 ngày, đánh số 1, 2, 3…; mùa sau nối tiếp mùa trước.
+- **Trận xếp hạng**: trận online ở phòng tự ghép, bắt đầu trong một mùa.
+- **Đã gặp**: hai người đã có ít nhất một trận xếp hạng với nhau trong mùa (kể cả hòa).
+- **Dẫn** (`lead`): X dẫn Y *n* nghĩa là X đã thắng Y *n* trận xếp hạng liên tiếp gần nhất giữa hai người trong mùa (1 ≤ n ≤ 5). Giữa hai người có tối đa một bên dẫn.
+- **Chuỗi thắng** `W` / **chuỗi thua** `L`: của từng người trong mùa; tại một thời điểm ít nhất một trong hai bằng 0.
+
+## 2. Quy tắc
+
+### Phạm vi
+
+- Chỉ **trận xếp hạng** cộng / trừ điểm. Phòng tự tạo chỉ có cược; chơi với máy không có cả hai.
+- Mỗi game một hệ điểm riêng; spec này chỉ cho Caro.
+
+### Mùa
+
+- Mùa 1 bắt đầu lúc `ranking.season_start` (cấu hình server; prod: khi tính năng lên prod). Mùa *n* = `[start + (n − 1) × 90 ngày, start + n × 90 ngày)`. Thời điểm bắt đầu **không đổi** sau khi đã có mùa (đổi sẽ làm lệch các mùa đã qua).
+- Trận tính vào **mùa lúc trận bắt đầu**, kể cả khi kết thúc sau khi mùa mới đã bắt đầu.
+- Trước `season_start`: chưa có mùa — trận không cộng / trừ điểm, ghép trận chỉ theo mức cược.
+- Mùa mới: điểm, chuỗi, "đã gặp" và hệ số hai người đều bắt đầu lại từ 0 (dữ liệu mùa cũ giữ nguyên để xem lại).
+
+### Chuỗi thắng / thua
+
+Với trận **A thắng B**:
+
+| | Người thắng A | Người thua B |
+|---|---|---|
+| Luôn luôn | `L_A` về 0 | `W_B` về 0 |
+| Chuỗi tăng 1 khi | `W_A + 1` nếu B **chưa gặp** A trong mùa **hoặc B đang dẫn A** | `L_B + 1` nếu A **chưa gặp** B trong mùa **hoặc B đang dẫn A** |
+| Còn lại (A đang dẫn B; hai người mới chỉ hòa nhau) | `W_A` giữ nguyên | `L_B` giữ nguyên |
+
+- Áp dụng cho mọi trận thắng / thua, kể cả trận 0 điểm.
+- **Hòa**: không đổi chuỗi của ai (W, L của cả hai giữ nguyên, không đứt chuỗi).
+
+### Hệ số hai người
+
+| Trước trận | A thắng B | Sau trận |
+|---|---|---|
+| Chưa gặp / mới chỉ hòa | phần hai người = 0 | A dẫn 1 |
+| A dẫn n (1–5) | phần hai người = **−0,2n** (n = 5 → không cộng / trừ) | A dẫn min(n + 1, 5) |
+| B dẫn n (1–5) | phần hai người = **+0,2n** | **A dẫn 1** (đổi chiều) |
+
+- Hòa: không đổi hệ số (B đang dẫn 2, hòa → vẫn dẫn 2).
+
+### Điểm của một trận
+
+Mỗi bên tính riêng:
+
+```
+điểm = 20 × (1 + phần hai người + phần chuỗi của mình)
+phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k ≥ 4 trong trận này, ngược lại 0
+```
+
+- Người thắng **được cộng** điểm của mình, người thua **bị trừ** điểm của mình. Phần hai người giống nhau cho cả hai; phần chuỗi tính theo chuỗi của từng người (W của người thắng, L của người thua), nên số cộng và số trừ có thể khác nhau.
+- Chuỗi bị reset hoặc giữ nguyên → phần chuỗi = 0 (chuỗi cũ không làm tăng / giảm điểm trận này).
+- **Tối đa 40** điểm mỗi bên một trận. Kết quả luôn là số nguyên chẵn (bội của 2).
+- **Điều chỉnh** (chỗ cho vé điểm M6): sau công thức, điểm của mỗi người đi qua bước điều chỉnh (miễn trừ / giảm trừ / cộng thêm). Phase 2 M5 bước này không đổi gì.
+- **Không âm**: người thua chỉ bị trừ tới 0; người thắng vẫn được cộng đủ.
+- Hòa: 0 điểm cho cả hai.
+
+### Ví dụ
+
+| Tình huống (A thắng B) | A | B | Sau trận |
+|---|---|---|---|
+| Lần đầu gặp; A: W 3, B: L 4 | +22 (W → 4) | −24 (L → 5) | A dẫn 1 |
+| A: L 3, đang dẫn B 3 | +8 (L → 0, W giữ 0) | −8 (W → 0, L giữ) | A dẫn 4 |
+| A dẫn 5 | 0 | 0 | A vẫn dẫn 5; L_A, W_B về 0 |
+| B dẫn 3; A: W 4; B: W 6, L 0 | 20 × (1 + 0,6 + 0,2) = **+36** (W → 5) | 20 × (1 + 0,6) = **−32** (W → 0, L → 1) | A dẫn 1 |
+| Như trên nhưng B có 10 điểm | +36 | −10 (về 0) | A dẫn 1 |
+| A: W 5, thua đối thủ mới C | −20 (W → 0, L → 1) | C: +20 | C dẫn 1 |
+| A: W 3 hòa, rồi thắng đối thủ mới | hòa: 0, W giữ 3 → trận sau +22 (W → 4) | | |
+
+### Ghép trận theo điểm (*Tìm trận*)
+
+- Hai phòng tự ghép đang tìm ghép được khi **khoảng cược giao nhau** ([0009](0009-caro-betting.md#phòng-tự-ghép-tìm-trận)) **và** chênh điểm mùa hiện tại không quá **ngưỡng**:
+  - ngưỡng = `100 + 50 × ⌊t / 10 giây⌋`, với *t* là thời gian chờ của người **đã chờ lâu hơn** trong hai người;
+  - *t* ≥ 60 giây → bỏ điều kiện điểm (chỉ còn mức cược).
+- Trong các phòng thỏa điều kiện, ghép với phòng **chờ lâu nhất** (như trước).
+- Server thử ghép khi có người bấm tìm **và định kỳ** (vài giây một lần) để hai người đang cùng tìm ghép được khi ngưỡng nới ra.
+- Trước khi có mùa: mọi người 0 điểm → chỉ xét mức cược.
+- Ngưỡng (100, 50, 10 giây, 60 giây) từ cấu hình server, gửi cho FE trong `rules` (FE hiện phạm vi đang tìm).
+
+### Bảng xếp hạng
+
+- Mỗi mùa một bảng: người đã chơi **ít nhất 1 trận xếp hạng** trong mùa, xếp theo điểm giảm dần; bằng điểm → ai **đạt điểm đó trước** (lần đổi điểm gần nhất sớm hơn) đứng trên.
+- Trả về **top 100** và **hạng của mình** (kèm điểm, chuỗi, số trận thắng / thua / hòa trong mùa); chưa chơi trận xếp hạng nào trong mùa → không có hạng.
+- Xem được mùa hiện tại và các mùa trước (chọn mùa); mùa đã qua giữ nguyên kết quả cuối (trận bắt đầu cuối mùa và kết thúc sau đó vẫn được tính vào mùa cũ).
+- Không có thưởng cuối mùa (ngoài phạm vi Phase 2).
+
+### Hiển thị trong Caro
+
+- **Rail / tab bar**: mục mới *Xếp hạng* → trang `/games/caro/ranking` (cùng quy tắc vô hiệu khi đang trong trận như các mục khác).
+- **Sảnh**: thẻ mùa — *Mùa 1*, điểm, hạng (*#12* / *Chưa xếp hạng*), chuỗi hiện tại (*Chuỗi thắng 4* / *Chuỗi thua 2*), còn bao lâu hết mùa; trước khi có mùa: *Mùa 1 bắt đầu sau …*.
+- **Phòng chờ** (tự ghép, khi đã có mùa): điểm của mỗi người dưới tên; đang tìm: *Đối thủ trong khoảng 220–420 điểm* (tính từ điểm của mình và thời gian mình đã chờ; sau 60 giây *Đối thủ ở mọi mức điểm*).
+- **Hộp kết quả** (trận xếp hạng): số điểm được / mất và điểm mới (*+22 điểm · 342*), các phần khác 0 (*Cơ bản +20*, *Đối đầu · đã thắng 3 trận liền −12*, *Chuỗi thắng 4 +2*, *Tối đa 40 điểm mỗi trận*, *Vé điểm*, *Không trừ dưới 0*), chuỗi mới (*Chuỗi thắng 4* / *Chuỗi giữ nguyên (…)*; hòa: *Hòa: giữ nguyên điểm và chuỗi*); cùng số PXC như M4.
+- **Lịch sử, trận gần đây**: số điểm được / mất cạnh số PXC (*+50 PXC · +22 điểm*); **xem lại**: *+22 điểm (Mùa 1 · 342 điểm sau trận)* (chỉ trận xếp hạng).
+- **Trang Xếp hạng**: chọn mùa, thời gian mùa, top 100 (hạng, tên, điểm, thắng / thua / hòa), dòng của mình ghim dưới cùng khi không nằm trong phần đang thấy.
+
+## 3. Luồng
+
+```mermaid
+sequenceDiagram
+  actor A as Người chơi A
+  participant S as plexo-caro-game-service
+  participant DB as Postgres
+  actor B as Người chơi B
+  A->>S: room.find {stake_min, stake_max}
+  Note over S: A: 340 điểm, chờ; ngưỡng ±100, nới 50 mỗi 10 giây
+  B->>S: room.find {...}
+  Note over S: B: 480 điểm — chênh 140 > 100, chưa ghép
+  Note over S: 10 giây sau (thử ghép định kỳ): ngưỡng 150 → ghép A–B
+  S-->>A: room.state {ready_check, seats[].points}
+  S-->>B: room.state {ready_check, seats[].points}
+  Note over A,B: ... sẵn sàng, trận (mùa = mùa lúc bắt đầu), A thắng
+  S->>DB: Lưu trận + tính điểm, chuỗi, hệ số (cùng giao dịch)
+  S-->>A: match.ended {rating: +22, 362}
+  S-->>B: match.ended {rating: −24, 456}
+```
+
+## 4. Message / API
+
+| Server → Client | Trường thêm |
+|---|---|
+| `session.ready` | `rules.ranking {season_start, window_start, window_step, window_step_seconds, window_open_seconds}` (`season_start`: lúc mùa 1 bắt đầu, `null` khi server chưa cấu hình — sảnh đếm ngược tới mùa 1; ngưỡng 100, 50, 10, 60) |
+| `room.state` | ghế: `points` (điểm mùa hiện tại, chỉ phòng tự ghép); phòng đang tìm: `searching_since` để FE tính phạm vi |
+| `match.ended` | `rating` theo góc nhìn người nhận (`null` khi không phải trận xếp hạng): `{season, delta, points, win_streak, loss_streak, parts: {base, pair, streak, cap, adjust, floor}}` — các phần theo thứ tự tính, cộng lại bằng `delta` (`cap`: phần cắt để không quá 40, `floor`: phần không trừ vì điểm không âm) |
+
+| REST (`/caro-game/v1`) | Nội dung |
+|---|---|
+| `GET /me` | thêm `ranking {season, season_ends_at, points, rank, win_streak, loss_streak}` (`null` trước khi có mùa; `rank` `null` khi chưa chơi trận xếp hạng) |
+| `GET /ranking/seasons` | các mùa đã bắt đầu (`number`, `starts_at`, `ends_at`, `current`), mới nhất trước |
+| `GET /ranking/seasons/{number}` | top 100 (`rank`, người chơi, `points`, `wins`, `losses`, `draws`) + `me` (cùng trường, `null` nếu chưa có hạng) |
+| `GET /matches`, `/matches/{uuid}` | thêm `rating` của mình như trong `match.ended` (`null` nếu không phải trận xếp hạng) |
+
+## 5. Lỗi
+
+| Mã | Khi nào |
+|---|---|
+| `SEASON_NOT_FOUND` | `GET /ranking/seasons/{number}` với mùa chưa bắt đầu / không tồn tại |
+
+## 6. Ngoài phạm vi / chưa làm
+
+- Vé điểm (M6): dùng bước *điều chỉnh*; luật vé chốt ở M6.
+- Thưởng cuối mùa, hạng / bậc (đồng, bạc…), điểm cho phòng tự tạo.
+- Cập nhật bảng xếp hạng realtime (trang tải lại khi mở / đổi mùa).
+
+## 7. Lịch sử
+
+- Phase 2 (M5, 2026-12-19): chốt nghiệp vụ điểm xếp hạng, mùa, bảng xếp hạng, ghép theo điểm cùng prototype; triển khai `plexo-caro-game-service` (mùa, tính điểm cùng giao dịch lưu trận, ghép theo điểm + job ghép định kỳ, API bảng xếp hạng), `plexo-caro-game-ui` (trang *Xếp hạng*, thẻ mùa, điểm ở phòng chờ / hộp kết quả / lịch sử). Thêm `rules.ranking.season_start` và phần `cap` trong `rating.parts` lúc code.

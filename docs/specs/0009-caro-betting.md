@@ -134,10 +134,10 @@ REST lịch sử / chi tiết trận ([0006](0006-caro-history-and-stats.md)) th
 
 ## 6. Ngoài phạm vi / chưa làm
 
-- Ghép theo điểm xếp hạng (M5) — ghép sẽ xét cả khoảng cược và chênh điểm.
 - Phí / hoa hồng, cược bên ngoài (người xem cược).
 - Kết quả theo từng người trong chi tiết giao dịch ví.
 
 ## 7. Lịch sử
 
+- Phase 2 (M5, 2026-12-19): ghép trận xét thêm chênh điểm xếp hạng — [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md#ghép-trận-theo-điểm-tìm-trận).
 - Phase 2 (M4, 2026-12-18): chốt nghiệp vụ cược và prototype; triển khai `plexo-caro-game-service` (mức cược phòng, kiểm tra số dư, giữ / chia cược, job chia lại), `plexo-wallet-service` (API đọc số dư), `plexo-caro-game-ui`.

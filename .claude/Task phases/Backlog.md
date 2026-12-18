@@ -19,6 +19,7 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | Chạy nhiều instance `plexo-caro-game-service` | `plexo-caro-game-service` | Khóa trận, hẹn giờ lượt, WebSocket nằm trong bộ nhớ instance. Hướng: khóa lạc quan theo `version` + pub/sub Redis. |
 | Job thử lại định kỳ khi lưu trận vào Postgres lỗi | `plexo-caro-game-service` | Hiện chỉ thử lại khi khởi động lại service. |
 | `match.state` mang trạng thái kết nối của đối thủ | `plexo-caro-game-service`, `plexo-caro-game-ui` | Tải lại trang khi đối thủ offline không thấy thông báo; tải lại trang làm đối thủ thấy thông báo mất kết nối chớp nhanh. |
+| Màn chơi vẫn hiện hộp kết quả khi trận kết thúc trước lúc trang `/play` kịp đồng bộ | `plexo-caro-game-ui` (+ có thể `match.sync` trả trận vừa kết thúc) | Đối thủ đầu hàng ngay sau khi trận bắt đầu (trang chưa tải xong, thấy rõ ở dev khi trang biên dịch lần đầu): `match.sync` trả `MATCH_NOT_FOUND` → "Trận đấu không còn diễn ra", mất hộp kết quả (cả số PXC / điểm). Có từ M3; phát hiện khi kiểm tra M5. Hướng: giữ `match.ended` cuối trong `RoomProvider` hoặc `match.sync` trả kết quả trận vừa kết thúc. |
 | Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `plexo-caro-game-service` | Nhỏ nhưng tăng dần theo số trận. |
 | Đồng hồ lượt phía client theo độ lệch giờ server | `plexo-caro-game-ui` | Đang tính theo giờ máy người chơi → lệch giờ máy thì lệch vài giây hiển thị. |
 | Phân quyền / quản lý API key | `plexo-admin-service` | API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng một `X-Admin-Key` chung. |

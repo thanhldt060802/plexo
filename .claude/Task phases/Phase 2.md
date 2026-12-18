@@ -117,7 +117,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 |---|---|---|
 | M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
-| M3 | Phòng chờ Caro — thiết kế đã duyệt (2026-12-17); BE, FE caro-ui xong (2026-12-18); còn hộp thoại Cài đặt plexo-main-ui | sửa `0004`, `0005`, `0006` |
+| M3 | Phòng chờ Caro — thiết kế đã duyệt (2026-12-17); BE, FE caro-ui, hộp thoại Cài đặt plexo-main-ui xong (2026-12-18) — **xong** | sửa `0004`, `0005`, `0006` |
 | M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
 | M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
 | M6 | Vé điểm Caro (miễn trừ / giảm trừ / cộng thêm), handler giftcode `caro.ticket` — có thể chuyển sang Phase 3 | spec mới |
@@ -143,6 +143,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 - **M3 — FE caro-ui** (2026-12-18, `plexo-caro-game-ui`): layout Đấu trường (theme Caro, rail / top bar / tab bar, menu tài khoản, hộp thoại Cài đặt thay nút trên header, Plexo Games), `RoomProvider` (trạng thái phòng / trận, tự điều hướng, khóa điều hướng khi trong trận), màn `/room`, sảnh mới (thẻ phòng chờ, nút khóa có tooltip, lỗi vào phòng dưới ô mã, thông báo phòng đóng, trận gần đây), màn chơi (bàn gỗ có trục, danh sách nước, xác nhận đầu hàng / thoát trận, hộp kết quả phủ bàn cờ), lịch sử / xem lại theo nhãn mới. Test trên stack local: trình duyệt (`an_nguyen_m1`) + client WebSocket tự động (`m1_tester`): tìm trận, sẵn sàng, đếm ngược, thua 5 quân, về phòng chờ, thoát trận, đối thủ thoát trận, phòng tự tạo + mời ra + chặn vào lại, mã sai, chơi với máy trên mobile, chủ đề sáng.
   - *(Điều chỉnh 2026-12-18)* Nhãn lối tắt trên rail khi phòng tự tạo chờ đối thủ: "Chờ đối thủ" (bản "Đang chờ đối thủ" bị cắt cạnh mã phòng); prototype sảnh sửa theo. Rời phòng chờ vì phòng đóng khi đang ở màn chơi: chỉ hộp kết quả báo, sảnh không báo lại.
   - *(Quyết định 2026-12-18)* Cấu hình kéo theo giữa service và UI: server là nguồn duy nhất — `session.ready` thêm `rules` (board_size, win_length, turn / ready / disconnect-grace tính bằng giây), ghế `room.state` thêm `offline_since`; FE bỏ hằng số thời lượng, chữ nhận tham số. Không cho FE gửi thông số xuống BE (client sửa được message, hai người có thể gửi khác nhau, hẹn giờ phải chạy khi không có FE). Cấu hình chỉ service dùng (`block_both_ends`, `state_ttl`, `ready_countdown`) vẫn ở config.
+- **M3 — FE main-ui** (2026-12-18, `plexo-main-ui`): menu avatar thêm *Cài đặt* mở hộp thoại Cài đặt (*Chủ đề*, *Ngôn ngữ*, áp dụng ngay) theo [prototype 0002](../../docs/prototypes/0002-user-preferences/settings.html); header sau đăng nhập bỏ nút ngôn ngữ / chủ đề (trang công khai giữ); nhãn *Giao diện* → *Chủ đề*. Test trên stack local (trình duyệt, `an_nguyen_m1`): mở từ menu, đổi Sáng + English áp dụng ngay và Caro đọc cùng lựa chọn, Esc / nút đóng, màn hẹp.
 ---
 
 ## 4. Quy ước hiển thị

@@ -33,7 +33,8 @@
     },
     "internal": {
         "api_keys": {
-            "gift": "{shared.service.internal.gift.wallet.api_key}"
+            "gift": "{shared.service.internal.gift.wallet.api_key}",
+            "caro": "{shared.service.internal.caro.wallet.api_key}"
         }
     },
     "services": {

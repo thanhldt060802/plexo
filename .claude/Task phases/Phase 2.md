@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
 
-Trạng thái: **đã chốt yêu cầu** (2026-12-16) — đang làm M1 (BE và FE đã code xong, chờ deploy dev).
+Trạng thái: **đã chốt yêu cầu** (2026-12-16) — M1–M3 xong và đã lên dev (2026-12-18); đang thiết kế M4.
 
 ---
 
@@ -118,7 +118,7 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 | M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
 | M3 | Phòng chờ Caro — thiết kế đã duyệt (2026-12-17); BE, FE caro-ui, hộp thoại Cài đặt plexo-main-ui xong (2026-12-18) — **xong** | sửa `0004`, `0005`, `0006` |
-| M4 | Cược trong Caro | spec mới hoặc sửa `0004` |
+| M4 | Cược trong Caro — thiết kế đã duyệt (2026-12-18); BE, FE caro-ui xong, test local (2026-12-18) — chờ deploy dev | [`0009`](../../docs/specs/0009-caro-betting.md), sửa `0007` |
 | M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) | spec mới |
 | M6 | Vé điểm Caro (miễn trừ / giảm trừ / cộng thêm), handler giftcode `caro.ticket` — có thể chuyển sang Phase 3 | spec mới |
 | — | [Backlog](Backlog.md) (nếu còn thời gian; mục nào làm thì ghi vào đây) | — |
@@ -144,6 +144,23 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
   - *(Điều chỉnh 2026-12-18)* Nhãn lối tắt trên rail khi phòng tự tạo chờ đối thủ: "Chờ đối thủ" (bản "Đang chờ đối thủ" bị cắt cạnh mã phòng); prototype sảnh sửa theo. Rời phòng chờ vì phòng đóng khi đang ở màn chơi: chỉ hộp kết quả báo, sảnh không báo lại.
   - *(Quyết định 2026-12-18)* Cấu hình kéo theo giữa service và UI: server là nguồn duy nhất — `session.ready` thêm `rules` (board_size, win_length, turn / ready / disconnect-grace tính bằng giây), ghế `room.state` thêm `offline_since`; FE bỏ hằng số thời lượng, chữ nhận tham số. Không cho FE gửi thông số xuống BE (client sửa được message, hai người có thể gửi khác nhau, hẹn giờ phải chạy khi không có FE). Cấu hình chỉ service dùng (`block_both_ends`, `state_ttl`, `ready_countdown`) vẫn ở config.
 - **M3 — FE main-ui** (2026-12-18, `plexo-main-ui`): menu avatar thêm *Cài đặt* mở hộp thoại Cài đặt (*Chủ đề*, *Ngôn ngữ*, áp dụng ngay) theo [prototype 0002](../../docs/prototypes/0002-user-preferences/settings.html); header sau đăng nhập bỏ nút ngôn ngữ / chủ đề (trang công khai giữ); nhãn *Giao diện* → *Chủ đề*. Test trên stack local (trình duyệt, `an_nguyen_m1`): mở từ menu, đổi Sáng + English áp dụng ngay và Caro đọc cùng lựa chọn, Esc / nút đóng, màn hẹp.
+
+**M4 — thiết kế** (2026-12-18): [spec 0009](../../docs/specs/0009-caro-betting.md) — mức cược của phòng, khoảng cược khi tìm trận (`stake_levels` gửi trong `rules`), `room.stake` cho chủ phòng, kiểm tra số dư khi tìm trận / sẵn sàng, giữ tiền lúc hết đếm ngược (lỗi → phòng về chờ sẵn sàng), chia tiền lúc kết thúc, hiển thị số PXC được / mất.
+- *(Quyết định 2026-12-18)* Server tự chặn mức cược lớn hơn số dư: `plexo-wallet-service` thêm **API nội bộ đọc số dư** nhiều User; Caro kiểm tra **chỉ khi thao tác** — bấm tìm trận (`stake_max`) và bấm sẵn sàng (mức cược của phòng). FE không khóa mức theo số dư; chọn mức / tạo phòng / đổi mức không so số dư, server từ chối thì báo *Số dư không đủ*.
+- *(Quyết định 2026-12-18)* Trường *Chế độ* trong chi tiết giao dịch: *Online · Tự ghép* / *Online · Phòng riêng* (`en`: *Online · Auto match* / *Online · Private room*).
+- *(Quyết định 2026-12-18)* Bảng `matches` thêm `stake`, `room_kind` (`matched` / `custom`, M5 dùng để chỉ tính điểm phòng tự ghép), `bet_status` (`none` / `held` / `settled` / `cancelled`); job định kỳ chia lại tiền cho trận đã kết thúc mà chia lỗi (migration mới).
+- *(Đồng ý 2026-12-18)* Mức cược của phòng giữ qua các ván; muốn đổi khoảng khi đang tìm thì rời phòng tìm lại; FE nhớ khoảng cược lần trước; chi tiết giao dịch ví không có trường kết quả theo từng người (chi tiết dùng chung cả ván) — xem qua link trận.
+- Prototype (2026-12-18, **đã duyệt** cùng spec): phần cược vẽ trên màn có sẵn — [sảnh](../../docs/prototypes/0004-caro-matchmaking/lobby.html) (hộp thoại *Tìm trận*), [phòng chờ](../../docs/prototypes/0004-caro-matchmaking/room.html), [màn chơi](../../docs/prototypes/0005-caro-gameplay/play.html), [lịch sử](../../docs/prototypes/0006-caro-history-and-stats/history.html) / [xem lại](../../docs/prototypes/0006-caro-history-and-stats/replay.html); danh sách trạng thái ở `docs/prototypes/README.md`.
+- Hạ tầng khi code: khóa nội bộ Caro → ví (placeholder mới trong `scripts/placeholders.reqvar`, `internal.api_keys` của ví, cấu hình `wallet` của Caro) → cần chạy lại `setup-stack.sh` trên server trước khi push.
+- *(Góp ý 2026-12-18)* Bỏ trạng thái prototype "hết đếm ngược nhưng số dư không đủ" vì số dư đã kiểm tra khi sẵn sàng; spec giữ trường hợp này làm chốt chặn phòng hờ.
+
+- **M4 — code** (2026-12-18):
+  - `plexo-common-go` (chưa tag, cần **v0.1.2**): `walletdto.BalancesRequest` / `BalancesResponse`, `clients/wallet.Client.Balances`.
+  - `plexo-wallet-service`: `POST /wallet/internal/v1/balances` (User chưa có ví → 0, không tạo ví).
+  - `plexo-caro-game-service`: mức cược trong phòng (`room.find {stake_min, stake_max}`, `room.create {stake}`, `room.stake`), ghép theo khoảng giao nhau (`OldestSearching` nhận điều kiện — M5 thêm điểm), kiểm tra số dư khi tìm / sẵn sàng, giữ cược khi hết đếm ngược (lỗi → về `ready_check` + `error` không `reply_to` cho người thiếu tiền / cả hai khi ví lỗi; giữ xong mà tạo trận lỗi → hủy cược), chia cược khi kết thúc (trước khi báo `match.ended`), job `BetSettler` chia lại. Migration `20261218000001_add_match_bets` (`stake`, `room_kind`, `bet_status`, index một phần cho `held`). Config: `services.wallet`, `game.stake_levels`, `game.bet_settle_interval`.
+  - `plexo-caro-game-ui`: hộp thoại *Tìm trận* (một mức / khoảng, nhớ lựa chọn), thanh mức cược + hộp *Đổi mức cược* ở phòng chờ, báo số dư không đủ / giữ tiền lỗi / chủ phòng đổi mức, thẻ thông tin + hộp kết quả ở màn chơi, số PXC ở trận gần đây / lịch sử / xem lại, đọc lại số dư khi trận bắt đầu / kết thúc.
+  - Hạ tầng: placeholder `shared.service.internal.caro.wallet.api_key`, `internal.api_keys.caro` (wallet), `services.wallet` (caro) trong file mẫu dev / prod / local.
+  - Test: unit (`bet_test.go` — khoảng cược, số dư, đổi mức, giữ / chia / hòa, giữ lỗi, hủy khi tạo trận lỗi, job chia lại; wallet `TestWalletTransactions` thêm Balances) + E2E WebSocket trên stack local (`an_nguyen_m1`, `m1_tester`, `m1_browser`): tự ghép 20–50 gặp 30–40 → cược 40, giữ / chia đúng số dư; phòng tự tạo (tạo không kiểm tra số dư, khách thiếu tiền không sẵn sàng được, đổi mức → khách về chưa sẵn sàng, `ROOM_NOT_HOST`, `ROOM_HOST_READY`); tìm trận vượt số dư; ví tắt lúc giữ → cả hai `WALLET_UNAVAILABLE`, phòng về chờ sẵn sàng; ví tắt lúc chia → `held`, bật lại thì job chia xong (`settled`); chi tiết giao dịch ví (chế độ, link trận). Trình duyệt: hộp thoại Tìm trận, phòng chờ, số dư header giảm khi bắt đầu / tăng khi thắng, hộp kết quả +50 PXC, lịch sử, xem lại, đổi mức cược (kiểm tra số không hợp lệ), sẵn sàng khi thiếu tiền.
 ---
 
 ## 4. Quy ước hiển thị

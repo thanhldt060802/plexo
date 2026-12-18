@@ -146,3 +146,4 @@ sequenceDiagram
 - Phase 1: chốt toàn bộ nội dung trên.
 - Phase 2 (M3, 2026-12-17): trận online nằm trong phòng chờ — hết trận về phòng chờ (*Về phòng chờ*), thêm *Thoát trận* (`match.leave`: thua + rời phòng, `end_reason = left`). Tiêu đề kết quả *Chiến thắng / Thất bại / Hòa*, lý do theo góc nhìn người xem.
 - Phase 2 (M3, 2026-12-18): các giá trị trong bảng luật chơi FE nhận qua `session.ready.rules` ([0004](0004-caro-matchmaking.md#2-kết-nối-realtime)), không hard code.
+- Phase 2 (M4, 2026-12-18): `match.started` / `match.state` / `match.ended` thêm `stake` (`match.started` / `match.state` thêm cả `room_kind`); thẻ thông tin trận hiện chế độ theo loại phòng và mức cược, hộp kết quả hiện số PXC được / mất ([0009](0009-caro-betting.md)).

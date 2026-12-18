@@ -37,6 +37,11 @@
         "admin": {
             "base_url": "http://plexo-admin-service:8000/admin/v1",
             "timeout": "3s"
+        },
+        "wallet": {
+            "base_url": "http://plexo-wallet-service:8080/wallet/internal/v1",
+            "api_key": "{shared.service.internal.caro.wallet.api_key}",
+            "timeout": "3s"
         }
     },
     "game": {
@@ -47,6 +52,8 @@
         "state_ttl": "2h",
         "ready_timeout": "60s",
         "ready_countdown": "3s",
-        "room_disconnect_grace": "30s"
+        "room_disconnect_grace": "30s",
+        "stake_levels": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+        "bet_settle_interval": "1m"
     }
 }

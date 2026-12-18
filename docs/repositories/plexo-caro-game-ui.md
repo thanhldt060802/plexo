@@ -14,17 +14,17 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 
 | Route | Mô tả |
 |---|---|
-| `/games/caro` | Sảnh: tìm trận, chơi với máy, chơi với bạn bè (tạo phòng / vào phòng bằng mã); đang ở phòng chờ thì thay nút Tìm trận bằng thẻ phòng chờ và vô hiệu các cách chơi khác (tooltip); thông báo phòng đóng; thống kê, trận gần đây |
-| `/games/caro/room` | Phòng chờ: hai ghế, sẵn sàng / bỏ sẵn sàng, hạn sẵn sàng, đếm ngược vào trận, mã phòng + mời ra (chủ phòng tự tạo), kết quả ván trước; không ở phòng nào → về sảnh |
-| `/games/caro/play/[matchUuid]` | Màn chơi: bàn cờ gỗ có trục tọa độ, đồng hồ lượt, danh sách nước đi, đầu hàng / thoát trận (có xác nhận), hộp kết quả phủ bàn cờ (lý do theo phía mình; online: về phòng chờ / về sảnh nếu phòng đã giải tán; với máy: ván mới) |
-| `/games/caro/history` | Lịch sử trận (lọc theo chế độ, phân trang; nhãn Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa) |
-| `/games/caro/history/[matchUuid]` | Xem lại trận từng nước (về đầu / lùi / tiến / tới cuối) |
+| `/games/caro` | Sảnh: tìm trận (hộp thoại chọn mức cược — một mức / khoảng, nhớ lựa chọn trong `localStorage` `caro.find_stake`), chơi với máy, chơi với bạn bè (tạo phòng / vào phòng bằng mã); đang ở phòng chờ thì thay nút Tìm trận bằng thẻ phòng chờ và vô hiệu các cách chơi khác (tooltip); thông báo phòng đóng; thống kê, trận gần đây (kèm số PXC được / mất) |
+| `/games/caro/room` | Phòng chờ: thanh mức cược (chủ phòng tự tạo đổi được khi chưa sẵn sàng), báo số dư không đủ / giữ tiền lỗi / chủ phòng đổi mức cược, hai ghế, sẵn sàng / bỏ sẵn sàng, hạn sẵn sàng, đếm ngược vào trận, mã phòng + mời ra (chủ phòng tự tạo), kết quả ván trước; không ở phòng nào → về sảnh |
+| `/games/caro/play/[matchUuid]` | Màn chơi: bàn cờ gỗ có trục tọa độ, đồng hồ lượt, danh sách nước đi, đầu hàng / thoát trận (có xác nhận), thẻ thông tin (chế độ, mức cược), hộp kết quả phủ bàn cờ (lý do và số PXC được / mất theo phía mình; online: về phòng chờ / về sảnh nếu phòng đã giải tán; với máy: ván mới) |
+| `/games/caro/history` | Lịch sử trận (lọc theo chế độ, phân trang; nhãn Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa, số PXC được / mất) |
+| `/games/caro/history/[matchUuid]` | Xem lại trận từng nước (về đầu / lùi / tiến / tới cuối); loại phòng, số PXC được / mất và mức cược |
 
 | Feature | Nội dung |
 |---|---|
 | `session` | `getMe()` (Server Component, `GET /me` — tạo Player lần đầu), đăng xuất, kết nối realtime theo phiên, `GameShell` (khung Đấu trường: rail / top bar / tab bar, menu tài khoản, lối tắt phòng chờ, khóa điều hướng khi đang trong trận) |
-| `room` | `RoomProvider` / `useRoom` — một nguồn trạng thái phòng chờ và trận hiện tại (`session.ready`, `room.state`, `room.closed`, `match.started` / `ended`), thao tác `room.*`, tự điều hướng; màn phòng chờ |
-| `lobby` | Sảnh, `useBotMatch`, form mã phòng |
+| `room` | `RoomProvider` / `useRoom` — một nguồn trạng thái phòng chờ và trận hiện tại (`session.ready`, `room.state`, `room.closed`, `match.started` / `ended`), thao tác `room.*` (gồm `room.stake`), lỗi giữ cược khi hết đếm ngược (`error` không có `reply_to`), đọc lại số dư khi trận bắt đầu / kết thúc; màn phòng chờ, `StakeBar` / `StakeDialog`, `useStakeFormat` (định dạng mức cược / ±PXC) |
+| `lobby` | Sảnh, `useBotMatch`, form mã phòng, `FindMatchDialog` (chọn mức cược) |
 | `match` | `useMatch` — trạng thái trận qua WebSocket (đồng bộ khi mở / kết nối lại, nước đi, kết thúc, đối thủ mất kết nối, đầu hàng, thoát trận), `useResultText` (tiêu đề / nhãn / lý do kết thúc theo phía mình), màn chơi, hộp kết quả |
 | `history` | Danh sách trận, chi tiết + xem lại (`useReplay`) |
 | `wallet` | Số dư Plexo Coin trên rail / top bar, chỉ xem (trang ví ở plexo-main-ui) |

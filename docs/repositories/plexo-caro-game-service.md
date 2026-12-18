@@ -32,7 +32,7 @@ Quy tắc lịch sử / thống kê: [Caro: lịch sử và thống kê](../spec
 
 ### WebSocket `/caro-game/v1/ws`
 
-Xác thực bằng token như REST **trước khi** upgrade (lỗi → HTTP 401 / 403); `Origin` phải nằm trong `http.cors_allowed_origins`. Giao thức (message, luồng, lỗi) là contract với FE, đặc tả ở spec: [Caro: vào trận](../specs/0004-caro-matchmaking.md) (kết nối, `bot.*`, `room.*`) và [Caro: diễn biến trận đấu](../specs/0005-caro-gameplay.md) (`match.*` gồm `match.leave`, `opponent.*`).
+Xác thực bằng token như REST **trước khi** upgrade (lỗi → HTTP 401 / 403); `Origin` phải nằm trong `http.cors_allowed_origins`. Giao thức (message, luồng, lỗi) là contract với FE, đặc tả ở spec: [Caro: vào trận](../specs/0004-caro-matchmaking.md) (kết nối, `bot.*`, `room.*`), [Caro: diễn biến trận đấu](../specs/0005-caro-gameplay.md) (`match.*` gồm `match.leave`, `opponent.*`) và [Caro: cược Plexo Coin](../specs/0009-caro-betting.md) (`room.stake`, trường `stake*`, lỗi `STAKE_*` / `WALLET_UNAVAILABLE`).
 
 ## Luồng vận hành
 
@@ -42,6 +42,7 @@ Quy tắc nghiệp vụ (ghép trận, luật, lượt đi, kết thúc, kết n
 - **Kết thúc**: ghi trận + nước đi vào Postgres trong một transaction rồi xóa khỏi Redis. Lưu lỗi → đánh dấu chờ ghi, giữ trạng thái và thử lại khi service khởi động.
 - **Khởi động**: `Recover` đọc tập trận đang chơi trong Redis, đặt lại hẹn giờ lượt, thử lưu lại trận chờ ghi; sau đó phòng chờ: coi mọi ghế là mất kết nối (giữ ghế `room_disconnect_grace` tính từ lúc khởi động), đặt lại hạn sẵn sàng / đếm ngược, phòng đang `playing` mà trận đã kết thúc thì về `ready_check`.
 - **Phòng chờ** (`RoomService`): mọi thay đổi phòng chạy tuần tự dưới một khóa (một instance). Sự kiện trận đi qua `MatchNotifiers` — tầng realtime gửi `match.ended` trước, phòng chờ nhận sau để về `ready_check` (thoát trận `left` thì người thoát rời phòng). Thứ tự khóa: khóa trận → khóa phòng; khi giữ khóa phòng không gọi hàm có khóa trận.
+- **Cược** (`bet.go`, [spec 0009](../specs/0009-caro-betting.md)): gọi API nội bộ `plexo-wallet-service` qua `clients/wallet` (port `Wallet` trong service). Đọc số dư khi `room.find` / `room.ready` (ngoài khóa phòng nếu được); hết đếm ngược thì giữ cược (`caro:match:<match_uuid>`) **trong** khóa phòng trước khi tạo trận (ví chậm thì phòng khác chờ tối đa `services.wallet.timeout`); tạo trận lỗi sau khi giữ → hủy cược. Kết thúc trận: lưu trận với `bet_status = held` rồi chia ngay; lỗi → job `BetSettler` (`game.bet_settle_interval`, mặc định 1m) chia lại các trận `held` đã kết thúc quá 30 giây; ví báo ván đã đóng / không còn → `cancelled`.
 - **WebSocket**: verify lại phiên mỗi nước đi và mỗi 60s (lỗi tạm thời của plexo-admin-service thì giữ kết nối), ping mỗi 20s; một User nhiều kết nối, sự kiện gửi tới mọi kết nối; kết nối đầu tiên / cuối cùng của User là online / offline.
 
 ## Dữ liệu
@@ -51,7 +52,7 @@ Postgres `plexo_caro_game` (user `user_plexo_caro_game`):
 | Bảng | Cột chính |
 |---|---|
 | `players` | `uuid`, `user_uuid` (unique, tham chiếu User của plexo-admin-service), `created_at` |
-| `matches` | `uuid`, `mode` (`pvp` / `bot`), `board_size`, `win_length`, `player_x_uuid`, `player_o_uuid`, `bot_level`, `result` (`x_win` / `o_win` / `draw`), `end_reason` (`five_in_row` / `timeout` / `resign` / `left` / `board_full`), `winning_line`, `move_count`, `started_at`, `ended_at` |
+| `matches` | `uuid`, `mode` (`pvp` / `bot`), `board_size`, `win_length`, `player_x_uuid`, `player_o_uuid`, `bot_level`, `result` (`x_win` / `o_win` / `draw`), `end_reason` (`five_in_row` / `timeout` / `resign` / `left` / `board_full`), `winning_line`, `move_count`, `stake` (PXC mỗi người, 0 = không cược), `room_kind` (`matched` / `custom`, null với trận máy / trận trước M4), `bet_status` (`none` / `held` / `settled` / `cancelled`; index một phần cho `held`), `started_at`, `ended_at` |
 | `match_moves` | `match_uuid`, `seq`, `x`, `y`, `symbol`, `played_at` |
 
 Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu đang diễn ra:
@@ -71,7 +72,8 @@ Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu 
 | `database.*`, `redis.*` | Kết nối Postgres / Redis bằng user riêng của service (cùng dạng với plexo-admin-service) |
 | `auth.cookie_name` | Khớp cookie phiên của môi trường |
 | `services.admin.base_url`, `timeout` | Gọi `plexo-admin-service` qua network nội bộ (`http://plexo-admin-service:8000/admin/v1` trên server) |
-| `game.*` | `board_size`, `win_length`, `block_both_ends`, `turn_timeout` (30s), `state_ttl` (2h), `ready_timeout` (60s, hạn sẵn sàng của phòng tự ghép), `ready_countdown` (3s), `room_disconnect_grace` (30s, giữ ghế khi mất kết nối) |
+| `services.wallet.base_url`, `api_key`, `timeout` | API nội bộ `plexo-wallet-service` (`http://plexo-wallet-service:8080/wallet/internal/v1` trên server, local `http://localhost:8104/wallet/internal/v1`); khóa: placeholder `shared.service.internal.caro.wallet.api_key` (khớp `internal.api_keys.caro` của wallet) |
+| `game.*` | `board_size`, `win_length`, `block_both_ends`, `turn_timeout` (30s), `state_ttl` (2h), `ready_timeout` (60s, hạn sẵn sàng của phòng tự ghép), `ready_countdown` (3s), `room_disconnect_grace` (30s, giữ ghế khi mất kết nối), `stake_levels` (mức cược khi tìm trận, mặc định 0–100 bước 10), `bet_settle_interval` (1m, chu kỳ chia lại tiền cược) |
 
 ## Cấu trúc riêng
 
@@ -79,7 +81,7 @@ Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu 
 internal/caro/         Domain thuần, không IO: board.go, rule.go (luật thắng), bot/ (bot heuristic) + test
 internal/model/        player.go, match.go (Postgres), match_state.go (Redis), room.go (phòng chờ), stats.go
 internal/dto/          player.go, match.go, stats.go (REST), realtime.go (message WebSocket)
-internal/service/      player, match (engine trận đấu), room (phòng chờ, hẹn giờ sẵn sàng / đếm ngược / giữ ghế), history, stats, scheduler.go (hẹn giờ lượt), errors.go
+internal/service/      player, match (engine trận đấu), room (phòng chờ, hẹn giờ sẵn sàng / đếm ngược / giữ ghế, mức cược), bet (giữ / chia cược, job BetSettler), history, stats, scheduler.go (hẹn giờ lượt), errors.go
 internal/repository/   iplayer, imatch, imatch_state, iroom, istats · db/ (player, match, stats) · redis/ (match_state, room)
 internal/api/v1/       player.go (/me), match.go, stats.go, realtime.go + realtime_hub.go (WebSocket)
 ```

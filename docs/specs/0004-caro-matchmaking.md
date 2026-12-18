@@ -178,7 +178,7 @@ sequenceDiagram
 
 ## 7. Ngoài phạm vi / chưa làm
 
-- Mức cược trong phòng (M4), ghép theo điểm (M5) — Phase 2 các mốc sau.
+- Mức cược của phòng, kiểm tra số dư khi tìm trận / tạo phòng / sẵn sàng: [Caro: cược Plexo Coin](0009-caro-betting.md) (M4, chưa triển khai). Ghép theo điểm (M5).
 - Nhiều mức máy, mời bạn trong hệ thống (danh sách bạn bè, thông báo), người xem trận, chat trong phòng.
 - Chạy nhiều instance service (phòng / ghép trận khóa trong bộ nhớ một instance) — xem [Giới hạn hiện tại](../architecture.md#7-giới-hạn-hiện-tại).
 
@@ -187,3 +187,4 @@ sequenceDiagram
 - Phase 1: hàng chờ ghép ngẫu nhiên, phòng mã hết hạn sau 5 phút; ghép xong vào trận ngay, trận xong về sảnh.
 - Phase 2 (M3, 2026-12-17): thay hàng chờ / phòng mã bằng **phòng chờ** (tự ghép / tự tạo) tồn tại qua nhiều ván: sẵn sàng + đếm ngược 3 giây, hạn 60 giây cho phòng tự ghép, kick + danh sách đen, giữ phòng 30 giây khi mất kết nối, lối tắt trạng thái phòng; `queue.*` / `room.created` / `room.left` thay bằng `room.find` / `room.state` / `room.closed`.
 - Phase 2 (M3, 2026-12-18): `session.ready` thêm `rules` (luật chơi / thời lượng từ cấu hình server), ghế trong `room.state` thêm `offline_since` — FE không còn hard code thời lượng.
+- Phase 2 (M4, 2026-12-18): phòng chờ có **mức cược** — `room.find` gửi khoảng cược, `room.create` / `room.stake` mức cược phòng tự tạo, `rules.stake_levels`, `room.state` thêm `stake`, `stake_min`, `stake_max` ([0009](0009-caro-betting.md)).

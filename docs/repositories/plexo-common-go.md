@@ -15,7 +15,7 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 | `apperror` | Lỗi chuẩn RFC 9457 (`application/problem+json`) kèm `code` |
 | `auth` | Lấy token từ cookie / `Authorization: Bearer`, middleware `RequireSession(cfg, verifier)`, `RequireAdminKey(cfg)`, `RequireInternalKey(cfg)` (API nội bộ, `X-Internal-Key`), `UserFrom(ctx)` / `TokenFrom(ctx)` / `CallerFrom(ctx)` |
 | `clients/admin` | Client gọi `plexo-admin-service` bằng token của User (verify, lấy User); cũng là `auth.Verifier` của service khác |
-| `clients/wallet` | Client gọi API nội bộ `plexo-wallet-service` từ service game (giữ / chia / hủy cược, `InsufficientUsers`) |
+| `clients/wallet` | Client gọi API nội bộ `plexo-wallet-service` từ service game (đọc số dư `Balances`, giữ / chia / hủy cược, `InsufficientUsers`) |
 | `config` | Đọc `config.json` bằng viper |
 | `database` | Kết nối Postgres bằng bun (ghép DSN từ từng trường, escape mật khẩu) + chạy migration |
 | `httpserver` | HTTP server Huma (`humago`): middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw` cho endpoint không qua Huma |
@@ -26,7 +26,7 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 | `runner` | Chạy song song các thành phần dài hạn (HTTP server, worker…), dừng theo context |
 | `ws` | `OriginPatterns` kiểm tra `Origin` cho WebSocket |
 | `services/gift/dto` | ↔ `plexo-gift-service/internal/dto`: hợp đồng gọi handler giftcode `HandlerRequest` / `HandlerResponse` (spec 0008) |
-| `services/wallet/dto` | ↔ `plexo-wallet-service/internal/dto`: chi tiết giao dịch `Details` / `Field` / `Item` / `Text`, `HoldBetRequest`, `SettleBetRequest`, `Bet` + trạng thái ván |
+| `services/wallet/dto` | ↔ `plexo-wallet-service/internal/dto`: chi tiết giao dịch `Details` / `Field` / `Item` / `Text`, `BalancesRequest` / `BalancesResponse`, `HoldBetRequest`, `SettleBetRequest`, `Bet` + trạng thái ván |
 | `services/wallet/service` | ↔ `plexo-wallet-service/internal/service/errors.go`: mã lỗi `WALLET_*` |
 
 `services/<service>/<tầng>` là thành phần riêng của một service mà service khác cũng cần, soi gương `internal/<tầng>` của service sở hữu — quy tắc ở [`architecture.md`](../architecture.md) mục 13 (*Thư viện chung*).

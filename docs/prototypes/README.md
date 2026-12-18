@@ -21,10 +21,13 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 | [0004](../specs/0004-caro-matchmaking.md) | [Sảnh](0004-caro-matchmaking/lobby.html) · [Phòng chờ](0004-caro-matchmaking/room.html) | sảnh: mặc định, đang ở phòng chờ (lối tắt), nút bị vô hiệu + tooltip, lỗi vào phòng (mã sai, bị kick, đủ người), phòng đóng (5 lý do), cài đặt · phòng chờ: đang tìm, đã ghép (hạn 60 giây), mình sẵn sàng, đếm ngược, sau trận, đối thủ mất kết nối, phòng tự tạo (chờ đối thủ, chủ phòng, xác nhận kick, khách) |
 | [0005](../specs/0005-caro-gameplay.md) | [Màn chơi](0005-caro-gameplay/play.html) | tới lượt / chờ đối thủ, sắp hết giờ, đối thủ mất kết nối, mình mất kết nối, chơi với máy, kết quả thắng (5 quân / đối thủ đầu hàng / đối thủ thoát trận) / thua (đối thủ đủ 5 quân / đầu hàng / hết giờ), xác nhận đầu hàng / thoát trận, mục điều hướng bị vô hiệu + tooltip, đã kết thúc, đang kết nối, trận không còn diễn ra |
 | [0006](../specs/0006-caro-history-and-stats.md) | [Lịch sử](0006-caro-history-and-stats/history.html) · [Xem lại trận](0006-caro-history-and-stats/replay.html) · thống kê ở [Sảnh](0004-caro-matchmaking/lobby.html) | có trận, đang tải, rỗng, lỗi; xem lại cuối trận / giữa trận |
+| [0009](../specs/0009-caro-betting.md) | Trên các màn 0004–0006 (không có màn riêng) | sảnh: hộp thoại *Tìm trận* chọn một mức / khoảng cược, số dư không đủ, số PXC ở trận gần đây · phòng chờ: thanh mức cược (mọi trạng thái), đổi mức cược, chủ phòng đã sẵn sàng (không đổi được), khách: chủ phòng vừa đổi mức / số dư không đủ, giữ tiền lỗi do ví · màn chơi: mức cược ở thẻ thông tin, số PXC ở hộp kết quả, hòa · lịch sử / xem lại: số PXC được / mất |
 
 > Các prototype 0001–0003 là **bản ghi lại UI hiện tại** (Phase 1), dựng từ DOM của UI thật chạy local ngày 2026-12-14 với dữ liệu giả. Khi lệch nhau, **UI thật là nguồn sự thật**; sửa prototype khi đổi màn hình đó.
 >
-> 0004–0006 là **bản nháp Phase 2 · M3** (layout đã chốt ở M2; đang thêm phòng chờ, thoát trận, nhãn kết quả): layout riêng của Caro (phương án *Đấu trường*, chốt 2026-12-17 ở mốc M2; bản sắc trong [`_shared/caro-theme.js`](_shared/caro-theme.js)). UI thật vẫn là layout Phase 1 cho tới khi FE code theo bản này.
+> Phần cược (M4, spec 0009) trên 0004–0006 đã chốt (2026-12-18) và đã code.
+>
+> 0004–0006 là layout riêng của Caro (phương án *Đấu trường*, chốt 2026-12-17 ở mốc M2; bản sắc trong [`_shared/caro-theme.js`](_shared/caro-theme.js)), thêm phòng chờ, thoát trận, nhãn kết quả (M3) và cược (M4) — đã code; khi lệch nhau, UI thật là nguồn sự thật.
 
 ### Ý tưởng để dành
 

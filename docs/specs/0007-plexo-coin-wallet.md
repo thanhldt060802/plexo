@@ -79,7 +79,7 @@ Loại là danh sách mở (thêm loại mới không đổi cấu trúc dữ li
   - **Số dư khả dụng** → **Lịch sử giao dịch**: mới nhất trước, phân trang 20 dòng; mỗi dòng — loại + ứng dụng (ví dụ *Đặt cược · Cờ Caro*, *Nhận tiền cược · Cờ Caro*, *Nhận từ giftcode · Plexo*), thời gian, số PXC có dấu (`+100`, `−50`), số dư sau giao dịch. Không ghi tên đối thủ.
   - **Số tiền hệ thống đang giữ** (luôn hiện, kể cả 0) → **Các khoản hệ thống đang giữ**: mỗi khoản một dòng — ứng dụng, thời điểm giữ, số PXC; không có khoản nào → thông báo trống.
 - Bấm một dòng (giao dịch hoặc khoản đang giữ) → hộp thoại **chi tiết giao dịch**: loại, ứng dụng, số PXC, số dư sau giao dịch (khoản đang giữ: trạng thái *Đang giữ*), thời gian, mã giao dịch, rồi các trường / item trong chi tiết.
-- Tên hiển thị theo loại giao dịch: `gift_redeem` → *Nhận từ giftcode*, `bet_hold` → *Đặt cược*, `bet_payout` → *Nhận tiền cược* (thắng, hòa hay chia theo hạng xem ở trường *Kết quả* trong chi tiết), `bet_refund` → *Hoàn cược*; loại mới thêm tên khi thêm loại.
+- Tên hiển thị theo loại giao dịch: `gift_redeem` → *Nhận từ giftcode*, `bet_hold` → *Đặt cược*, `bet_payout` → *Nhận tiền cược* (thắng, hòa hay chia theo hạng: chi tiết dùng chung cho cả ván nên không ghi kết quả từng người — xem qua link trận trong chi tiết), `bet_refund` → *Hoàn cược*; loại mới thêm tên khi thêm loại.
 - Tên ứng dụng lấy theo [ứng dụng mở rộng](0003-extension-apps.md) (`caro` → *Cờ Caro*), `plexo` → *Plexo*.
 - Số định dạng theo ngôn ngữ (`1.250` với `vi`, `1,250` với `en`).
 
@@ -109,6 +109,7 @@ sequenceDiagram
 | Người dùng | Xem ví (số dư, đang giữ) | Cần đăng nhập |
 | Người dùng | Các khoản đang giữ | Cần đăng nhập |
 | Người dùng | Lịch sử giao dịch (phân trang), chi tiết một giao dịch | Cần đăng nhập; chỉ xem giao dịch của mình (giao dịch người khác → `WALLET_TRANSACTION_NOT_FOUND`) |
+| Service game | Đọc số dư của nhiều User | API nội bộ; kiểm tra mức cược trước khi giữ ([Caro: cược](0009-caro-betting.md)) |
 | Service game | Giữ cược / chia / hủy | API nội bộ, không ra Internet |
 | `plexo-gift-service` | Cộng coin cho một lượt nhập giftcode | API nội bộ |
 
@@ -137,3 +138,4 @@ sequenceDiagram
 
 - Phase 2 (Checkpoint 1, 2026-12-16): chốt toàn bộ nội dung trên (kèm mục tiền đang giữ, chi tiết giao dịch); chưa triển khai (M1).
 - Phase 2 (M1, 2026-12-17): triển khai `plexo-wallet-service`; FE — số dư trên header (`plexo-main-ui` bấm mở `/wallet`, `plexo-caro-game-ui` chỉ xem), trang ví, chi tiết giao dịch.
+- Phase 2 (M4, 2026-12-18): thêm API nội bộ đọc số dư cho service game; chi tiết ván cược không ghi kết quả từng người; Caro bắt đầu dùng giữ / chia cược ([0009](0009-caro-betting.md)).

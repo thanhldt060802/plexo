@@ -56,3 +56,4 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 
 - Phase 1: chốt toàn bộ nội dung trên.
 - Phase 2 (M3, 2026-12-17): nhãn kết quả *Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa*; thống kê tổng quan đếm phòng đang tìm đối thủ thay cho hàng chờ.
+- Phase 2 (M4, 2026-12-18): lịch sử / chi tiết trận thêm `stake`, `room_kind`; số PXC được / mất dưới nhãn kết quả ([0009](0009-caro-betting.md)).

@@ -23,6 +23,7 @@ Ví Plexo Coin (PXC) dùng chung toàn hệ thống: số dư, lịch sử giao 
 
 | Method | Path | Bên gọi | Mô tả |
 |---|---|---|---|
+| POST | `/wallet/internal/v1/balances` | Service game | Số dư khả dụng của nhiều User (`walletdto.BalancesRequest`, 1 – 100 UUID) → `{items: [{user_uuid, balance}]}` theo thứ tự gửi; User chưa có ví → 0 (không tạo ví) |
 | POST | `/wallet/internal/v1/bets` | Service game | Giữ cược mọi người chơi trong một thao tác (`walletdto.HoldBetRequest`). Thiếu tiền → 409 `WALLET_INSUFFICIENT_BALANCE`, User thiếu ở `errors[].value`. Cùng `reference` khác tham số → 409 `CONFLICT` |
 | POST | `/wallet/internal/v1/bets/{reference}/settle` | Service game | Chia tiền (`walletdto.SettleBetRequest`): tổng `payouts` = tổng đang giữ, người không có trong `payouts` nhận 0; `details` gộp vào chi tiết của ván theo `key` |
 | POST | `/wallet/internal/v1/bets/{reference}/cancel` | Service game | Hoàn đủ tiền đang giữ |
@@ -61,7 +62,7 @@ Postgres `plexo_wallet` (user `user_plexo_wallet`), không dùng Redis:
 | `internal_http.*` | API nội bộ (local 8104, container 8080), `base_path` `/wallet/internal`, không có CORS |
 | `database.*` | Postgres bằng user riêng của service |
 | `auth.cookie_name` | Khớp cookie phiên của môi trường |
-| `internal.api_keys` | `{tên bên gọi: khóa}` — Phase 2: `gift` (placeholder `shared.service.internal.gift.wallet.api_key`); service game thêm khi bắt đầu cược (M4) |
+| `internal.api_keys` | `{tên bên gọi: khóa}` — Phase 2: `gift` (placeholder `shared.service.internal.gift.wallet.api_key`), `caro` (placeholder `shared.service.internal.caro.wallet.api_key`, M4) |
 | `services.admin.*` | Verify phiên qua `plexo-admin-service` |
 | `wallet.bet_ttl`, `wallet.expire_interval` | Ván giữ quá hạn (24h) và chu kỳ job (10m) |
 
@@ -74,5 +75,5 @@ internal/service/          wallet (xem ví), bet (giữ / chia / hủy / quá h�
                            expirer.go (job), errors.go + test với store giả (fake_test.go)
 internal/repository/       istore (Store + RunInTx), iaccount, itransaction, ibet · db/ (store, account, transaction, bet)
 internal/api/v1/           wallet.go (/me…)
-internal/api/internalv1/   bet.go, gift.go (API nội bộ, RequireInternalKey)
+internal/api/internalv1/   balance.go, bet.go, gift.go (API nội bộ, RequireInternalKey)
 ```

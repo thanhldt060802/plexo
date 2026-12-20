@@ -20,7 +20,7 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 ## 2. Kết nối realtime
 
 - Mỗi tab mở một WebSocket `wss://api-plexo[-dev].thanhldt.site/caro-game/v1/ws`. Xác thực bằng phiên đăng nhập **trước khi** mở kết nối (lỗi → HTTP 401 / 403, không mở); `Origin` phải là FE được phép.
-- Message client → server: `{"type", "id", "payload"}` (`id` tùy chọn, server trả lỗi kèm `reply_to = id`). Server → client: `{"type", "reply_to", "payload"}`.
+- Message client → server: `{"type", "id", "payload"}` (`id` tùy chọn, server trả lỗi kèm `reply_to = id`). Server → client: `{"type", "reply_to", "sent_at", "payload"}` — `sent_at`: giờ server lúc gửi (ISO, UTC, mili giây). Mọi mốc thời gian trong message là mốc tuyệt đối của server; FE đếm ngược / tính thời gian đã trôi qua theo **giờ server** (đo độ lệch đồng hồ máy bằng `sent_at`), không theo đồng hồ máy — máy chạy lệch vẫn thấy đúng đồng hồ lượt, đếm ngược, hạn sẵn sàng.
 - Ngay khi kết nối, server gửi `session.ready {"active_match_uuid", "room", "rules"}`:
   - `active_match_uuid` khác `null`: đang có trận dở → FE chuyển thẳng tới màn chơi.
   - `room` khác `null` (trạng thái phòng, như `room.state`): đang ở phòng chờ → FE hiện lối tắt / phòng chờ.
@@ -188,3 +188,4 @@ sequenceDiagram
 - Phase 2 (M3, 2026-12-17): thay hàng chờ / phòng mã bằng **phòng chờ** (tự ghép / tự tạo) tồn tại qua nhiều ván: sẵn sàng + đếm ngược 3 giây, hạn 60 giây cho phòng tự ghép, kick + danh sách đen, giữ phòng 30 giây khi mất kết nối, lối tắt trạng thái phòng; `queue.*` / `room.created` / `room.left` thay bằng `room.find` / `room.state` / `room.closed`.
 - Phase 2 (M3, 2026-12-18): `session.ready` thêm `rules` (luật chơi / thời lượng từ cấu hình server), ghế trong `room.state` thêm `offline_since` — FE không còn hard code thời lượng.
 - Phase 2 (M4, 2026-12-18): phòng chờ có **mức cược** — `room.find` gửi khoảng cược, `room.create` / `room.stake` mức cược phòng tự tạo, `rules.stake_levels`, `room.state` thêm `stake`, `stake_min`, `stake_max` ([0009](0009-caro-betting.md)).
+- Phase 2 (2026-12-21, sau test dev): message server → client thêm `sent_at`; FE tính thời gian theo giờ server (máy chạy nhanh 2 phút từng thấy đồng hồ lượt 0:00 ngay khi tới lượt, đếm ngược 3 giây chỉ hiện 1 giây).

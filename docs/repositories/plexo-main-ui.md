@@ -23,7 +23,7 @@ Quy ước chung (Atomic Design, API client, i18n…): [`architecture.md` → Fr
 | `extension-apps` | Danh sách ứng dụng mở rộng, trạng thái loading / empty / error |
 | `wallet` | Số dư trên header (`HeaderBalance`, bấm mở `/wallet`), trang ví, chi tiết giao dịch (`useWalletFormat`: số / thời gian / tên loại / tên ứng dụng theo ngôn ngữ). Query key `["wallet", …]` |
 | `giftcode` | Hộp thoại nhập giftcode (mở từ menu avatar); thành công → làm mới `["wallet"]` |
-| `preferences` | Ngôn ngữ (server action ghi cookie `NEXT_LOCALE`) và chủ đề sáng / tối / theo hệ thống — dùng chung với các ứng dụng khác. Sau đăng nhập: hộp thoại *Cài đặt* (`SettingsDialog`) mở từ menu avatar; trang công khai: nút trên header (`PreferencesControls`, màn hẹp gom vào một nút) — [spec 0002](../specs/0002-user-preferences.md) |
+| `preferences` | Múi giờ hiển thị tự lấy theo trình duyệt (`TimeZoneSync` ghi cookie `plexo_tz` — [`architecture.md` mục 8](../architecture.md#8-chung)); ngôn ngữ (server action ghi cookie `NEXT_LOCALE`) và chủ đề sáng / tối / theo hệ thống — dùng chung với các ứng dụng khác. Sau đăng nhập: hộp thoại *Cài đặt* (`SettingsDialog`) mở từ menu avatar; trang công khai: nút trên header (`PreferencesControls`, màn hẹp gom vào một nút) — [spec 0002](../specs/0002-user-preferences.md) |
 
 ## Luồng vận hành
 

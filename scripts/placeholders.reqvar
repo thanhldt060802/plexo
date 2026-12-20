@@ -21,6 +21,7 @@ private.service.plexo-admin-service.auth.admin_api_key                          
 private.service.plexo-admin-service.seed.dev_users.0.password                   gen:8   local,dev
 private.service.plexo-admin-service.seed.dev_users.1.password                   gen:8   local,dev
 private.service.plexo-caro-game-service.database.user_plexo_caro_game.password  gen
+private.service.plexo-caro-game-service.auth.admin_api_key                      gen
 private.service.plexo-wallet-service.database.user_plexo_wallet.password        gen
 private.service.plexo-gift-service.database.user_plexo_gift.password            gen
 private.service.plexo-gift-service.auth.admin_api_key                           gen

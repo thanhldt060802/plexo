@@ -20,7 +20,7 @@ Nghiệp vụ **đã chốt và đang đúng với code**: quy tắc, luồng, t
 | 0005 | [Caro: diễn biến trận đấu](0005-caro-gameplay.md) | Luật, lượt đi, hết giờ, đầu hàng, kết thúc, mất kết nối |
 | 0006 | [Caro: lịch sử và thống kê](0006-caro-history-and-stats.md) | Lịch sử, xem lại trận, thống kê cá nhân và tổng quan |
 | 0009 | [Caro: cược Plexo Coin](0009-caro-betting.md) | Mức cược khi tìm trận / tạo phòng, kiểm tra số dư, giữ / chia tiền cược (Phase 2 M4, chưa triển khai) |
-| 0010 | [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md) | Mùa 90 ngày, điểm theo chuỗi và hệ số hai người, bảng xếp hạng, ghép trận theo điểm (Phase 2 M5) |
+| 0010 | [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md) | Mùa giải do admin quản lý (có thể nghỉ giữa mùa), điểm theo chuỗi và hệ số hai người, bảng xếp hạng, ghép trận theo điểm (Phase 2 M5) |
 
 ## Quy ước
 

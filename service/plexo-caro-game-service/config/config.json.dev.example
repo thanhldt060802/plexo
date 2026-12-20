@@ -31,7 +31,8 @@
         "db": 0
     },
     "auth": {
-        "cookie_name": "plexo_dev_session"
+        "cookie_name": "plexo_dev_session",
+        "admin_api_key": "{private.service.plexo-caro-game-service.auth.admin_api_key}"
     },
     "services": {
         "admin": {

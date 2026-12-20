@@ -1,10 +1,10 @@
 # Caro: điểm xếp hạng theo mùa
 
-Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của mùa hiện tại. Điểm phụ thuộc chuỗi thắng / thua với các đối thủ khác nhau và lịch sử đối đầu giữa hai người; mỗi mùa 90 ngày có một bảng xếp hạng. *Tìm trận* ghép người gần điểm nhau trước. Điểm xếp hạng độc lập với Plexo Coin: tiền cược ([0009](0009-caro-betting.md)) vẫn tính như cũ.
+Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của mùa hiện tại. Điểm phụ thuộc chuỗi thắng / thua với các đối thủ khác nhau và lịch sử đối đầu giữa hai người; mùa giải do admin tạo, mỗi mùa có một bảng xếp hạng. *Tìm trận* ghép người gần điểm nhau trước. Điểm xếp hạng độc lập với Plexo Coin: tiền cược ([0009](0009-caro-betting.md)) vẫn tính như cũ.
 
 | | |
 |---|---|
-| Repo | `plexo-caro-game-service` (mùa, tính điểm khi trận kết thúc, ghép theo điểm, bảng xếp hạng), `plexo-caro-game-ui` (điểm ở sảnh / phòng chờ / hộp kết quả / lịch sử, trang *Xếp hạng*) |
+| Repo | `plexo-caro-game-service` (mùa giải + API quản trị mùa, tính điểm khi trận kết thúc, ghép theo điểm, bảng xếp hạng), `plexo-caro-game-ui` (điểm ở sảnh / phòng chờ / hộp kết quả / lịch sử, trang *Xếp hạng*) |
 | Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
 | Giao diện | Prototype: [Bảng xếp hạng](../prototypes/0010-caro-ranking/leaderboard.html) · điểm trên [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html), [Phòng chờ](../prototypes/0004-caro-matchmaking/room.html), [Màn chơi](../prototypes/0005-caro-gameplay/play.html), [Lịch sử](../prototypes/0006-caro-history-and-stats/history.html) |
 | Điều kiện | Đã đăng nhập ([Tài khoản và phiên](0001-account-and-session.md)) |
@@ -12,8 +12,9 @@ Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của m
 ## 1. Thuật ngữ
 
 - **Điểm** (`points`): điểm xếp hạng Caro của một người trong một mùa; số nguyên ≥ 0, đầu mùa là 0.
-- **Mùa** (`season`): 90 ngày, đánh số 1, 2, 3…; mùa sau nối tiếp mùa trước.
-- **Trận xếp hạng**: trận online ở phòng tự ghép, bắt đầu trong một mùa.
+- **Mùa** (`season`): mùa giải do admin tạo — **tên**, **lúc bắt đầu**, **lúc kết thúc** (không gồm thời điểm kết thúc); định danh bằng `uuid`.
+- **Nghỉ giữa mùa**: khoảng thời gian không thuộc mùa nào (giữa hai mùa, trước mùa đầu tiên, hoặc chưa có lịch mùa sau).
+- **Trận xếp hạng**: trận online ở phòng tự ghép, bắt đầu trong một mùa (không phải lúc nghỉ).
 - **Đã gặp**: hai người đã có ít nhất một trận xếp hạng với nhau trong mùa (kể cả hòa).
 - **Dẫn** (`lead`): X dẫn Y *n* nghĩa là X đã thắng Y *n* trận xếp hạng liên tiếp gần nhất giữa hai người trong mùa (1 ≤ n ≤ 5). Giữa hai người có tối đa một bên dẫn.
 - **Chuỗi thắng** `W` / **chuỗi thua** `L`: của từng người trong mùa; tại một thời điểm ít nhất một trong hai bằng 0.
@@ -27,10 +28,22 @@ Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của m
 
 ### Mùa
 
-- Mùa 1 bắt đầu **00:00 (giờ Việt Nam) ngày tính năng được triển khai** lên môi trường đó (migration ghi mốc vào `app_settings`; prod: khi tính năng lên prod). Mùa *n* = `[start + (n − 1) × 90 ngày, start + n × 90 ngày)`. Thời điểm bắt đầu **không đổi** sau khi đã có mùa (đổi sẽ làm lệch các mùa đã qua).
-- Trận tính vào **mùa lúc trận bắt đầu**, kể cả khi kết thúc sau khi mùa mới đã bắt đầu.
-- Trước mốc mùa 1 (hoặc khi chưa có mốc): chưa có mùa — trận không cộng / trừ điểm, ghép trận chỉ theo mức cược.
+- Mùa do **admin quản lý** qua API quản trị (header `X-Admin-Key`, chưa có giao diện): tạo, xem, sửa, xóa. Mỗi mùa có tên, lúc bắt đầu, lúc kết thúc.
+- **Không chồng nhau**: hai mùa không được trùng khoảng thời gian (database cũng chặn); nối liền nhau (mùa sau bắt đầu đúng lúc mùa trước kết thúc) hoặc có **khoảng nghỉ** ở giữa đều được.
+- **Tạo**: tên không trống, lúc bắt đầu ở **tương lai**, lúc kết thúc sau lúc bắt đầu.
+- **Sửa** (chỉ đổi các trường được gửi):
+
+  | Trạng thái mùa | Được sửa |
+  |---|---|
+  | Chưa bắt đầu | Tên, lúc bắt đầu (vẫn ở tương lai), lúc kết thúc |
+  | Đang diễn ra | Tên, lúc kết thúc **≥ hiện tại** — kết thúc sớm hoặc kéo dài (không chồng mùa sau). Gửi lúc kết thúc trễ hơn hiện tại tối đa 1 phút = kết thúc ngay (lấy đúng lúc server nhận) |
+  | Đã kết thúc | Chỉ tên — kết quả cuối mùa giữ cố định |
+
+- **Xóa**: chỉ mùa **chưa bắt đầu**; mùa đã bắt đầu (đang diễn ra / đã kết thúc) không xóa được.
+- Trận tính vào **mùa đang diễn ra lúc trận bắt đầu** (lúc bắt đầu ≤ t < lúc kết thúc), kể cả khi trận kết thúc sau khi mùa đã đóng.
+- **Nghỉ giữa mùa / chưa có mùa**: trận *Tìm trận* chỉ tính cược — không cộng / trừ điểm, không ghép theo điểm, phòng chờ không hiện điểm. Mùa bắt đầu thì tính điểm bình thường.
 - Mùa mới: điểm, chuỗi, "đã gặp" và hệ số hai người đều bắt đầu lại từ 0 (dữ liệu mùa cũ giữ nguyên để xem lại).
+- Tên mùa hiển thị ở mọi nơi là tên **hiện tại** (admin đổi tên thì lịch sử cũng hiện tên mới).
 
 ### Chuỗi thắng / thua
 
@@ -90,24 +103,24 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
   - *t* ≥ 60 giây → bỏ điều kiện điểm (chỉ còn mức cược).
 - Trong các phòng thỏa điều kiện, ghép với phòng **chờ lâu nhất** (như trước).
 - Server thử ghép khi có người bấm tìm **và định kỳ** (vài giây một lần) để hai người đang cùng tìm ghép được khi ngưỡng nới ra.
-- Trước khi có mùa: mọi người 0 điểm → chỉ xét mức cược.
+- Nghỉ giữa mùa / chưa có mùa: không ai có điểm → chỉ xét mức cược. Người bấm tìm lúc nghỉ (không có điểm) gặp người bấm tìm khi mùa đã bắt đầu: không xét điểm.
 - Ngưỡng (100, 50, 10 giây, 60 giây) từ cấu hình server, gửi cho FE trong `rules` (FE hiện phạm vi đang tìm).
 
 ### Bảng xếp hạng
 
 - Mỗi mùa một bảng: người đã chơi **ít nhất 1 trận xếp hạng** trong mùa, xếp theo điểm giảm dần; bằng điểm → ai **đạt điểm đó trước** (lần đổi điểm gần nhất sớm hơn) đứng trên.
 - Trả về **top 100** và **hạng của mình** (kèm điểm, chuỗi, số trận thắng / thua / hòa trong mùa); chưa chơi trận xếp hạng nào trong mùa → không có hạng.
-- Xem được mùa hiện tại và các mùa trước (chọn mùa); mùa đã qua giữ nguyên kết quả cuối (trận bắt đầu cuối mùa và kết thúc sau đó vẫn được tính vào mùa cũ).
-- Không có thưởng cuối mùa (ngoài phạm vi Phase 2).
+- Danh sách mùa để chọn lấy **từ các mùa admin đã tạo**, chỉ gồm mùa **đã bắt đầu** (đang diễn ra và đã kết thúc), mới nhất trước; mùa sắp tới chưa có bảng (chỉ hiện ở dòng đếm ngược). Mùa đã qua giữ nguyên kết quả cuối (trận bắt đầu cuối mùa và kết thúc sau đó vẫn được tính vào mùa cũ).
+- Không có thưởng cuối mùa (ngoài phạm vi Phase 2; dự kiến phát quà theo mùa qua gift-service — chưa có spec).
 
 ### Hiển thị trong Caro
 
 - **Rail / tab bar**: mục mới *Xếp hạng* → trang `/games/caro/ranking` (cùng quy tắc vô hiệu khi đang trong trận như các mục khác).
-- **Sảnh**: thẻ mùa — *Mùa 1*, điểm, hạng (*#12* / *Chưa xếp hạng*), chuỗi hiện tại (*Chuỗi thắng 4* / *Chuỗi thua 2*), còn bao lâu hết mùa; trước khi có mùa: *Mùa 1 bắt đầu sau …*.
-- **Phòng chờ** (tự ghép, khi đã có mùa): điểm của mỗi người dưới tên; đang tìm: *Đối thủ trong khoảng 220–420 điểm* (tính từ điểm của mình và thời gian mình đã chờ; sau 60 giây *Đối thủ ở mọi mức điểm*).
+- **Sảnh**: thẻ mùa — *Xếp hạng · {tên mùa}*, điểm, hạng (*#12* / *Chưa xếp hạng*), chuỗi hiện tại (*Chuỗi thắng 4* / *Chuỗi thua 2*), còn bao lâu hết mùa. Chưa có mùa nào: *{tên mùa} bắt đầu sau …* (đã có lịch). Nghỉ giữa mùa: *Xếp hạng · nghỉ giữa mùa* — *{tên mùa} bắt đầu sau …* hoặc *Chưa có lịch mùa tiếp theo*, bấm để xem mùa trước.
+- **Phòng chờ** (tự ghép, khi mùa đang diễn ra): điểm của mỗi người dưới tên; đang tìm: *Đối thủ trong khoảng 220–420 điểm* (tính từ điểm của mình và thời gian mình đã chờ; sau 60 giây *Đối thủ ở mọi mức điểm*).
 - **Hộp kết quả** (trận xếp hạng): số điểm được / mất và điểm mới (*+22 điểm · 342*), các phần khác 0 (*Cơ bản +20*, *Đối đầu · đã thắng 3 trận liền −12*, *Chuỗi thắng 4 +2*, *Tối đa 40 điểm mỗi trận*, *Vé điểm*, *Không trừ dưới 0*), chuỗi mới (*Chuỗi thắng 4* / *Chuỗi giữ nguyên (…)*; hòa: *Hòa: giữ nguyên điểm và chuỗi*); cùng số PXC như M4.
-- **Lịch sử, trận gần đây**: số điểm được / mất cạnh số PXC (*+50 PXC · +22 điểm*); **xem lại**: *+22 điểm (Mùa 1 · 342 điểm sau trận)* (chỉ trận xếp hạng).
-- **Trang Xếp hạng**: chọn mùa, thời gian mùa, top 100 (hạng, tên, điểm, thắng / thua / hòa), dòng của mình ghim dưới cùng khi không nằm trong phần đang thấy.
+- **Lịch sử, trận gần đây**: số điểm được / mất cạnh số PXC (*+50 PXC · +22 điểm*); **xem lại**: *+22 điểm ({tên mùa} · 342 điểm sau trận)* (chỉ trận xếp hạng). Lúc nghỉ, phòng chờ đang tìm hiện *Đang nghỉ giữa mùa · trận không tính điểm*.
+- **Trang Xếp hạng**: chọn mùa theo tên, thời gian mùa, top 100 (hạng, tên, điểm, thắng / thua / hòa), dòng của mình ghim dưới cùng khi không nằm trong phần đang thấy. Nghỉ giữa mùa: thẻ *Đang nghỉ giữa mùa* (đếm ngược tới mùa sau nếu đã có lịch) trên bảng mùa vừa kết thúc. Chưa có mùa nào: đếm ngược tới mùa đầu hoặc *Chưa có mùa giải*.
 
 ## 3. Luồng
 
@@ -134,29 +147,46 @@ sequenceDiagram
 
 | Server → Client | Trường thêm |
 |---|---|
-| `session.ready` | `rules.ranking {season_start, window_start, window_step, window_step_seconds, window_open_seconds}` (`season_start`: lúc mùa 1 bắt đầu, `null` khi chưa có mốc; mốc ở tương lai → sảnh đếm ngược tới mùa 1; ngưỡng 100, 50, 10, 60) |
-| `room.state` | ghế: `points` (điểm mùa hiện tại, chỉ phòng tự ghép); phòng đang tìm: `searching_since` để FE tính phạm vi |
-| `match.ended` | `rating` theo góc nhìn người nhận (`null` khi không phải trận xếp hạng): `{season, delta, points, win_streak, loss_streak, parts: {base, pair, streak, cap, adjust, floor}}` — các phần theo thứ tự tính, cộng lại bằng `delta` (`cap`: phần cắt để không quá 40, `floor`: phần không trừ vì điểm không âm) |
+| `session.ready` | `rules.ranking {window_start, window_step, window_step_seconds, window_open_seconds}` (ngưỡng 100, 50, 10, 60) |
+| `room.state` | ghế: `points` (điểm mùa hiện tại lúc bấm tìm, chỉ phòng tự ghép; không có khi bấm tìm lúc nghỉ giữa mùa); phòng đang tìm: `searching_since` để FE tính phạm vi |
+| `match.ended` | `rating` theo góc nhìn người nhận (`null` khi không phải trận xếp hạng): `{season: {uuid, name}, delta, points, win_streak, loss_streak, parts: {base, pair, streak, cap, adjust, floor}}` — các phần theo thứ tự tính, cộng lại bằng `delta` (`cap`: phần cắt để không quá 40, `floor`: phần không trừ vì điểm không âm) |
 
 | REST (`/caro-game/v1`) | Nội dung |
 |---|---|
-| `GET /me` | thêm `ranking {season, season_ends_at, points, rank, win_streak, loss_streak}` (`null` trước khi có mùa; `rank` `null` khi chưa chơi trận xếp hạng) |
-| `GET /ranking/seasons` | các mùa đã bắt đầu (`number`, `starts_at`, `ends_at`, `current`), mới nhất trước |
-| `GET /ranking/seasons/{number}` | top 100 (`rank`, người chơi, `points`, `wins`, `losses`, `draws`) + `me` (cùng trường, `null` nếu chưa có hạng) |
+| `GET /me` | thêm `ranking {season, points, rank, win_streak, loss_streak}` (mùa đang diễn ra; `null` khi nghỉ giữa mùa / chưa có mùa; `rank` `null` khi chưa chơi trận xếp hạng) và `next_season` (mùa sắp bắt đầu gần nhất, `null` nếu chưa có lịch). Mùa = `{uuid, name, starts_at, ends_at, current}` |
+| `GET /ranking/seasons` | các mùa đã bắt đầu (trong danh sách admin tạo), mới nhất trước |
+| `GET /ranking/seasons/{uuid}` | top 100 (`rank`, người chơi, `points`, `wins`, `losses`, `draws`) + `me` (cùng trường, `null` nếu chưa có hạng) |
 | `GET /matches`, `/matches/{uuid}` | thêm `rating` của mình như trong `match.ended` (`null` nếu không phải trận xếp hạng) |
+
+| API quản trị (`/caro-game/v1/ranking/admin/seasons`, header `X-Admin-Key`) | Nội dung |
+|---|---|
+| `GET` | mọi mùa kể cả sắp tới, mới nhất trước: `{uuid, name, starts_at, ends_at, status (upcoming / active / ended), created_at, updated_at}` |
+| `POST` | tạo `{name, starts_at, ends_at}` → 201 |
+| `PATCH /{uuid}` | sửa `{name?, starts_at?, ends_at?}` theo bảng ở mục *Mùa* |
+| `DELETE /{uuid}` | xóa mùa chưa bắt đầu → 204 |
 
 ## 5. Lỗi
 
 | Mã | Khi nào |
 |---|---|
-| `SEASON_NOT_FOUND` | `GET /ranking/seasons/{number}` với mùa chưa bắt đầu / không tồn tại |
+| `SEASON_NOT_FOUND` (404) | `GET /ranking/seasons/{uuid}` với mùa không có / chưa bắt đầu; API quản trị với `uuid` không có |
+| `SEASON_OVERLAP` (409) | tạo / sửa làm mùa trùng thời gian mùa khác |
+| `SEASON_STARTED` (409) | xóa, hoặc đổi lúc bắt đầu của mùa đã bắt đầu |
+| `SEASON_ENDED` (409) | đổi lúc bắt đầu / kết thúc của mùa đã kết thúc |
+| `SEASON_START_IN_PAST` (422) | lúc bắt đầu không ở tương lai (tạo, hoặc đổi của mùa chưa bắt đầu) |
+| `SEASON_END_IN_PAST` (422) | lúc kết thúc mới của mùa đang diễn ra sớm hơn hiện tại quá 1 phút |
+| `SEASON_INVALID_RANGE` (422) | lúc kết thúc không sau lúc bắt đầu |
+| `SEASON_NAME_INVALID` (422) | tên toàn khoảng trắng |
+| `AUTH_INVALID_ADMIN_KEY` (403) | API quản trị thiếu / sai `X-Admin-Key` |
 
 ## 6. Ngoài phạm vi / chưa làm
 
 - Vé điểm (M6): dùng bước *điều chỉnh*; luật vé chốt ở M6.
-- Thưởng cuối mùa, hạng / bậc (đồng, bạc…), điểm cho phòng tự tạo.
+- Thưởng cuối mùa (dự kiến phát quà qua gift-service, chưa có spec), hạng / bậc (đồng, bạc…), điểm cho phòng tự tạo.
+- Giao diện quản trị mùa (hiện gọi API quản trị trực tiếp).
 - Cập nhật bảng xếp hạng realtime (trang tải lại khi mở / đổi mùa).
 
 ## 7. Lịch sử
 
 - Phase 2 (M5, 2026-12-19): chốt nghiệp vụ điểm xếp hạng, mùa, bảng xếp hạng, ghép theo điểm cùng prototype; triển khai `plexo-caro-game-service` (mùa, tính điểm cùng giao dịch lưu trận, ghép theo điểm + job ghép định kỳ, API bảng xếp hạng), `plexo-caro-game-ui` (trang *Xếp hạng*, thẻ mùa, điểm ở phòng chờ / hộp kết quả / lịch sử). Thêm `rules.ranking.season_start` và phần `cap` trong `rating.parts` lúc code; mốc / độ dài mùa lưu trong bảng `app_settings` (migration ghi lúc triển khai), không nằm trong cấu hình.
+- Phase 2 (M5, 2026-12-20): mùa giải **do admin quản lý** thay cho mùa 90 ngày nối tiếp — bảng `seasons` (tên, bắt đầu, kết thúc, không chồng nhau, có thể nghỉ giữa mùa), API quản trị `X-Admin-Key`; trận lúc nghỉ chỉ tính cược. Mùa định danh bằng `uuid` (`GET /ranking/seasons/{uuid}`, `rating.season {uuid, name}`), `/me` thêm `next_season`, bỏ `rules.ranking.season_start` và bảng `app_settings` (chưa lên môi trường nào nên sửa thẳng migration M5); UI hiện tên mùa, trạng thái nghỉ giữa mùa ở sảnh / phòng chờ / trang Xếp hạng.

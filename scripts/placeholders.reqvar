@@ -30,3 +30,4 @@ private.service.plexo-gift-service.security.handler_key_secret                  
 # ── service: khóa API nội bộ, mỗi cặp bên gọi → bên nhận một khóa (shared.service.internal.<gọi>.<nhận>.api_key) ──
 shared.service.internal.gift.wallet.api_key                                     gen
 shared.service.internal.caro.wallet.api_key                                     gen
+shared.service.internal.gift.caro.api_key                                       gen

@@ -10,6 +10,10 @@
             "https://plexo-dev.thanhldt.site"
         ]
     },
+    "internal_http": {
+        "port": 8080,
+        "base_path": "/caro-game/internal"
+    },
     "log": {
         "level": "info",
         "format": "json",
@@ -33,6 +37,11 @@
     "auth": {
         "cookie_name": "plexo_dev_session",
         "admin_api_key": "{private.service.plexo-caro-game-service.auth.admin_api_key}"
+    },
+    "internal": {
+        "api_keys": {
+            "gift": "{shared.service.internal.gift.caro.api_key}"
+        }
     },
     "services": {
         "admin": {

@@ -15,6 +15,7 @@ Toàn bộ nghiệp vụ game Caro: người chơi (tham chiếu User của `ple
 - Đồng hồ lượt phía server (hết giờ → thua), đầu hàng, kết nối lại không mất trận (kể cả khi restart service).
 - Lịch sử trận đã kết thúc, xem lại từng nước; thống kê cá nhân và thống kê tổng quan / theo ngày.
 - Cược Plexo Coin cho trận online; điểm xếp hạng theo mùa giải (admin quản lý, có thể nghỉ giữa mùa) cho trận tự ghép, bảng xếp hạng, *Tìm trận* ghép theo điểm.
+- Vé điểm (−50% / −100% / +50% / +100% điểm một trận xếp hạng): kho vé, chọn vé khi tìm trận, nhận qua giftcode (handler `caro.ticket`, API nội bộ).
 
 ## API
 
@@ -31,15 +32,22 @@ Mọi API cần đăng nhập (cookie phiên hoặc Bearer, verify qua `plexo-ad
 | POST | `/caro-game/v1/ranking/admin/seasons` | **Quản trị**: tạo mùa `{name, starts_at, ends_at}` |
 | PATCH | `/caro-game/v1/ranking/admin/seasons/{uuid}` | **Quản trị**: sửa tên / lúc bắt đầu / lúc kết thúc theo trạng thái mùa (spec 0010 mục *Mùa*) |
 | DELETE | `/caro-game/v1/ranking/admin/seasons/{uuid}` | **Quản trị**: xóa mùa chưa bắt đầu |
+| GET | `/caro-game/v1/tickets` | Kho vé điểm của mình `{minus_50, minus_100, plus_50, plus_100}` |
 | GET | `/caro-game/v1/stats/overview` | Số người chơi, số trận (theo chế độ, kết quả), trận đang chơi, số phòng tự ghép đang tìm đối thủ (`queue_size`) |
 | GET | `/caro-game/v1/stats/matches/daily?from&to&tz` | Số trận kết thúc theo ngày và chế độ (mặc định 7 ngày, tối đa 90; `tz` múi giờ IANA, mặc định UTC; ngày trống trả 0) |
 | GET | `/caro-game/v1/ws` | WebSocket chơi game (giao thức bên dưới) |
 
 Quy tắc lịch sử / thống kê: [Caro: lịch sử và thống kê](../specs/0006-caro-history-and-stats.md); xếp hạng: [Caro: điểm xếp hạng theo mùa](../specs/0010-caro-ranking.md). Khi có phân quyền chỉ cần đổi middleware của `StatsHandler`.
 
+**API nội bộ** (server HTTP thứ hai, `internal_http`: cổng 8080 trong network `plexo-<env>`, không qua Traefik; local `http://localhost:8103`; header `X-Internal-Key` theo `internal.api_keys`):
+
+| Method | Path | Bên gọi | Mô tả |
+|---|---|---|---|
+| POST | `/caro-game/internal/v1/gift-parts` | `plexo-gift-service` (`gift`) | Handler giftcode `caro.ticket` ([spec 0011](../specs/0011-caro-tickets.md)): cộng vé theo `payload`, idempotent theo (`part_uuid`, `user_uuid`); trả `{result: {tickets}}` (kho sau khi trao) |
+
 ### WebSocket `/caro-game/v1/ws`
 
-Xác thực bằng token như REST **trước khi** upgrade (lỗi → HTTP 401 / 403); `Origin` phải nằm trong `http.cors_allowed_origins`. Giao thức (message, luồng, lỗi) là contract với FE, đặc tả ở spec: [Caro: vào trận](../specs/0004-caro-matchmaking.md) (kết nối, `bot.*`, `room.*`), [Caro: diễn biến trận đấu](../specs/0005-caro-gameplay.md) (`match.*` gồm `match.leave`, `opponent.*`) [Caro: cược Plexo Coin](../specs/0009-caro-betting.md) (`room.stake`, trường `stake*`, lỗi `STAKE_*` / `WALLET_UNAVAILABLE`) và [Caro: điểm xếp hạng theo mùa](../specs/0010-caro-ranking.md) (`rules.ranking`, ghế `points`, `match.ended.rating`).
+Xác thực bằng token như REST **trước khi** upgrade (lỗi → HTTP 401 / 403); `Origin` phải nằm trong `http.cors_allowed_origins`. Giao thức (message, luồng, lỗi) là contract với FE, đặc tả ở spec: [Caro: vào trận](../specs/0004-caro-matchmaking.md) (kết nối, `bot.*`, `room.*`), [Caro: diễn biến trận đấu](../specs/0005-caro-gameplay.md) (`match.*` gồm `match.leave`, `opponent.*`) [Caro: cược Plexo Coin](../specs/0009-caro-betting.md) (`room.stake`, trường `stake*`, lỗi `STAKE_*` / `WALLET_UNAVAILABLE`) [Caro: điểm xếp hạng theo mùa](../specs/0010-caro-ranking.md) (`rules.ranking`, ghế `points`, `match.ended.rating`) và [Caro: vé điểm](../specs/0011-caro-tickets.md) (`room.find.ticket`, `room.ticket`, `room.state.ticket`, `rating.ticket`, lỗi `TICKET_*` / `ROOM_SELF_READY`).
 
 ## Luồng vận hành
 
@@ -50,7 +58,8 @@ Quy tắc nghiệp vụ (ghép trận, luật, lượt đi, kết thúc, kết n
 - **Khởi động**: `Recover` đọc tập trận đang chơi trong Redis, đặt lại hẹn giờ lượt, thử lưu lại trận chờ ghi; sau đó phòng chờ: coi mọi ghế là mất kết nối (giữ ghế `room_disconnect_grace` tính từ lúc khởi động), đặt lại hạn sẵn sàng / đếm ngược, phòng đang `playing` mà trận đã kết thúc thì về `ready_check`.
 - **Phòng chờ** (`RoomService`): mọi thay đổi phòng chạy tuần tự dưới một khóa (một instance). Sự kiện trận đi qua `MatchNotifiers` — tầng realtime gửi `match.ended` trước, phòng chờ nhận sau để về `ready_check` (thoát trận `left` thì người thoát rời phòng). Thứ tự khóa: khóa trận → khóa phòng; khi giữ khóa phòng không gọi hàm có khóa trận.
 - **Cược** (`bet.go`, [spec 0009](../specs/0009-caro-betting.md)): gọi API nội bộ `plexo-wallet-service` qua `clients/wallet` (port `Wallet` trong service). Đọc số dư khi `room.find` / `room.ready` (ngoài khóa phòng nếu được); hết đếm ngược thì giữ cược (`caro:match:<match_uuid>`) **trong** khóa phòng trước khi tạo trận (ví chậm thì phòng khác chờ tối đa `services.wallet.timeout`); tạo trận lỗi sau khi giữ → hủy cược. Kết thúc trận: lưu trận với `bet_status = held` rồi chia ngay; lỗi → job `BetSettler` (`game.bet_settle_interval`, mặc định 1m) chia lại các trận `held` đã kết thúc quá 30 giây; ví báo ván đã đóng / không còn → `cancelled`.
-- **Xếp hạng** ([spec 0010](../specs/0010-caro-ranking.md)): luật tính điểm thuần trong `internal/ranking` (`Win`, `Window`). Mùa giải: `SeasonService` giữ danh sách mùa trong bộ nhớ (đọc lúc khởi động, đọc lại sau mỗi lần admin ghi; các lần ghi chạy tuần tự, kiểm tra luật trên danh sách hiện tại, ràng buộc `EXCLUDE` trong database chặn trùng thời gian lần nữa). Trận tự ghép chốt `season_uuid` = mùa đang diễn ra lúc bắt đầu (lưu trong trạng thái Redis; nghỉ giữa mùa → rỗng, chỉ tính cược). Kết thúc trận: `CreateWithMoves` gọi callback tính điểm **trong cùng transaction** lưu trận — khóa `season_players` của hai người (tạo nếu thiếu, `SELECT … FOR UPDATE` theo thứ tự uuid) và dòng `season_pairs`, tính bằng `ranking.Win`, ghi điểm / chuỗi / hệ số và `match_ratings`; lưu xong mới gửi `match.ended` kèm `rating` theo từng người. Bước *điều chỉnh* (vé điểm M6) là hàm `Adjuster`, M5 chưa đổi gì.
+- **Xếp hạng** ([spec 0010](../specs/0010-caro-ranking.md)): luật tính điểm thuần trong `internal/ranking` (`Win`, `Window`). Mùa giải: `SeasonService` giữ danh sách mùa trong bộ nhớ (đọc lúc khởi động, đọc lại sau mỗi lần admin ghi; các lần ghi chạy tuần tự, kiểm tra luật trên danh sách hiện tại, ràng buộc `EXCLUDE` trong database chặn trùng thời gian lần nữa). Trận tự ghép chốt `season_uuid` = mùa đang diễn ra lúc bắt đầu (lưu trong trạng thái Redis; nghỉ giữa mùa → rỗng, chỉ tính cược). Kết thúc trận: `CreateWithMoves` gọi callback tính điểm **trong cùng transaction** lưu trận — khóa `season_players` của hai người (tạo nếu thiếu, `SELECT … FOR UPDATE` theo thứ tự uuid) và dòng `season_pairs`, tính bằng `ranking.Win`, ghi điểm / chuỗi / hệ số và `match_ratings`; lưu xong mới gửi `match.ended` kèm `rating` theo từng người. Bước *điều chỉnh* là hàm `Adjuster` (vé điểm).
+- **Vé điểm** ([spec 0011](../specs/0011-caro-tickets.md)): ghế phòng tự ghép giữ vé đã chọn (`room.find.ticket`, `room.ticket` khi chưa sẵn sàng; chỉ gửi cho chính chủ). Kiểm tra kho khi tìm / đổi vé / mỗi lần sẵn sàng (ngoài khóa phòng, kiểm tra lại trong khóa nếu vé vừa đổi). Hết đếm ngược: vé của hai ghế đi vào `PvPOptions.Tickets` → `Participant.Ticket` (chỉ khi trận có mùa). Tính điểm: `ranking.Win` chạy hai lần (không vé / có vé qua `Adjuster`); kết quả khác nhau mới trừ vé (`UPDATE … quantity - 1 WHERE quantity > 0` trong cùng transaction ghi điểm; không trừ được → dùng kết quả không vé) và ghi `match_ratings.ticket`. Handler giftcode: `ticket_grants` (unique `part_uuid` + `user_uuid`) chặn cộng hai lần khi gift-service gọi lại.
 - **Ghép theo điểm**: `room.find` đọc điểm mùa hiện tại (ngoài khóa phòng; nghỉ giữa mùa → không có điểm, không xét điểm), ghép với phòng đang tìm chờ lâu nhất có khoảng cược giao nhau và chênh điểm trong ngưỡng (`ranking.window_*`, theo thời gian chờ của người chờ lâu hơn). Job `RoomMatcher` (`ranking.match_sweep_interval`, mặc định 2s) duyệt các phòng đang tìm và gộp cặp ghép được: người ở phòng mới hơn chuyển sang phòng cũ (nhận `room.state` với `room_uuid` khác, không có `room.closed`).
 - **WebSocket**: verify lại phiên mỗi nước đi và mỗi 60s (lỗi tạm thời của plexo-admin-service thì giữ kết nối), ping mỗi 20s; một User nhiều kết nối, sự kiện gửi tới mọi kết nối; kết nối đầu tiên / cuối cùng của User là online / offline.
 
@@ -67,7 +76,9 @@ Postgres `plexo_caro_game` (user `user_plexo_caro_game`):
 | `matches.season_uuid` | Mùa xếp hạng của trận (chốt lúc bắt đầu, FK `seasons`); null = không xếp hạng |
 | `season_players` | PK (`season_uuid`, `player_uuid`): `points`, `win_streak`, `loss_streak`, `wins`, `losses`, `draws`, `points_changed_at` (xếp bằng điểm: ai đạt trước đứng trên), `updated_at`; index xếp hạng (`season_uuid`, `points` DESC, `points_changed_at`, `player_uuid`) |
 | `season_pairs` | PK (`season_uuid`, `player_a_uuid`, `player_b_uuid`, a < b): `leader_uuid` (null = chưa ai dẫn), `lead` (0–5) — "đã gặp" = có dòng |
-| `match_ratings` | PK (`match_uuid`, `player_uuid`): `season_uuid`, `delta`, `points_after`, các phần `base` / `pair` / `streak` / `cap` / `adjust` / `floor`, `win_streak_after`, `loss_streak_after` |
+| `match_ratings` | PK (`match_uuid`, `player_uuid`): `season_uuid`, `delta`, `points_after`, các phần `base` / `pair` / `streak` / `cap` / `adjust` / `floor`, `win_streak_after`, `loss_streak_after`, `ticket` (vé đã dùng, null nếu không) |
+| `player_tickets` | PK (`player_uuid`, `kind` ∈ `minus_50` / `minus_100` / `plus_50` / `plus_100`): `quantity` (`CHECK >= 0`), `updated_at` |
+| `ticket_grants` | `uuid`, `part_uuid`, `redemption_uuid`, `user_uuid`, `player_uuid`, `code`, `tickets` (jsonb, số vé đã cộng), `created_at`; unique (`part_uuid`, `user_uuid`) |
 
 Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu đang diễn ra:
 
@@ -88,6 +99,8 @@ Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu 
 | `auth.admin_api_key` | Khóa API quản trị mùa giải (header `X-Admin-Key`; placeholder `private.service.plexo-caro-game-service.auth.admin_api_key`) |
 | `services.admin.base_url`, `timeout` | Gọi `plexo-admin-service` qua network nội bộ (`http://plexo-admin-service:8000/admin/v1` trên server) |
 | `services.wallet.base_url`, `api_key`, `timeout` | API nội bộ `plexo-wallet-service` (`http://plexo-wallet-service:8080/wallet/internal/v1` trên server, local `http://localhost:8104/wallet/internal/v1`); khóa: placeholder `shared.service.internal.caro.wallet.api_key` (khớp `internal.api_keys.caro` của wallet) |
+| `internal_http.port`, `base_path` | Server API nội bộ (8080, `/caro-game/internal`; local 8103) |
+| `internal.api_keys.gift` | Khóa `plexo-gift-service` gọi API nội bộ (placeholder `shared.service.internal.gift.caro.api_key`, khớp `api_key` của handler `caro.ticket` ở gift-service) |
 | `game.*` | `board_size`, `win_length`, `block_both_ends`, `turn_timeout` (30s), `state_ttl` (2h), `ready_timeout` (60s, hạn sẵn sàng của phòng tự ghép), `ready_countdown` (3s), `room_disconnect_grace` (30s, giữ ghế khi mất kết nối), `stake_levels` (mức cược khi tìm trận, mặc định 0–100 bước 10), `bet_settle_interval` (1m, chu kỳ chia lại tiền cược) |
 | `ranking.*` | Ghép theo điểm: `window_start` (100), `window_step` (50), `window_step_interval` (10s), `window_open_after` (60s, bỏ điều kiện điểm), `match_sweep_interval` (2s, chu kỳ job ghép). Mùa giải **không** ở đây mà do admin quản lý (bảng `seasons`, API quản trị) |
 
@@ -96,11 +109,12 @@ Redis (ACL user dùng chung `user_plexo`, prefix `caro:`) — chỉ dữ liệu 
 ```
 internal/caro/         Domain thuần, không IO: board.go, rule.go (luật thắng), bot/ (bot heuristic) + test
 internal/ranking/      Luật xếp hạng thuần: tính điểm một trận, ngưỡng ghép theo điểm + test
-internal/model/        player.go, match.go (Postgres), match_state.go (Redis), room.go (phòng chờ), ranking.go, stats.go
-internal/dto/          player.go, match.go, ranking.go, season.go (quản trị mùa), stats.go (REST), realtime.go (message WebSocket)
-internal/service/      player, match (engine trận đấu), room (phòng chờ, hẹn giờ sẵn sàng / đếm ngược / giữ ghế, mức cược, ghép theo điểm, job RoomMatcher), bet (giữ / chia cược, job BetSettler), rating (tính điểm khi lưu trận), season (mùa giải: danh sách trong bộ nhớ + quản trị), ranking (điểm mùa hiện tại, bảng xếp hạng), history, stats, scheduler.go (hẹn giờ lượt), errors.go
-internal/repository/   iplayer, imatch, imatch_state, iroom, iranking, iseason, istats · db/ (player, match, ranking, season, stats) · redis/ (match_state, room)
-internal/api/v1/       player.go (/me), match.go, ranking.go, season_admin.go (API quản trị mùa), stats.go, realtime.go + realtime_hub.go (WebSocket)
+internal/model/        player.go, match.go (Postgres), match_state.go (Redis), room.go (phòng chờ), ranking.go, ticket.go, stats.go
+internal/dto/          player.go, match.go, ranking.go, season.go (quản trị mùa), ticket.go (kho vé, handler giftcode), stats.go (REST), realtime.go (message WebSocket)
+internal/service/      player, match (engine trận đấu), room (phòng chờ, hẹn giờ sẵn sàng / đếm ngược / giữ ghế, mức cược, ghép theo điểm, job RoomMatcher), bet (giữ / chia cược, job BetSettler), rating (tính điểm khi lưu trận), season (mùa giải: danh sách trong bộ nhớ + quản trị), ranking (điểm mùa hiện tại, bảng xếp hạng), ticket (kho vé, trao vé từ giftcode), history, stats, scheduler.go (hẹn giờ lượt), errors.go
+internal/repository/   iplayer, imatch, imatch_state, iroom, iranking, iseason, iticket, istats · db/ (player, match, ranking, season, ticket, stats) · redis/ (match_state, room)
+internal/api/v1/       player.go (/me), match.go, ranking.go, season_admin.go (API quản trị mùa), stats.go, ticket.go, realtime.go + realtime_hub.go (WebSocket)
+internal/api/internalv1/ API nội bộ: gift.go (handler `caro.ticket`)
 ```
 
 - Chạy **một instance** (khóa trận, hẹn giờ, kết nối WebSocket trong bộ nhớ) — xem [Giới hạn hiện tại](../architecture.md#7-giới-hạn-hiện-tại).

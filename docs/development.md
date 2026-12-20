@@ -94,9 +94,9 @@ Mở `http://localhost:3000`; game Caro mở qua `http://localhost:3000/games/ca
 | `plexo-caro-game-ui` | http://localhost:3001/games/caro (mở qua `localhost:3000/games/caro`) |
 | `plexo-notification-service` | http://localhost:8001/notification |
 | `plexo-admin-service` | http://localhost:8002/admin |
-| `plexo-caro-game-service` | http://localhost:8003/caro-game |
+| `plexo-caro-game-service` | http://localhost:8003/caro-game (API nội bộ http://localhost:8103/caro-game/internal) |
 | `plexo-wallet-service` | http://localhost:8004/wallet (API nội bộ http://localhost:8104/wallet/internal) |
-| `plexo-gift-service` | http://localhost:8005/gift (handler `wallet.coin` gọi API nội bộ của wallet ở 8104) |
+| `plexo-gift-service` | http://localhost:8005/gift (handler `wallet.coin` gọi API nội bộ của wallet ở 8104, `caro.ticket` gọi caro ở 8103) |
 | Postgres / Redis | `localhost:5432` / `localhost:6379` (theo `POSTGRES_PORT` / `REDIS_PORT`) |
 
 ## 4. Kiểm tra code

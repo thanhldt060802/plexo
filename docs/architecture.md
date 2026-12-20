@@ -43,6 +43,7 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 7 repo source c
    plexo-gift-service      ──▶ Postgres (plexo_gift)      + Redis (prefix gift:)
    plexo-wallet-service, plexo-gift-service ──(Bearer token của User)──▶ plexo-admin-service: verify
    plexo-gift-service ──(:8080 nội bộ, X-Internal-Key)──▶ plexo-wallet-service: trao phần quà PXC
+   plexo-gift-service ──(:8080 nội bộ, X-Internal-Key)──▶ plexo-caro-game-service: trao vé điểm Caro
 ```
 
 ## 2. Routing
@@ -53,7 +54,7 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 7 repo source c
 | plexo-caro-game-ui | `plexo.thanhldt.site/games/caro` | `http://localhost:3001/games/caro`, nên mở qua `localhost:3000/games/caro` (plexo-main-ui chuyển tiếp bằng Next.js `rewrites`) để cùng origin như production |
 | plexo-notification-service | `api-plexo.thanhldt.site/notification` | `http://localhost:8001/notification` |
 | plexo-admin-service | `api-plexo.thanhldt.site/admin` | `http://localhost:8002/admin` |
-| plexo-caro-game-service | `api-plexo.thanhldt.site/caro-game` | `http://localhost:8003/caro-game` |
+| plexo-caro-game-service | `api-plexo.thanhldt.site/caro-game`; API nội bộ `http://plexo-caro-game-service:8080/caro-game/internal` (chỉ trong mạng stack) | `http://localhost:8003/caro-game`; nội bộ `http://localhost:8103/caro-game/internal` |
 | plexo-wallet-service | `api-plexo.thanhldt.site/wallet`; API nội bộ `http://plexo-wallet-service:8080/wallet/internal` (chỉ trong mạng stack) | `http://localhost:8004/wallet`; nội bộ `http://localhost:8104/wallet/internal` |
 | plexo-gift-service | `api-plexo.thanhldt.site/gift` | `http://localhost:8005/gift` |
 

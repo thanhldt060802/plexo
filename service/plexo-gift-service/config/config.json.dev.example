@@ -64,6 +64,22 @@
                     "vi": "Cộng PXC vào ví Plexo",
                     "en": "Add PXC to the Plexo wallet"
                 }
+            },
+            {
+                "code": "caro.ticket",
+                "service": "plexo-caro-game-service",
+                "url": "http://plexo-caro-game-service:8080/caro-game/internal/v1/gift-parts",
+                "api_key": "{shared.service.internal.gift.caro.api_key}",
+                "timeout": "5s",
+                "payload_schema": "{\"type\":\"object\",\"properties\":{\"minus_50\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé giảm trừ 50%\"},\"minus_100\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé giảm trừ 100%\"},\"plus_50\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé cộng thêm 50%\"},\"plus_100\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé cộng thêm 100%\"}},\"minProperties\":1,\"additionalProperties\":false}",
+                "name": {
+                    "vi": "Vé điểm Caro",
+                    "en": "Caro point tickets"
+                },
+                "description": {
+                    "vi": "Thêm vé điểm vào kho vé Caro",
+                    "en": "Add point tickets to the Caro ticket inventory"
+                }
             }
         ]
     }

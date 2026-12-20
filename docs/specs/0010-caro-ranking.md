@@ -80,7 +80,7 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
 - Người thắng **được cộng** điểm của mình, người thua **bị trừ** điểm của mình. Phần hai người giống nhau cho cả hai; phần chuỗi tính theo chuỗi của từng người (W của người thắng, L của người thua), nên số cộng và số trừ có thể khác nhau.
 - Chuỗi bị reset hoặc giữ nguyên → phần chuỗi = 0 (chuỗi cũ không làm tăng / giảm điểm trận này).
 - **Tối đa 40** điểm mỗi bên một trận. Kết quả luôn là số nguyên chẵn (bội của 2).
-- **Điều chỉnh** (chỗ cho vé điểm M6): sau công thức, điểm của mỗi người đi qua bước điều chỉnh (miễn trừ / giảm trừ / cộng thêm). Phase 2 M5 bước này không đổi gì.
+- **Điều chỉnh** (chỗ cho vé điểm M6): sau công thức, điểm của mỗi người đi qua bước điều chỉnh (giảm trừ / cộng thêm) theo vé điểm — luật ở [Caro: vé điểm](0011-caro-tickets.md); không có vé thì bước này không đổi gì.
 - **Không âm**: người thua chỉ bị trừ tới 0; người thắng vẫn được cộng đủ.
 - Hòa: 0 điểm cho cả hai.
 
@@ -149,7 +149,7 @@ sequenceDiagram
 |---|---|
 | `session.ready` | `rules.ranking {window_start, window_step, window_step_seconds, window_open_seconds}` (ngưỡng 100, 50, 10, 60) |
 | `room.state` | ghế: `points` (điểm mùa hiện tại lúc bấm tìm, chỉ phòng tự ghép; không có khi bấm tìm lúc nghỉ giữa mùa); phòng đang tìm: `searching_since` để FE tính phạm vi |
-| `match.ended` | `rating` theo góc nhìn người nhận (`null` khi không phải trận xếp hạng): `{season: {uuid, name}, delta, points, win_streak, loss_streak, parts: {base, pair, streak, cap, adjust, floor}}` — các phần theo thứ tự tính, cộng lại bằng `delta` (`cap`: phần cắt để không quá 40, `floor`: phần không trừ vì điểm không âm) |
+| `match.ended` | `rating` theo góc nhìn người nhận (`null` khi không phải trận xếp hạng): `{season: {uuid, name}, delta, points, win_streak, loss_streak, parts: {base, pair, streak, cap, adjust, floor}, ticket}` (`adjust`: phần do vé điểm, `ticket`: vé đã dùng hoặc `null`) — các phần theo thứ tự tính, cộng lại bằng `delta` (`cap`: phần cắt để không quá 40, `floor`: phần không trừ vì điểm không âm) |
 
 | REST (`/caro-game/v1`) | Nội dung |
 |---|---|
@@ -181,7 +181,6 @@ sequenceDiagram
 
 ## 6. Ngoài phạm vi / chưa làm
 
-- Vé điểm (M6): dùng bước *điều chỉnh*; luật vé chốt ở M6.
 - Thưởng cuối mùa (dự kiến phát quà qua gift-service, chưa có spec), hạng / bậc (đồng, bạc…), điểm cho phòng tự tạo.
 - Giao diện quản trị mùa (hiện gọi API quản trị trực tiếp).
 - Cập nhật bảng xếp hạng realtime (trang tải lại khi mở / đổi mùa).
@@ -190,3 +189,4 @@ sequenceDiagram
 
 - Phase 2 (M5, 2026-12-19): chốt nghiệp vụ điểm xếp hạng, mùa, bảng xếp hạng, ghép theo điểm cùng prototype; triển khai `plexo-caro-game-service` (mùa, tính điểm cùng giao dịch lưu trận, ghép theo điểm + job ghép định kỳ, API bảng xếp hạng), `plexo-caro-game-ui` (trang *Xếp hạng*, thẻ mùa, điểm ở phòng chờ / hộp kết quả / lịch sử). Thêm `rules.ranking.season_start` và phần `cap` trong `rating.parts` lúc code; mốc / độ dài mùa lưu trong bảng `app_settings` (migration ghi lúc triển khai), không nằm trong cấu hình.
 - Phase 2 (M5, 2026-12-20): mùa giải **do admin quản lý** thay cho mùa 90 ngày nối tiếp — bảng `seasons` (tên, bắt đầu, kết thúc, không chồng nhau, có thể nghỉ giữa mùa), API quản trị `X-Admin-Key`; trận lúc nghỉ chỉ tính cược. Mùa định danh bằng `uuid` (`GET /ranking/seasons/{uuid}`, `rating.season {uuid, name}`), `/me` thêm `next_season`, bỏ `rules.ranking.season_start` và bảng `app_settings` (chưa lên môi trường nào nên sửa thẳng migration M5); UI hiện tên mùa, trạng thái nghỉ giữa mùa ở sảnh / phòng chờ / trang Xếp hạng.
+- Phase 2 (M6, 2026-12-20): bước *điều chỉnh* dùng cho vé điểm ([0011](0011-caro-tickets.md)); `rating` thêm `ticket` (vé đã dùng, `null` nếu không).

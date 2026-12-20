@@ -57,7 +57,7 @@ Postgres `plexo_gift` (user `user_plexo_gift`); Redis prefix `gift:` (user `user
 | `security.handler_key_secret` | Khóa chủ mã hóa `api_key` handler (placeholder `private.service.plexo-gift-service.security.handler_key_secret`); trống → service không khởi động |
 | `services.admin.*` | Verify phiên qua `plexo-admin-service` |
 | `gift.retry_interval`, `gift.retry_window` | Chu kỳ job gọi lại (1m), thời gian tự gọi lại tối đa (24h) |
-| `seed.handlers` | Handler mặc định: Phase 2 `wallet.coin` → `http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts` (local `http://localhost:8104/…`), `api_key` = khóa nội bộ `shared.service.internal.gift.wallet.api_key` |
+| `seed.handlers` | Handler mặc định: Phase 2 `wallet.coin` → `http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts` (local `http://localhost:8104/…`), `api_key` = khóa nội bộ `shared.service.internal.gift.wallet.api_key`; M6 `caro.ticket` → `http://plexo-caro-game-service:8080/caro-game/internal/v1/gift-parts` (local `http://localhost:8103/…`), khóa `shared.service.internal.gift.caro.api_key`, schema `{minus_50, minus_100, plus_50, plus_100}` mỗi khóa nguyên 1–100, ít nhất một khóa, không khóa lạ |
 
 ## Cấu trúc riêng
 

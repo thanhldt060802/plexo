@@ -1,6 +1,6 @@
 # Giftcode
 
-Quản trị viên tạo giftcode; người dùng nhập code ở ứng dụng chính Plexo để nhận quà. Một giftcode gồm **một hoặc nhiều phần quà**, mỗi phần do một **handler** (API của một service) trao: ví dụ vừa tặng Plexo Coin (`plexo-wallet-service`), vừa tặng vé điểm Caro (`plexo-caro-game-service`), vừa tặng item của game khác. Phase 2 có một handler: tặng Plexo Coin.
+Quản trị viên tạo giftcode; người dùng nhập code ở ứng dụng chính Plexo để nhận quà. Một giftcode gồm **một hoặc nhiều phần quà**, mỗi phần do một **handler** (API của một service) trao: ví dụ vừa tặng Plexo Coin (`plexo-wallet-service`), vừa tặng vé điểm Caro (`plexo-caro-game-service`), vừa tặng item của game khác. Phase 2 có hai handler: tặng Plexo Coin (`wallet.coin`) và vé điểm Caro (`caro.ticket`, [0011](0011-caro-tickets.md)).
 
 | | |
 |---|---|
@@ -134,7 +134,7 @@ Lỗi đếm vào giới hạn chống dò: `GIFT_CODE_NOT_FOUND`, `GIFT_CODE_EX
 ## 6. Ngoài phạm vi / chưa làm
 
 - Giao diện quản trị; phân quyền quản trị thay `X-Admin-Key`.
-- Handler ngoài `wallet.coin`: vé điểm Caro (`caro.ticket`, Phase 2 M6), item game khác — thêm khi tính năng item của service đó được làm.
+- Handler item game khác — thêm khi tính năng item của service đó được làm.
 - **Hòm thư** (phase sau, `plexo-notification-service`): thông báo đổi thành `<code> - <title> đã được phát đến bạn, vui lòng kiểm tra hòm thư`; mỗi phần quà trao xong gửi một thư (cùng `title`, kèm mô tả phần quà và app). Ghi ở [Phase 2](../../.claude/Task%20phases/Phase%202.md) mục 5.
 - Giftcode chỉ dành cho một nhóm người dùng; nhập giftcode ở FE khác ngoài `plexo-main-ui`; tải ảnh đại diện (menu avatar).
 
@@ -144,3 +144,4 @@ Lỗi đếm vào giới hạn chống dò: `GIFT_CODE_NOT_FOUND`, `GIFT_CODE_EX
 - Phase 2 (M1, 2026-12-16): triển khai `plexo-gift-service`; làm rõ thứ tự kiểm tra (lượt nhập đang trao dở được gọi tiếp trước khi xét hạn / lượt), lỗi 4xx của handler, nhập đồng thời, lỗi quản trị gọi lại.
 - Phase 2 (M1, 2026-12-17): giftcode đổi `description` → `title`, mỗi phần quà có `description`; nhập thành công và đang trao quà hiện cùng thông báo `<code> - <title> đã được phát đến bạn!`; hòm thư để phase sau.
 - Phase 2 (M1, 2026-12-17): FE — hộp thoại nhập giftcode mở từ menu avatar ở `plexo-main-ui`.
+- Phase 2 (M6, 2026-12-20): thêm handler `caro.ticket` (vé điểm Caro, [0011](0011-caro-tickets.md)) trong `seed.handlers`.

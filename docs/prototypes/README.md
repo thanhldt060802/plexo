@@ -29,6 +29,7 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 > Phần cược (M4, spec 0009) trên 0004–0006 đã chốt (2026-12-18) và đã code.
 >
 > Phần xếp hạng (M5, spec 0010): bảng xếp hạng và phần điểm trên 0004–0006 — **đã chốt** (2026-12-19), đã code. Mùa do admin quản lý (2026-12-20): tên mùa, nghỉ giữa mùa, chưa có lịch — **đã chốt** (2026-12-20), đã code.
+> Vé điểm (M6, spec 0011): thẻ *Vé điểm* và chọn vé ở hộp thoại *Tìm trận* (sảnh), thanh vé / đổi vé / hết vé khi sẵn sàng (phòng chờ), phần vé ở hộp kết quả (màn chơi) — đã chốt 2026-12-20.
 >
 > 0004–0006 là layout riêng của Caro (phương án *Đấu trường*, chốt 2026-12-17 ở mốc M2; bản sắc trong [`_shared/caro-theme.js`](_shared/caro-theme.js)), thêm phòng chờ, thoát trận, nhãn kết quả (M3) và cược (M4) — đã code; khi lệch nhau, UI thật là nguồn sự thật.
 

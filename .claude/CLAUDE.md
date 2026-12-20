@@ -74,6 +74,16 @@ Thực hiện theo thứ tự. **Không bắt đầu code trước khi hoàn th�
 5. **Triển khai** — đúng kế hoạch đã thống nhất.
 6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi** — đổi nghiệp vụ (quy tắc, luồng, lỗi, message) thì sửa spec trong `docs/specs/`; đổi màn hình thì sửa prototype trong `docs/prototypes/`.
 
+### Duyệt trong một phase (checkpoint)
+
+Mỗi mốc mặc định duyệt bằng **spec + prototype** (`Phase <n>.md` mục *Thứ tự triển khai*): người dùng chốt spec / prototype là duyệt, kết quả ghi vào đoạn của mốc trong `Phase <n>.md`. Việc phát sinh trong lúc làm:
+
+- **Nhỏ** (một quyết định lẻ: cách lưu một trường, thêm mã lỗi…) → hỏi, rồi ghi `*(Quyết định <ngày>)*` vào đoạn của mốc trong `Phase <n>.md`; không tạo file.
+- **Lớn** — cần thiết kế kỹ thuật riêng, nhiều điểm duyệt cùng lúc (repo / service mới, hạ tầng mới, cách các service gọi / xác thực nhau, nhiều phương án phải chọn — xem mục 6) → tạo `Phase <n> - Checkpoint <k>.md`, đánh số theo thứ tự xuất hiện trong phase, tiêu đề ghi mốc (ví dụ *Checkpoint 2: thiết kế M3*); một checkpoint có thể gộp nhiều mốc, một mốc lớn có thể có nhiều checkpoint. File chỉ ghi phần kỹ thuật (quy tắc nghiệp vụ ở spec), có trạng thái và kết quả duyệt; **không code phần đó trước khi duyệt**.
+- **Ngoài phạm vi phase** → hỏi người dùng: thêm vào phase (sửa yêu cầu trong `Phase <n>.md`, thêm mốc nếu cần, thiết kế lớn thì có checkpoint như trên) hoặc để sau (`Backlog.md` / phase sau).
+
+Kết thúc phase: `Phase <n> - Tổng kết.md` (Definition of Done, điểm khác so với thiết kế ban đầu) và cập nhật trạng thái repo ở **mục 2**.
+
 ---
 
 ## 5. Tiêu chuẩn code

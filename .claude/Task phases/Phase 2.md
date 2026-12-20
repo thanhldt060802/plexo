@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
 
-Trạng thái: **đã chốt yêu cầu** (2026-12-16) — M1–M3 xong và đã lên dev (2026-12-18); M4, M5 code xong (local); tiếp theo M6. M4–M6 lên dev một lần sau khi xong M6.
+Trạng thái: **đã chốt yêu cầu** (2026-12-16) — M1–M3 xong và đã lên dev (2026-12-18); M4–M6 code xong, test local (2026-12-20), chờ lên dev một lần. Sau đó: kiểm tra trên dev, Backlog (nếu còn thời gian), tổng kết phase.
 
 ---
 

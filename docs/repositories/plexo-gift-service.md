@@ -35,6 +35,14 @@ Mọi đường dẫn dưới `/gift/v1`. Người dùng cần đăng nhập (co
 - **Seed handler** (`seed.handlers`, mỗi lần khởi động): handler chưa có → tạo (đang bật); đã có → ghi lại `url`, `api_key`, `timeout` theo config, phần khác giữ như quản trị đã sửa. `payload_schema` trong config là **chuỗi JSON** (viper đổi key thành chữ thường).
 - **`payload_schema`**: JSON Schema `type: object`, kiểm tra bằng validator của Huma lúc tạo / sửa handler và lúc tạo giftcode (không hỗ trợ `$ref`).
 
+### Tổ chức handler (nguyên tắc)
+
+- **Một handler = một loại quà = một API nội bộ** ở service sở hữu quà: mã `<service>.<loại>` → `POST /<base path service>/internal/v1/gift-parts/<loại>` (`wallet.coin` → `/wallet/internal/v1/gift-parts/coin`, `caro.ticket` → `/caro-game/internal/v1/gift-parts/ticket`). Cách trao quà đặc thù mới → **thêm handler mới + API mới**, không mở rộng handler cũ sang loại quà khác; API theo hợp đồng chung `giftdto.HandlerRequest` / `HandlerResponse` ([spec 0008 mục 4](../specs/0008-giftcode.md#4-hợp-đồng-handler-mức-luồng)), tự kiểm tra `payload`, chống trao hai lần theo (`part_uuid`, `user_uuid`), payload sai → 4xx.
+- **Handler gắn với service của Plexo khai báo trong `seed.handlers`** (file mẫu config gift theo môi trường): URL / khóa / timeout luôn đúng môi trường, đổi bằng `setup-stack.sh` + khởi động lại gift. Handler tạo bằng API quản trị (ngoài seed) chỉ dùng tạm / thử nghiệm; đổi URL / khóa của nó bằng `PATCH /handlers/{uuid}`.
+- **Seed không đụng phần nghiệp vụ** của handler đã có (`payload_schema`, `name`, `description`, `is_active`, `service`): sửa trong file mẫu không có tác dụng với handler đã có → `PATCH /handlers/{uuid}`. Bỏ handler khỏi seed không xóa / tắt nó → tắt bằng API quản trị.
+- **Dữ liệu handler không đổi bằng migration** (URL khác nhau theo môi trường; migration chỉ đổi cấu trúc DB). Phần quà, lượt nhập chỉ giữ `handler_uuid`; mỗi lần trao quà đọc `url` hiện tại của handler → giftcode cũ tự theo URL mới.
+- **Khi URL sai / service đích đổi đường dẫn**: handler trả 4xx (404…) → phần quà `failed`, lượt nhập *lỗi*, **giữ lượt của code**, không tự gọi lại. Xử lý: sửa URL (seed hoặc `PATCH`) → `GET /codes/{uuid}/redemptions` tìm lượt `failed` → `POST /redemptions/{uuid}/retry` (chỉ trao phần còn thiếu). Deploy đổi đường dẫn handler: deploy service đích và gift cùng lúc, tránh nhập code trong lúc chờ CD.
+
 ## Dữ liệu
 
 Postgres `plexo_gift` (user `user_plexo_gift`); Redis prefix `gift:` (user `user_plexo` dùng chung).
@@ -57,7 +65,7 @@ Postgres `plexo_gift` (user `user_plexo_gift`); Redis prefix `gift:` (user `user
 | `security.handler_key_secret` | Khóa chủ mã hóa `api_key` handler (placeholder `private.service.plexo-gift-service.security.handler_key_secret`); trống → service không khởi động |
 | `services.admin.*` | Verify phiên qua `plexo-admin-service` |
 | `gift.retry_interval`, `gift.retry_window` | Chu kỳ job gọi lại (1m), thời gian tự gọi lại tối đa (24h) |
-| `seed.handlers` | Handler mặc định: Phase 2 `wallet.coin` → `http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts` (local `http://localhost:8104/…`), `api_key` = khóa nội bộ `shared.service.internal.gift.wallet.api_key`; M6 `caro.ticket` → `http://plexo-caro-game-service:8080/caro-game/internal/v1/gift-parts` (local `http://localhost:8103/…`), khóa `shared.service.internal.gift.caro.api_key`, schema `{minus_50, minus_100, plus_50, plus_100}` mỗi khóa nguyên 1–100, ít nhất một khóa, không khóa lạ |
+| `seed.handlers` | Handler mặc định: Phase 2 `wallet.coin` → `http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts/coin` (local `http://localhost:8104/…`), `api_key` = khóa nội bộ `shared.service.internal.gift.wallet.api_key`; M6 `caro.ticket` → `http://plexo-caro-game-service:8080/caro-game/internal/v1/gift-parts/ticket` (local `http://localhost:8103/…`), khóa `shared.service.internal.gift.caro.api_key`, schema `{minus_50, minus_100, plus_50, plus_100}` mỗi khóa nguyên 1–100, ít nhất một khóa, không khóa lạ |
 
 ## Cấu trúc riêng
 

@@ -43,7 +43,7 @@ Quy tắc lịch sử / thống kê: [Caro: lịch sử và thống kê](../spec
 
 | Method | Path | Bên gọi | Mô tả |
 |---|---|---|---|
-| POST | `/caro-game/internal/v1/gift-parts` | `plexo-gift-service` (`gift`) | Handler giftcode `caro.ticket` ([spec 0011](../specs/0011-caro-tickets.md)): cộng vé theo `payload`, idempotent theo (`part_uuid`, `user_uuid`); trả `{result: {tickets}}` (kho sau khi trao) |
+| POST | `/caro-game/internal/v1/gift-parts/ticket` | `plexo-gift-service` (`gift`) | Handler giftcode `caro.ticket` ([spec 0011](../specs/0011-caro-tickets.md)): cộng vé theo `payload`, idempotent theo (`part_uuid`, `user_uuid`); trả `{result: {tickets}}` (kho sau khi trao) |
 
 ### WebSocket `/caro-game/v1/ws`
 

@@ -98,6 +98,7 @@ sequenceDiagram
 
 - `plexo-gift-service` gọi `url` của handler (API nội bộ, kèm `X-Internal-Key`) với: mã lượt nhập, mã phần quà, User, mã giftcode, dữ liệu quà.
 - Handler trả **thành công** (kèm kết quả JSON tùy ý, chỉ để ghi log), **lỗi dữ liệu** (4xx, không gọi lại) hoặc lỗi khác (sẽ được gọi lại).
+- **Mỗi handler một API nội bộ** ở service sở hữu quà: handler `<service>.<loại>` → `POST /<base path>/internal/v1/gift-parts/<loại>` (ví dụ `wallet.coin` → `/wallet/internal/v1/gift-parts/coin`, `caro.ticket` → `/caro-game/internal/v1/gift-parts/ticket`). Cách trao quà đặc thù mới → thêm handler mới kèm API mới, không mở rộng handler cũ sang loại quà khác.
 - Handler xử lý **cả phần quà trong một lần** (mọi item trong dữ liệu quà, tất cả hoặc không) và **phải** chống xử lý hai lần theo (mã lượt nhập, mã phần quà).
 
 | Ai gọi | Thao tác |
@@ -145,3 +146,4 @@ Lỗi đếm vào giới hạn chống dò: `GIFT_CODE_NOT_FOUND`, `GIFT_CODE_EX
 - Phase 2 (M1, 2026-12-17): giftcode đổi `description` → `title`, mỗi phần quà có `description`; nhập thành công và đang trao quà hiện cùng thông báo `<code> - <title> đã được phát đến bạn!`; hòm thư để phase sau.
 - Phase 2 (M1, 2026-12-17): FE — hộp thoại nhập giftcode mở từ menu avatar ở `plexo-main-ui`.
 - Phase 2 (M6, 2026-12-20): thêm handler `caro.ticket` (vé điểm Caro, [0011](0011-caro-tickets.md)) trong `seed.handlers`.
+- Phase 2 (2026-12-21): quy ước mỗi handler một API nội bộ `…/internal/v1/gift-parts/<loại>`; `wallet.coin` đổi từ `/wallet/internal/v1/gift-parts` sang `…/gift-parts/coin`, `caro.ticket` từ `/caro-game/internal/v1/gift-parts` sang `…/gift-parts/ticket`.

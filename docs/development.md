@@ -75,6 +75,19 @@ go run ./cmd/server                                # mặc định đọc config
 
 Chạy `plexo-admin-service` trước: service khác dùng nó để xác thực. Nhập giftcode PXC cần `plexo-wallet-service` chạy (gift-service gọi API nội bộ của nó). Tài khoản dev tạo sẵn khi khởi động: `seed.dev_users` trong `config.json` của `plexo-admin-service`. Mỗi BE có tài liệu OpenAPI tự sinh tại `<base_path>/docs`.
 
+### Xem API doc
+
+Mỗi server HTTP của BE có trang doc riêng theo `base_path`: `<base_path>/docs` (giao diện), `<base_path>/openapi.json` / `.yaml`.
+
+| Service | API công khai | API nội bộ (service gọi nhau, header `X-Internal-Key`) |
+|---|---|---|
+| `plexo-admin-service` | http://localhost:8002/admin/docs | — |
+| `plexo-caro-game-service` | http://localhost:8003/caro-game/docs | http://localhost:8103/caro-game/internal/docs |
+| `plexo-wallet-service` | http://localhost:8004/wallet/docs | http://localhost:8104/wallet/internal/docs |
+| `plexo-gift-service` | http://localhost:8005/gift/docs | — |
+
+Gọi thử API nội bộ ở local: khóa nằm trong `config/config.json` của service nhận, khối `internal.api_keys.<tên bên gọi>` (ví dụ `jq -r .internal.api_keys.gift config/config.json` trong repo caro). Trên dev / prod: [`deployment.md` → *Vận hành*](deployment.md#vận-hành).
+
 ## 3. Frontend
 
 Trong mỗi repo FE:

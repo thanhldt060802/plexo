@@ -90,6 +90,13 @@ Kết thúc phase: `Phase <n> - Tổng kết.md` (Definition of Done, điểm kh
 
 Mục tiêu: code **gọn gàng, đồng nhất, dễ maintain**, không chỉ chạy được.
 
+> **Chạy được chỉ là một phần.** Mọi thay đổi — tính năng mới hay sửa lỗi — phải đạt đồng thời:
+>
+> - **Kiến trúc có khả năng mở rộng**: thêm tính năng / loại dữ liệu / service mới bằng cách thêm vào theo pattern đã có (ví dụ thêm handler giftcode mới kèm API mới), không phải sửa chắp vá phần cũ; tách trách nhiệm rõ giữa các tầng / service.
+> - **Đúng format, đồng nhất toàn hệ thống** — nhất là các service Go: cùng cấu trúc tầng, cách đặt tên, xử lý lỗi, logging, cấu hình, test như các service đang có (`architecture.md` mục 13); code mới đọc như cùng một người viết. FE theo **Atomic Design** (`architecture.md` mục 14).
+> - **Sửa lỗi đúng gốc, không dùng trick**: không vá tạm (hardcode giá trị, `setTimeout` chờ cho qua, bắt lỗi rồi bỏ qua, nhánh đặc biệt cho một trường hợp, tắt lint / kiểm tra kiểu…). Tìm nguyên nhân, sửa ở đúng tầng theo format đã đề ra; cần thay đổi lớn hơn phạm vi thì đề xuất và hỏi.
+> - **Đổi công nghệ / kiến trúc chỉ khi có yêu cầu đặc thù**: ứng dụng / service sau này cần công nghệ hay kiến trúc khác phù hợp hơn (ví dụ cách render UI khác cho game đặc thù) thì đề xuất, chốt trong lúc chốt spec / checkpoint (mục 4), ghi quy ước mới vào `architecture.md` phần B — không tự ý đổi trong lúc code.
+
 - **Tuân theo pattern và quy ước đã có** (`architecture.md` phần B). Không tự đưa vào thư viện, framework hay kiến trúc mới khi chưa được đồng ý.
 - **Quy ước mới phải được xác nhận** (stack, cấu trúc thư mục, format API, xử lý lỗi, logging, đặt tên…); sau khi chốt thì ghi vào `docs/architecture.md` phần B — không ghi quy ước vào file này.
 - **Tái sử dụng** thay vì viết trùng lặp.

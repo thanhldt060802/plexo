@@ -52,7 +52,7 @@
             {
                 "code": "wallet.coin",
                 "service": "plexo-wallet-service",
-                "url": "http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts",
+                "url": "http://plexo-wallet-service:8080/wallet/internal/v1/gift-parts/coin",
                 "api_key": "{shared.service.internal.gift.wallet.api_key}",
                 "timeout": "5s",
                 "payload_schema": "{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":1000000000,\"description\":\"Số PXC\"}},\"required\":[\"amount\"],\"additionalProperties\":false}",
@@ -68,7 +68,7 @@
             {
                 "code": "caro.ticket",
                 "service": "plexo-caro-game-service",
-                "url": "http://plexo-caro-game-service:8080/caro-game/internal/v1/gift-parts",
+                "url": "http://plexo-caro-game-service:8080/caro-game/internal/v1/gift-parts/ticket",
                 "api_key": "{shared.service.internal.gift.caro.api_key}",
                 "timeout": "5s",
                 "payload_schema": "{\"type\":\"object\",\"properties\":{\"minus_50\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé giảm trừ 50%\"},\"minus_100\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé giảm trừ 100%\"},\"plus_50\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé cộng thêm 50%\"},\"plus_100\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100,\"description\":\"Vé cộng thêm 100%\"}},\"minProperties\":1,\"additionalProperties\":false}",

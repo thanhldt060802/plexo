@@ -85,7 +85,7 @@ Thay đổi khác: giao dịch ghi **ứng dụng** + loại giao dịch mở r�
 | POST | `/wallet/internal/v1/bets` | Internal | `{reference, app, stake, user_uuids[], details}` → giữ cược; thiếu tiền → 409 kèm `user_uuids` thiếu |
 | POST | `/wallet/internal/v1/bets/{reference}/settle` | Internal | `{payouts: {user_uuid: amount}, details?}` |
 | POST | `/wallet/internal/v1/bets/{reference}/cancel` | Internal | Hoàn tiền đang giữ |
-| POST | `/wallet/internal/v1/gift-parts` | Internal | Handler `wallet.coin` theo hợp đồng chung (mục 4) |
+| POST | `/wallet/internal/v1/gift-parts` | Internal | Handler `wallet.coin` theo hợp đồng chung (mục 4) — **Cập nhật** 2026-12-21: `/wallet/internal/v1/gift-parts/coin` |
 
 ## 4. `plexo-gift-service`
 

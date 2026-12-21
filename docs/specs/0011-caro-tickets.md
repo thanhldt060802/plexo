@@ -107,7 +107,7 @@ sequenceDiagram
 
 | Bên gọi | API |
 |---|---|
-| `plexo-gift-service` | `POST /caro-game/internal/v1/gift-parts` (`X-Internal-Key`) — handler `caro.ticket` theo [hợp đồng chung](0008-giftcode.md#4-hợp-đồng-handler-mức-luồng); kết quả `{tickets: {minus_50, minus_100, plus_50, plus_100}}` (kho sau khi trao) |
+| `plexo-gift-service` | `POST /caro-game/internal/v1/gift-parts/ticket` (`X-Internal-Key`) — handler `caro.ticket` theo [hợp đồng chung](0008-giftcode.md#4-hợp-đồng-handler-mức-luồng); kết quả `{tickets: {minus_50, minus_100, plus_50, plus_100}}` (kho sau khi trao) |
 | Người chơi | `GET /caro-game/v1/tickets` → kho của mình `{minus_50, minus_100, plus_50, plus_100}` (client đọc lại sau trận xếp hạng và khi gặp `TICKET_NOT_AVAILABLE`) |
 
 | Client → Server | Payload | Kết quả |

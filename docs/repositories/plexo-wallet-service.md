@@ -27,7 +27,7 @@ Ví Plexo Coin (PXC) dùng chung toàn hệ thống: số dư, lịch sử giao 
 | POST | `/wallet/internal/v1/bets` | Service game | Giữ cược mọi người chơi trong một thao tác (`walletdto.HoldBetRequest`). Thiếu tiền → 409 `WALLET_INSUFFICIENT_BALANCE`, User thiếu ở `errors[].value`. Cùng `reference` khác tham số → 409 `CONFLICT` |
 | POST | `/wallet/internal/v1/bets/{reference}/settle` | Service game | Chia tiền (`walletdto.SettleBetRequest`): tổng `payouts` = tổng đang giữ, người không có trong `payouts` nhận 0; `details` gộp vào chi tiết của ván theo `key` |
 | POST | `/wallet/internal/v1/bets/{reference}/cancel` | Service game | Hoàn đủ tiền đang giữ |
-| POST | `/wallet/internal/v1/gift-parts` | `plexo-gift-service` | Handler giftcode `wallet.coin` theo hợp đồng `giftdto.HandlerRequest`, payload `{"amount": <PXC>}` (1 – 1.000.000.000) → `{result: {transaction_uuid, amount, balance_after}}` |
+| POST | `/wallet/internal/v1/gift-parts/coin` | `plexo-gift-service` | Handler giftcode `wallet.coin` theo hợp đồng `giftdto.HandlerRequest`, payload `{"amount": <PXC>}` (1 – 1.000.000.000) → `{result: {transaction_uuid, amount, balance_after}}` |
 
 Kiểu request / response và mã lỗi dùng chung với bên gọi: `plexo-common-go/services/wallet/{dto,service}`, `services/gift/dto`; service game gọi qua `plexo-common-go/clients/wallet`.
 

@@ -253,6 +253,10 @@ Giá trị theo môi trường (đặt trong file mẫu):
 - Dữ liệu Postgres / Redis của stack nằm trong `infrastructure/postgres/data`, `infrastructure/redis/data` của bản clone đó; secret của stack nằm trong `scripts/.secrets/<env>.env` — sao lưu cùng nhau (chuyển server: [Chuyển sang server mới](#chuyển-sang-server-mới)).
 - Cập nhật cấu hình compose: `git pull` trong bản clone rồi `docker compose up -d` lại.
 - Kiểm tra nhanh: `https://api-<app>[-<env>].thanhldt.site/<service>/health` của từng BE.
+- **API doc**: API công khai xem qua Traefik — `https://api-<app>[-<env>].thanhldt.site/<service>/docs`. **API nội bộ** (cổng 8080, base `/<service>/internal`) không có route Traefik và không publish cổng ra host — cố ý, không mở ra internet. Xem trên server:
+  - Đặc tả: `docker exec <STACK_NAME>-<repo> wget -qO- http://localhost:8080/<service>/internal/openapi.yaml` (ví dụ `docker exec plexo-dev-plexo-caro-game-service wget -qO- http://localhost:8080/caro-game/internal/openapi.yaml`; image BE là Alpine, có `wget`).
+  - Giao diện doc từ máy mình qua SSH tunnel: trên server lấy IP container trong network stack `docker inspect -f '{{(index .NetworkSettings.Networks "plexo-dev").IPAddress}}' plexo-dev-plexo-caro-game-service`, rồi trên máy mình `ssh -N -L 18103:<IP>:8080 <user>@<server>` và mở `http://localhost:18103/caro-game/internal/docs` (đóng tunnel khi xong). IP container đổi sau mỗi lần tạo lại container → lấy lại khi cần.
+  - Gọi thử: khóa nằm trong `service/<repo>/config/config.json` của service nhận (`internal.api_keys.<bên gọi>`), lấy trực tiếp trên server, không chép ra ngoài.
 
 ## Chuyển sang server mới
 

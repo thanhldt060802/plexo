@@ -86,7 +86,7 @@ Mỗi server HTTP của BE có trang doc riêng theo `base_path`: `<base_path>/d
 | `plexo-wallet-service` | http://localhost:8004/wallet/docs | http://localhost:8104/wallet/internal/docs |
 | `plexo-gift-service` | http://localhost:8005/gift/docs | — |
 
-Gọi thử API nội bộ ở local: khóa nằm trong `config/config.json` của service nhận, khối `internal.api_keys.<tên bên gọi>` (ví dụ `jq -r .internal.api_keys.gift config/config.json` trong repo caro). Trên dev / prod: [`deployment.md` → *Vận hành*](deployment.md#vận-hành).
+Trang docs có nút nhập token / khóa (security scheme `session` = token phiên dạng Bearer, `adminKey` = `X-Admin-Key`, `internalKey` = `X-Internal-Key`) — nhập một lần cho mọi API; mỗi API ghi rõ cách xác thực nào gọi được ([`architecture.md` mục 12](architecture.md#12-xác-thực)). Gọi thử API nội bộ ở local: khóa nằm trong `config/config.json` của service nhận, khối `internal.api_keys.<tên bên gọi>` (ví dụ `jq -r .internal.api_keys.gift config/config.json` trong repo caro). Trên dev / prod: [`deployment.md` → *Vận hành*](deployment.md#vận-hành).
 
 ## 3. Frontend
 

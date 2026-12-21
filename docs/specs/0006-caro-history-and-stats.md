@@ -7,7 +7,7 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 | Repo | `plexo-caro-game-service` (REST), `plexo-caro-game-ui` (sảnh, `/games/caro/history`) |
 | Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
 | Giao diện | Prototype: [Lịch sử](../prototypes/0006-caro-history-and-stats/history.html), [Xem lại trận](../prototypes/0006-caro-history-and-stats/replay.html), thống kê ở [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html) |
-| Điều kiện | Mọi API cần đăng nhập |
+| Điều kiện | Mọi API cần đăng nhập; API thống kê: đăng nhập hoặc quản trị (`X-Admin-Key`) |
 
 ## 1. Quy tắc
 
@@ -35,7 +35,7 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
   - Mặc định 7 ngày gần nhất tính tới hôm nay; khoảng tối đa **90 ngày**, `from` không được sau `to`.
   - `tz`: múi giờ IANA (ví dụ `Asia/Ho_Chi_Minh`) để chia ngày, mặc định `UTC`.
   - Ngày không có trận vẫn trả về với giá trị 0.
-- Chỉ trả số liệu tổng hợp, không có dữ liệu cá nhân; hiện mọi User đã đăng nhập đều gọi được (chưa có phân quyền).
+- Chỉ trả số liệu tổng hợp, không có dữ liệu cá nhân; mọi User đã đăng nhập và quản trị (`X-Admin-Key`) đều gọi được (chưa có phân quyền).
 
 ## 2. Lỗi
 
@@ -57,3 +57,4 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 - Phase 1: chốt toàn bộ nội dung trên.
 - Phase 2 (M3, 2026-12-17): nhãn kết quả *Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa*; thống kê tổng quan đếm phòng đang tìm đối thủ thay cho hàng chờ.
 - Phase 2 (M4, 2026-12-18): lịch sử / chi tiết trận thêm `stake`, `room_kind`; số PXC được / mất dưới nhãn kết quả ([0009](0009-caro-betting.md)).
+- Phase 2 (sau test dev, 2026-12-22): API thống kê cho cả quản trị (`X-Admin-Key`) — [Phase 2 Checkpoint 2](../../.claude/Task%20phases/Phase%202%20-%20Checkpoint%202.md).

@@ -34,7 +34,7 @@ Trang chủ của `plexo-main-ui` liệt kê các ứng dụng trong hệ sinh t
 
 ### Quản trị
 
-- Thêm / sửa một phần / xóa / xem mọi ứng dụng (kể cả đang tắt, có phân trang) bằng API quản trị, xác thực bằng header `X-Admin-Key` (chưa có giao diện quản trị, chưa có phân quyền).
+- Thêm / sửa một phần / xóa bằng API, quản trị xác thực bằng header `X-Admin-Key` (chưa có giao diện quản trị, chưa có phân quyền). Xem danh sách dùng chung API với người dùng (`GET /admin/v1/extension-apps`, có phân trang): người dùng chỉ thấy ứng dụng đang bật, quản trị thấy mọi ứng dụng (kể cả đang tắt).
 - Mặc định có sẵn ứng dụng `caro` (`/games/caro`) do migration tạo.
 
 ## 3. Lỗi
@@ -55,3 +55,4 @@ Trang chủ của `plexo-main-ui` liệt kê các ứng dụng trong hệ sinh t
 ## 5. Lịch sử
 
 - Phase 1: chốt toàn bộ nội dung trên.
+- Phase 2 (sau test dev, 2026-12-22): quản trị xem danh sách bằng chung `GET /extension-apps` (bỏ `/extension-apps/manage`), có phân trang cho mọi người gọi ([Phase 2 Checkpoint 2](../../.claude/Task%20phases/Phase%202%20-%20Checkpoint%202.md)).

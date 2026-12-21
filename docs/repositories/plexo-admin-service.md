@@ -12,12 +12,12 @@ Nguồn sự thật duy nhất về **User** của cả hệ sinh thái và **x�
 
 - Đăng ký, đăng nhập (đặt cookie phiên), đăng xuất, verify token → thông tin User đầy đủ.
 - Lấy User theo UUID / nhiều UUID (cho service khác ghép tên người chơi…).
-- Danh sách ứng dụng mở rộng đang hoạt động; API quản trị CRUD (header `X-Admin-Key`).
+- Danh sách ứng dụng mở rộng (người dùng: đang hoạt động; quản trị: tất cả); quản trị thêm / sửa / xóa (header `X-Admin-Key`).
 - Seed tài khoản dev khi khởi động (`seed.dev_users`, chỉ dùng local / dev).
 
 ## API
 
-Auth: `Session` = cookie phiên (tên theo `auth.cookie_name`) hoặc `Authorization: Bearer <token>`; `AdminKey` = header `X-Admin-Key`.
+Auth ([`architecture.md` mục 12](../architecture.md#12-xác-thực)): `Session` = cookie phiên (tên theo `auth.cookie_name`) hoặc `Authorization: Bearer <token>`; `AdminKey` = header `X-Admin-Key`; `Session / AdminKey` = một trong hai (`SessionOrAdminKeyGuard`; có `X-Admin-Key` sai → 403, không xét phiên).
 
 | Method | Path | Auth | Mô tả |
 |---|---|---|---|
@@ -25,10 +25,9 @@ Auth: `Session` = cookie phiên (tên theo `auth.cookie_name`) hoặc `Authoriza
 | POST | `/admin/v1/auth/login` | — | `{username, password}` → `200 User` + Set-Cookie |
 | POST | `/admin/v1/auth/logout` | Session | Xóa phiên + cookie |
 | GET | `/admin/v1/auth/verify` | Session | Thông tin User của token (gia hạn phiên) |
-| GET | `/admin/v1/users/{uuid}` | Session | Lấy User theo UUID |
-| GET | `/admin/v1/users?uuids=a,b` | Session | Lấy nhiều User (tối đa 100) |
-| GET | `/admin/v1/extension-apps` | Session | Ứng dụng mở rộng đang hoạt động |
-| GET | `/admin/v1/extension-apps/manage` | AdminKey | Mọi ứng dụng mở rộng (phân trang) |
+| GET | `/admin/v1/users/{uuid}` | Session / AdminKey | Lấy User theo UUID |
+| GET | `/admin/v1/users?uuids=a,b` | Session / AdminKey | Lấy nhiều User (tối đa 100) |
+| GET | `/admin/v1/extension-apps?page&page_size` | Session / AdminKey | Ứng dụng mở rộng theo thứ tự hiển thị (phân trang): người dùng chỉ thấy ứng dụng đang hoạt động, quản trị thấy tất cả |
 | POST | `/admin/v1/extension-apps` | AdminKey | Tạo ứng dụng mở rộng |
 | PATCH | `/admin/v1/extension-apps/{uuid}` | AdminKey | Cập nhật một phần |
 | DELETE | `/admin/v1/extension-apps/{uuid}` | AdminKey | Xóa |

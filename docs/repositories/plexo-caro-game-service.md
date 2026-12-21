@@ -19,25 +19,24 @@ Toàn bộ nghiệp vụ game Caro: người chơi (tham chiếu User của `ple
 
 ## API
 
-Mọi API cần đăng nhập (cookie phiên hoặc Bearer, verify qua `plexo-admin-service`), trừ API quản trị mùa dùng header `X-Admin-Key` (`auth.admin_api_key`; để trống = tắt).
+Auth ([`architecture.md` mục 12](../architecture.md#12-xác-thực)): `Session` = cookie phiên hoặc Bearer (verify qua `plexo-admin-service`); `AdminKey` = header `X-Admin-Key` (`auth.admin_api_key`; để trống = tắt); `Session / AdminKey` = một trong hai (có `X-Admin-Key` sai → 403). Không ghi auth = `Session`.
 
 | Method | Path | Mô tả |
 |---|---|---|
 | GET | `/caro-game/v1/me` | User đang đăng nhập + Player + thống kê thắng / thua / hòa + `ranking` (điểm / hạng / chuỗi mùa đang diễn ra, `null` khi nghỉ giữa mùa / chưa có mùa) + `next_season` (mùa sắp bắt đầu gần nhất, `null` nếu chưa có lịch). Lần đầu vào game tạo Player tham chiếu User |
 | GET | `/caro-game/v1/matches?page&page_size&mode=pvp\|bot` | Lịch sử trận đã kết thúc của mình (mới nhất trước), kèm `rating` của mình ở trận xếp hạng |
 | GET | `/caro-game/v1/matches/{uuid}` | Chi tiết trận kèm toàn bộ nước đi và `rating`; chỉ người tham gia xem được |
-| GET | `/caro-game/v1/ranking/seasons` | Các mùa đã bắt đầu (trong bảng `seasons`), mới nhất trước |
+| GET | `/caro-game/v1/ranking/seasons` | **Session / AdminKey**: `{items}` mọi mùa kể cả sắp tới, mới nhất trước — mùa `{uuid, name, starts_at, ends_at, status}` (`upcoming` / `active` / `ended`, cùng format ở `/me` và bảng xếp hạng) |
 | GET | `/caro-game/v1/ranking/seasons/{uuid}` | Top 100 của mùa + dòng của mình (`SEASON_NOT_FOUND` khi mùa không có / chưa bắt đầu) |
-| GET | `/caro-game/v1/ranking/admin/seasons` | **Quản trị** (`X-Admin-Key`): mọi mùa kể cả sắp tới, kèm `status` (`upcoming` / `active` / `ended`) |
-| POST | `/caro-game/v1/ranking/admin/seasons` | **Quản trị**: tạo mùa `{name, starts_at, ends_at}` |
-| PATCH | `/caro-game/v1/ranking/admin/seasons/{uuid}` | **Quản trị**: sửa tên / lúc bắt đầu / lúc kết thúc theo trạng thái mùa (spec 0010 mục *Mùa*) |
-| DELETE | `/caro-game/v1/ranking/admin/seasons/{uuid}` | **Quản trị**: xóa mùa chưa bắt đầu |
+| POST | `/caro-game/v1/ranking/seasons` | **AdminKey**: tạo mùa `{name, starts_at, ends_at}` |
+| PATCH | `/caro-game/v1/ranking/seasons/{uuid}` | **AdminKey**: sửa tên / lúc bắt đầu / lúc kết thúc theo trạng thái mùa (spec 0010 mục *Mùa*) |
+| DELETE | `/caro-game/v1/ranking/seasons/{uuid}` | **AdminKey**: xóa mùa chưa bắt đầu |
 | GET | `/caro-game/v1/tickets` | Kho vé điểm của mình `{minus_50, minus_100, plus_50, plus_100}` |
-| GET | `/caro-game/v1/stats/overview` | Số người chơi, số trận (theo chế độ, kết quả), trận đang chơi, số phòng tự ghép đang tìm đối thủ (`queue_size`) |
-| GET | `/caro-game/v1/stats/matches/daily?from&to&tz` | Số trận kết thúc theo ngày và chế độ (mặc định 7 ngày, tối đa 90; `tz` múi giờ IANA, mặc định UTC; ngày trống trả 0) |
+| GET | `/caro-game/v1/stats/overview` | **Session / AdminKey**: Số người chơi, số trận (theo chế độ, kết quả), trận đang chơi, số phòng tự ghép đang tìm đối thủ (`queue_size`) |
+| GET | `/caro-game/v1/stats/matches/daily?from&to&tz` | **Session / AdminKey**: Số trận kết thúc theo ngày và chế độ (mặc định 7 ngày, tối đa 90; `tz` múi giờ IANA, mặc định UTC; ngày trống trả 0) |
 | GET | `/caro-game/v1/ws` | WebSocket chơi game (giao thức bên dưới) |
 
-Quy tắc lịch sử / thống kê: [Caro: lịch sử và thống kê](../specs/0006-caro-history-and-stats.md); xếp hạng: [Caro: điểm xếp hạng theo mùa](../specs/0010-caro-ranking.md). Khi có phân quyền chỉ cần đổi middleware của `StatsHandler`.
+Quy tắc lịch sử / thống kê: [Caro: lịch sử và thống kê](../specs/0006-caro-history-and-stats.md); xếp hạng: [Caro: điểm xếp hạng theo mùa](../specs/0010-caro-ranking.md). Khi có phân quyền chỉ cần đổi guard của `StatsHandler`.
 
 **API nội bộ** (server HTTP thứ hai, `internal_http`: cổng 8080 trong network `plexo-<env>`, không qua Traefik; local `http://localhost:8103`; header `X-Internal-Key` theo `internal.api_keys`):
 

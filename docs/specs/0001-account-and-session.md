@@ -97,7 +97,7 @@ sequenceDiagram
 
 ## 6. Ngoài phạm vi / chưa làm
 
-- Phân quyền (role). API quản trị tạm dùng `X-Admin-Key` — xem [Danh sách ứng dụng mở rộng](0003-extension-apps.md).
+- Phân quyền (role). Quản trị tạm dùng `X-Admin-Key` (mỗi service một khóa) — cách tách quyền theo middleware: [`architecture.md` mục 12](../architecture.md#12-xác-thực).
 - Đổi mật khẩu, quên mật khẩu, đổi tên hiển thị, xóa tài khoản.
 - Đăng xuất mọi thiết bị, xem danh sách phiên.
 - Đăng nhập bằng bên thứ ba (Google…), giới hạn số lần đăng nhập sai.

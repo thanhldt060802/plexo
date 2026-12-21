@@ -13,12 +13,12 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 | Package | Nội dung |
 |---|---|
 | `apperror` | Lỗi chuẩn RFC 9457 (`application/problem+json`) kèm `code` |
-| `auth` | Lấy token từ cookie / `Authorization: Bearer`, middleware `RequireSession(cfg, verifier)`, `RequireAdminKey(cfg)`, `RequireInternalKey(cfg)` (API nội bộ, `X-Internal-Key`), `UserFrom(ctx)` / `TokenFrom(ctx)` / `CallerFrom(ctx)` |
+| `auth` | Lấy token từ cookie / `Authorization: Bearer`; middleware `RequireSession(cfg, verifier)`, `RequireAdminKey(cfg)`, `AllowAdminKey(cfg)`, `RequireInternalKey(cfg)` (API nội bộ, `X-Internal-Key`); `Guard` (`SessionGuard`, `AdminKeyGuard`, `SessionOrAdminKeyGuard`, `InternalKeyGuard` — chuỗi middleware + security OpenAPI, `guard.Protect(op)`; [`architecture.md` mục 12](../architecture.md#12-xác-thực)); `SecuritySchemes()` (httpserver gắn vào OpenAPI); `UserFrom(ctx)` / `TokenFrom(ctx)` / `IsAdmin(ctx)` / `CallerFrom(ctx)` |
 | `clients/admin` | Client gọi `plexo-admin-service` bằng token của User (verify, lấy User); cũng là `auth.Verifier` của service khác |
 | `clients/wallet` | Client gọi API nội bộ `plexo-wallet-service` từ service game (đọc số dư `Balances`, giữ / chia / hủy cược, `InsufficientUsers`) |
 | `config` | Đọc `config.json` bằng viper |
 | `database` | Kết nối Postgres bằng bun (ghép DSN từ từng trường, escape mật khẩu) + chạy migration |
-| `httpserver` | HTTP server Huma (`humago`): middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw` cho endpoint không qua Huma |
+| `httpserver` | HTTP server Huma (`humago`): middleware request id / log / recover / CORS, `/health`, `/docs` (kèm security scheme `session` / `adminKey` / `internalKey`), `HandleRaw` cho endpoint không qua Huma |
 | `logger` | `log/slog` (JSON / text, ghi file tùy chọn) |
 | `pagination` | Tham số / kết quả phân trang `{items, page, page_size, total}` |
 | `redis` | Kết nối Redis (go-redis, ACL user) — trong service import với tên `commonredis` |

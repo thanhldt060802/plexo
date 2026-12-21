@@ -28,7 +28,7 @@ Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của m
 
 ### Mùa
 
-- Mùa do **admin quản lý** qua API quản trị (header `X-Admin-Key`, chưa có giao diện): tạo, xem, sửa, xóa. Mỗi mùa có tên, lúc bắt đầu, lúc kết thúc.
+- Mùa do **admin quản lý** qua API (quản trị xác thực bằng header `X-Admin-Key`, chưa có giao diện): tạo, xem, sửa, xóa. Mỗi mùa có tên, lúc bắt đầu, lúc kết thúc.
 - **Không chồng nhau**: hai mùa không được trùng khoảng thời gian (database cũng chặn); nối liền nhau (mùa sau bắt đầu đúng lúc mùa trước kết thúc) hoặc có **khoảng nghỉ** ở giữa đều được.
 - **Tạo**: tên không trống, lúc bắt đầu ở **tương lai**, lúc kết thúc sau lúc bắt đầu.
 - **Sửa** (chỉ đổi các trường được gửi):
@@ -153,16 +153,15 @@ sequenceDiagram
 
 | REST (`/caro-game/v1`) | Nội dung |
 |---|---|
-| `GET /me` | thêm `ranking {season, points, rank, win_streak, loss_streak}` (mùa đang diễn ra; `null` khi nghỉ giữa mùa / chưa có mùa; `rank` `null` khi chưa chơi trận xếp hạng) và `next_season` (mùa sắp bắt đầu gần nhất, `null` nếu chưa có lịch). Mùa = `{uuid, name, starts_at, ends_at, current}` |
-| `GET /ranking/seasons` | các mùa đã bắt đầu (trong danh sách admin tạo), mới nhất trước |
+| `GET /me` | thêm `ranking {season, points, rank, win_streak, loss_streak}` (mùa đang diễn ra; `null` khi nghỉ giữa mùa / chưa có mùa; `rank` `null` khi chưa chơi trận xếp hạng) và `next_season` (mùa sắp bắt đầu gần nhất, `null` nếu chưa có lịch). Mùa = `{uuid, name, starts_at, ends_at, status}` (`status`: `upcoming` / `active` / `ended` lúc trả về; cùng format ở mọi API) |
+| `GET /ranking/seasons` | người dùng hoặc quản trị: `{items}` — mọi mùa kể cả sắp tới, mới nhất trước (cùng kết quả cho mọi người gọi; FE chỉ liệt kê mùa đã bắt đầu, mùa sắp tới lấy từ `next_season`) |
 | `GET /ranking/seasons/{uuid}` | top 100 (`rank`, người chơi, `points`, `wins`, `losses`, `draws`) + `me` (cùng trường, `null` nếu chưa có hạng) |
 | `GET /matches`, `/matches/{uuid}` | thêm `rating` của mình như trong `match.ended` (`null` nếu không phải trận xếp hạng) |
 
-| API quản trị (`/caro-game/v1/ranking/admin/seasons`, header `X-Admin-Key`) | Nội dung |
+| Quản trị (`/caro-game/v1/ranking/seasons`, header `X-Admin-Key`) | Nội dung |
 |---|---|
-| `GET` | mọi mùa kể cả sắp tới, mới nhất trước: `{uuid, name, starts_at, ends_at, status (upcoming / active / ended), created_at, updated_at}` |
-| `POST` | tạo `{name, starts_at, ends_at}` → 201 |
-| `PATCH /{uuid}` | sửa `{name?, starts_at?, ends_at?}` theo bảng ở mục *Mùa* |
+| `POST` | tạo `{name, starts_at, ends_at}` → 201, trả mùa |
+| `PATCH /{uuid}` | sửa `{name?, starts_at?, ends_at?}` theo bảng ở mục *Mùa* → mùa |
 | `DELETE /{uuid}` | xóa mùa chưa bắt đầu → 204 |
 
 ## 5. Lỗi
@@ -189,4 +188,5 @@ sequenceDiagram
 
 - Phase 2 (M5, 2026-12-19): chốt nghiệp vụ điểm xếp hạng, mùa, bảng xếp hạng, ghép theo điểm cùng prototype; triển khai `plexo-caro-game-service` (mùa, tính điểm cùng giao dịch lưu trận, ghép theo điểm + job ghép định kỳ, API bảng xếp hạng), `plexo-caro-game-ui` (trang *Xếp hạng*, thẻ mùa, điểm ở phòng chờ / hộp kết quả / lịch sử). Thêm `rules.ranking.season_start` và phần `cap` trong `rating.parts` lúc code; mốc / độ dài mùa lưu trong bảng `app_settings` (migration ghi lúc triển khai), không nằm trong cấu hình.
 - Phase 2 (M5, 2026-12-20): mùa giải **do admin quản lý** thay cho mùa 90 ngày nối tiếp — bảng `seasons` (tên, bắt đầu, kết thúc, không chồng nhau, có thể nghỉ giữa mùa), API quản trị `X-Admin-Key`; trận lúc nghỉ chỉ tính cược. Mùa định danh bằng `uuid` (`GET /ranking/seasons/{uuid}`, `rating.season {uuid, name}`), `/me` thêm `next_season`, bỏ `rules.ranking.season_start` và bảng `app_settings` (chưa lên môi trường nào nên sửa thẳng migration M5); UI hiện tên mùa, trạng thái nghỉ giữa mùa ở sảnh / phòng chờ / trang Xếp hạng.
+- Phase 2 (sau test dev, 2026-12-22): API mùa theo tài nguyên — quản trị dùng chung `/ranking/seasons` (bỏ `/ranking/admin/seasons`); `GET /ranking/seasons` trả mọi mùa kể cả sắp tới cho người dùng và quản trị; format mùa `status` thay `current` ([Phase 2 Checkpoint 2](../../.claude/Task%20phases/Phase%202%20-%20Checkpoint%202.md)).
 - Phase 2 (M6, 2026-12-20): bước *điều chỉnh* dùng cho vé điểm ([0011](0011-caro-tickets.md)); `rating` thêm `ticket` (vé đã dùng, `null` nếu không).

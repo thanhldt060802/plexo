@@ -4,6 +4,7 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 
 - Thêm mục khi phát hiện việc cần làm mà chưa làm ngay; ghi rõ vùng ảnh hưởng và lý do.
 - Làm xong → xóa mục khỏi file này trong cùng thay đổi; nếu là quyết định / quy ước mới thì ghi vào [`architecture.md`](../../docs/architecture.md).
+- *(Quyết định 2026-12-22)* **Phase 3 xử lý các mục tồn đọng kỹ thuật trong file này**, chưa làm game mới.
 
 ## Vận hành / DevOps
 
@@ -21,8 +22,8 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | `match.state` mang trạng thái kết nối của đối thủ | `plexo-caro-game-service`, `plexo-caro-game-ui` | Tải lại trang khi đối thủ offline không thấy thông báo; tải lại trang làm đối thủ thấy thông báo mất kết nối chớp nhanh. |
 | Màn chơi vẫn hiện hộp kết quả khi trận kết thúc trước lúc trang `/play` kịp đồng bộ | `plexo-caro-game-ui` (+ có thể `match.sync` trả trận vừa kết thúc) | Đối thủ đầu hàng ngay sau khi trận bắt đầu (trang chưa tải xong, thấy rõ ở dev khi trang biên dịch lần đầu): `match.sync` trả `MATCH_NOT_FOUND` → "Trận đấu không còn diễn ra", mất hộp kết quả (cả số PXC / điểm). Có từ M3; phát hiện khi kiểm tra M5. Hướng: giữ `match.ended` cuối trong `RoomProvider` hoặc `match.sync` trả kết quả trận vừa kết thúc. |
 | Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `plexo-caro-game-service` | Nhỏ nhưng tăng dần theo số trận. |
-| Đồng hồ lượt phía client theo độ lệch giờ server | `plexo-caro-game-ui` | Đang tính theo giờ máy người chơi → lệch giờ máy thì lệch vài giây hiển thị. |
-| Phân quyền / quản lý API key | `plexo-admin-service` | API thống kê chỉ yêu cầu đăng nhập; API quản trị dùng một `X-Admin-Key` chung. |
+| Phân quyền / quản lý API key | `plexo-admin-service` | API quản trị dùng `X-Admin-Key` (mỗi service một khóa). Phase 2 Checkpoint 2 đã tách quyền theo middleware (`Guard`), khi có phân quyền chỉ thay middleware. |
+| Quản trị xem bảng xếp hạng / chi tiết trận caro | `plexo-admin-service`, `plexo-caro-game-service`, `plexo-common-go` | Bỏ khỏi [Phase 2 Checkpoint 2](Phase%202%20-%20Checkpoint%202.md) mục *Thay đổi khi triển khai*: caro tra tên User bằng cách dùng lại token phiên của người xem (`GET /admin/v1/users`), quản trị không có token; chi tiết trận đang theo góc nhìn "của mình". Hướng: API nội bộ tra User của admin-service (`X-Internal-Key`, thay luôn việc dùng lại token người chơi giữa các service) + format chi tiết trận cho quản trị; cần checkpoint riêng. |
 
 ## Cải tiến kiến trúc
 

@@ -23,12 +23,12 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 
 | Feature | Nội dung |
 |---|---|
-| `session` | `getMe()` (Server Component, `GET /me` — tạo Player lần đầu), đăng xuất, kết nối realtime theo phiên (`lib/realtime/socket.ts`; `server-clock.ts` đo độ lệch đồng hồ máy từ `sent_at`, `useCountdown` / `useElapsed` dùng `serverNow()`), `GameShell` (khung Đấu trường: rail / top bar / tab bar, menu tài khoản, lối tắt phòng chờ, khóa điều hướng khi đang trong trận) |
+| `session` | `getMe()` (Server Component, `GET /me` — tạo Player lần đầu), đăng xuất, kết nối realtime theo phiên (`lib/realtime/socket.ts`; `server-clock.ts` đo độ lệch đồng hồ máy từ `sent_at`, `useCountdown` / `useElapsed` / `useServerNow` dùng `serverNow()`), `GameShell` (khung Đấu trường: rail / top bar / tab bar, menu tài khoản, lối tắt phòng chờ, khóa điều hướng khi đang trong trận) |
 | `room` | `RoomProvider` / `useRoom` — một nguồn trạng thái phòng chờ và trận hiện tại (`session.ready`, `room.state`, `room.closed`, `match.started` / `ended`), thao tác `room.*` (gồm `room.stake`, `room.ticket`), lỗi giữ cược khi hết đếm ngược (`error` không có `reply_to`), đọc lại số dư khi trận bắt đầu / kết thúc; màn phòng chờ, `StakeBar` / `StakeDialog`, `useStakeFormat` (định dạng mức cược / ±PXC) |
 | `lobby` | Sảnh, `useBotMatch`, form mã phòng, `FindMatchDialog` (chọn mức cược) |
 | `match` | `useMatch` — trạng thái trận qua WebSocket (đồng bộ khi mở / kết nối lại, nước đi, kết thúc, đối thủ mất kết nối, đầu hàng, thoát trận), `useResultText` (tiêu đề / nhãn / lý do kết thúc theo phía mình), màn chơi, hộp kết quả |
 | `history` | Danh sách trận, chi tiết + xem lại (`useReplay`) |
-| `ranking` | Trang bảng xếp hạng (`useSeasons`, `useLeaderboard`), `SeasonCard` (sảnh), `RatingBreakdown` (hộp kết quả: diễn giải `rating.parts`), `useRankingFormat`; `match.ended` có `rating` → đọc lại query xếp hạng và `router.refresh()` (thẻ mùa ở sảnh) |
+| `ranking` | Trang bảng xếp hạng (`useSeasons` — `GET /ranking/seasons` trả cả mùa sắp tới, hook lọc lấy mùa đã bắt đầu; mùa dùng `status` — `useLeaderboard`), `SeasonCard` (sảnh), `RatingBreakdown` (hộp kết quả: diễn giải `rating.parts`), `useRankingFormat`; `match.ended` có `rating` → đọc lại query xếp hạng và `router.refresh()` (thẻ mùa ở sảnh) |
 | `ticket` | Vé điểm (spec 0011): `useTickets` (`GET /tickets`; đọc lại khi `match.ended` có `rating` và khi gặp `TICKET_NOT_AVAILABLE`), `TicketCard` (sảnh), `TicketPicker` (hộp thoại *Tìm trận*), `TicketBar` / `TicketDialog` (phòng chờ), `useTicketLabels` |
 | `wallet` | Số dư Plexo Coin trên rail / top bar, chỉ xem (trang ví ở plexo-main-ui) |
 | `preferences` | Hộp thoại Cài đặt: chủ đề, ngôn ngữ (dùng chung cookie với plexo-main-ui); múi giờ hiển thị tự lấy theo trình duyệt (`TimeZoneSync`, cookie `plexo_tz` — [`architecture.md` mục 8](../architecture.md#8-chung)) |

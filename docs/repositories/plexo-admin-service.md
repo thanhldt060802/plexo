@@ -21,9 +21,9 @@ Auth ([`architecture.md` mục 12](../architecture.md#12-xác-thực)): `Session
 
 | Method | Path | Auth | Mô tả |
 |---|---|---|---|
-| POST | `/admin/v1/auth/register` | — | Đăng ký `{username, display_name, password}` → `201 User` |
+| POST | `/admin/v1/auth/register` | — | Đăng ký `{username, display_name, password}` → `201 User`; username / tên hiển thị được bỏ khoảng trắng đầu cuối rồi mới kiểm tra (tên hiển thị rỗng / > 64 ký tự → `422 VALIDATION_FAILED`) |
 | POST | `/admin/v1/auth/login` | — | `{username, password}` → `200 User` + Set-Cookie |
-| POST | `/admin/v1/auth/logout` | Session | Xóa phiên + cookie |
+| POST | `/admin/v1/auth/logout` | Session (không bắt buộc) | Xóa phiên (nếu còn) + cookie → `204`; phiên đã hết hạn / không có token vẫn `204` |
 | GET | `/admin/v1/auth/verify` | Session | Thông tin User của token (gia hạn phiên) |
 | GET | `/admin/v1/users/{uuid}` | Session / AdminKey | Lấy User theo UUID |
 | GET | `/admin/v1/users?uuids=a,b` | Session / AdminKey | Lấy nhiều User (tối đa 100) |

@@ -20,7 +20,8 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Chạy local | [`docs/development.md`](../docs/development.md) |
 | Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
 | Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`Task phases/Backlog.md`](Task%20phases/Backlog.md) |
-| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, tổng kết, `Backlog.md`) |
+| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, kiểm thử, tổng kết, `Backlog.md`) |
+| Kết quả kiểm thử của phase (ca test, hành động, mong đợi, đạt / lỗi, lỗi phát hiện) | `Task phases/Phase <n> - Kiểm thử.md` |
 | Giới thiệu dự án | [`README.md`](../README.md) |
 
 Đọc tối thiểu theo loại việc:
@@ -82,7 +83,7 @@ Mỗi mốc mặc định duyệt bằng **spec + prototype** (`Phase <n>.md` m�
 - **Lớn** — cần thiết kế kỹ thuật riêng, nhiều điểm duyệt cùng lúc (repo / service mới, hạ tầng mới, cách các service gọi / xác thực nhau, nhiều phương án phải chọn — xem mục 6) → tạo `Phase <n> - Checkpoint <k>.md`, đánh số theo thứ tự xuất hiện trong phase, tiêu đề ghi mốc (ví dụ *Checkpoint 2: thiết kế M3*); một checkpoint có thể gộp nhiều mốc, một mốc lớn có thể có nhiều checkpoint. File chỉ ghi phần kỹ thuật (quy tắc nghiệp vụ ở spec), có trạng thái và kết quả duyệt; **không code phần đó trước khi duyệt**.
 - **Ngoài phạm vi phase** → hỏi người dùng: thêm vào phase (sửa yêu cầu trong `Phase <n>.md`, thêm mốc nếu cần, thiết kế lớn thì có checkpoint như trên) hoặc để sau (`Backlog.md` / phase sau).
 
-Kết thúc phase: `Phase <n> - Tổng kết.md` (Definition of Done, điểm khác so với thiết kế ban đầu) và cập nhật trạng thái repo ở **mục 2**.
+Kết thúc phase: kiểm thử trên dev và ghi `Phase <n> - Kiểm thử.md` (mỗi ca: trường hợp, cách test, hành động, mong đợi theo spec, kết quả ✅ / ❌ / ⚠️ / ⏭ kèm bằng chứng; bảng tổng hợp; lỗi phát hiện và cách xử lý; dữ liệu test đã tạo — không ghi mật khẩu / key) → `Phase <n> - Tổng kết.md` (Definition of Done dựa trên kết quả kiểm thử, điểm khác so với thiết kế ban đầu) và cập nhật trạng thái repo ở **mục 2**.
 
 ---
 

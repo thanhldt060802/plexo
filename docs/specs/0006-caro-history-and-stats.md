@@ -22,7 +22,7 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 ### Xem lại trận
 
 - Chi tiết trận kèm **toàn bộ nước đi** theo thứ tự; **chỉ người tham gia** xem được — người khác nhận `MATCH_NOT_FOUND` như trận không tồn tại.
-- Điều khiển: về đầu / lùi / tiến / tới cuối / thanh trượt theo nước; tới cuối thì tô chuỗi thắng (nếu có).
+- Điều khiển: về đầu / lùi / tiến / tới cuối (kèm số nước *Nước k / n*); tới cuối thì tô chuỗi thắng (nếu có).
 
 ### Thống kê cá nhân
 
@@ -60,3 +60,4 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 - Phase 2 (M4, 2026-12-18): lịch sử / chi tiết trận thêm `stake`, `room_kind`; số PXC được / mất dưới nhãn kết quả ([0009](0009-caro-betting.md)).
 - Phase 2 (sau test dev, 2026-12-22): API thống kê cho cả quản trị (`X-Admin-Key`) — [Phase 2 Checkpoint 2](../../.claude/Task%20phases/Phase%202%20-%20Checkpoint%202.md).
 - Phase 2 (sau test dev, 2026-12-22): thẻ thống kê ở sảnh thêm *Tỉ lệ thắng*, bố cục số trận + tỉ lệ thắng / thắng – thua – hòa.
+- Phase 2 (kiểm thử toàn hệ thống, 2026-12-22): bỏ *thanh trượt theo nước* ở màn xem lại cho khớp prototype đã chốt và UI.

@@ -108,7 +108,7 @@ Thay đổi khác: giao dịch ghi **ứng dụng** + loại giao dịch mở r�
 ### Nhập code
 
 1. Chuẩn hóa code; kiểm tra giới hạn nhập sai (Redis `gift:attempts:<user_uuid>`, `INCR` + TTL 10 phút khi lỗi).
-2. Đã có lượt nhập của người này: `succeeded` → `GIFT_CODE_ALREADY_REDEEMED`; `processing` → gọi tiếp phần còn `pending` (bước 4).
+2. Đã có lượt nhập của người này: `succeeded` → `GIFT_CODE_ALREADY_REDEEMED`; `processing` → gọi tiếp phần còn `pending` (bước 4). *(Đổi 2026-12-22: mọi lượt nhập đã có → `GIFT_CODE_ALREADY_REDEEMED`, trừ lượt nhập đang được trao → 202; không gọi tiếp — [Phase 2](Phase%202.md), spec 0008.)*
 3. Transaction: kiểm tra code + mọi handler đang bật, hạn; `UPDATE gift_codes SET redeemed_count = redeemed_count + 1 WHERE … AND (max_redemptions IS NULL OR redeemed_count < max_redemptions)` (0 dòng → hết lượt); thêm `gift_redemptions` (`processing`) + các `gift_redemption_parts` (`pending`).
 4. Gọi lần lượt các handler (ngoài transaction), mỗi phần quà ghi kết quả ngay sau khi gọi.
 5. Tất cả `succeeded` → lượt nhập `succeeded`, trả mô tả. Không phần nào thành công → xóa lượt nhập, trả lại lượt (`redeemed_count − 1`), `GIFT_HANDLER_UNAVAILABLE`. Có phần thành công, phần khác lỗi tạm thời → giữ `processing`, đặt `next_attempt_at`, trả `GIFT_REDEMPTION_IN_PROGRESS`. Lỗi 4xx từ handler → phần quà `failed`, lượt nhập `failed`.

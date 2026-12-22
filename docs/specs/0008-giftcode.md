@@ -52,14 +52,14 @@ Phase 2 có sẵn handler `wallet.coin` → `plexo-wallet-service`, dữ liệu 
 ### Nhập giftcode
 
 - Chỉ ở `plexo-main-ui`: bấm **avatar** ở góc phải header → menu tài khoản (*Nhập giftcode*, *Cài đặt*, *Đăng xuất*; sau này thêm tải ảnh đại diện) → *Nhập giftcode* → hộp thoại. Bỏ khoảng trắng và dấu `-` người dùng gõ thêm.
-- Kiểm tra theo thứ tự: code tồn tại và đang bật → người này chưa nhập (đã nhận đủ quà → `GIFT_CODE_ALREADY_REDEEMED`; lượt nhập đang trao dở → gọi tiếp phần còn thiếu, kể cả khi code đã hết hạn / hết lượt sau đó) → mọi handler của code đang bật → chưa hết hạn → còn lượt. Code không tồn tại và code bị tắt trả **cùng một lỗi** `GIFT_CODE_NOT_FOUND`.
+- Kiểm tra theo thứ tự: code tồn tại và đang bật → người này chưa nhập — **mỗi người nhập một code một lần**: đã có lượt nhập (đã nhận đủ quà, đang chờ tự gọi lại hay chờ quản trị) → `GIFT_CODE_ALREADY_REDEEMED`, không gọi handler; riêng request tới **đúng lúc lượt nhập đang được trao** (bấm hai lần, hai tab) → thông báo đã phát quà như dưới → mọi handler của code đang bật → chưa hết hạn → còn lượt. Code không tồn tại và code bị tắt trả **cùng một lỗi** `GIFT_CODE_NOT_FOUND`.
 - Hợp lệ → tạo lượt nhập, giữ một lượt của code, gọi **lần lượt mọi handler** của các phần quà.
-- **Thông báo cho người dùng**: mọi phần quà thành công **hoặc** lượt nhập đang trao dở / chờ quản trị (kể cả request nhập khác tới khi lượt nhập đang được trao) đều hiện **cùng một thông báo** `<code> - <title> đã được phát đến bạn!` (ví dụ *TET2027 - Quà Tết 2027 đã được phát đến bạn!*); không hiện chi tiết từng phần quà hay số dư. Dữ liệu liên quan trên UI (ví dụ số dư header) tự cập nhật.
+- **Thông báo cho người dùng**: lần nhập thành công — mọi phần quà đã trao **hoặc** có phần đang chờ tự gọi lại / chờ quản trị — và request nhập khác tới đúng lúc lượt nhập đang được trao đều hiện **cùng một thông báo** `<code> - <title> đã được phát đến bạn!` (ví dụ *TET2027 - Quà Tết 2027 đã được phát đến bạn!*); không hiện chi tiết từng phần quà hay số dư. Dữ liệu liên quan trên UI (ví dụ số dư header) tự cập nhật.
 - **Có phần quà lỗi / không phản hồi**:
   - Chưa phần nào thành công → hủy lượt nhập, trả lại lượt cho code, báo `GIFT_HANDLER_UNAVAILABLE`; người dùng nhập lại sau như lần đầu.
-  - Đã có phần thành công (quà đã trao, không thu hồi) → lượt nhập ở trạng thái **đang xử lý**, giữ lượt của code; hệ thống **tự gọi lại** các phần còn thiếu (mỗi phút, tối đa 24 giờ); người dùng thấy thông báo đã phát quà như trên và nhập lại code cũng chỉ gọi tiếp phần còn thiếu. Hết 24 giờ vẫn lỗi → lượt nhập *lỗi*, quản trị xử lý tay.
-  - Phần quà bị handler từ chối (lỗi 4xx: dữ liệu sai, sai khóa…) → không gọi lại; lượt nhập *lỗi*, giữ lượt của code, quản trị xử lý (sửa handler rồi gọi lại thủ công). Người dùng thấy thông báo đã phát quà như trên, nhập lại không gọi handler.
-- Gọi lại không trao quà hai lần: mỗi lần gọi mang mã lượt nhập + mã phần quà (mã phần quà của giftcode, giống nhau ở mọi lượt nhập), handler phải trả lại kết quả cũ nếu User đã nhận phần quà đó. Một người bấm nhập nhiều lần cùng lúc → chỉ một lượt nhập, quà trao một lần; request tới khi lượt nhập **đã trao xong** nhận `GIFT_CODE_ALREADY_REDEEMED` (ví dụ tab thứ hai; trong một tab nút nhập bị khóa khi đang gửi).
+  - Đã có phần thành công (quà đã trao, không thu hồi) → lượt nhập ở trạng thái **đang xử lý**, giữ lượt của code; hệ thống **tự gọi lại** các phần còn thiếu (mỗi phút, tối đa 24 giờ); người dùng thấy thông báo đã phát quà như trên; nhập lại → `GIFT_CODE_ALREADY_REDEEMED` (không gọi handler — phần còn thiếu do hệ thống tự gọi lại). Hết 24 giờ vẫn lỗi → lượt nhập *lỗi*, quản trị xử lý tay.
+  - Phần quà bị handler từ chối (lỗi 4xx: dữ liệu sai, sai khóa…) → không gọi lại; lượt nhập *lỗi*, giữ lượt của code, quản trị xử lý (sửa handler rồi gọi lại thủ công). Người dùng thấy thông báo đã phát quà như trên; nhập lại → `GIFT_CODE_ALREADY_REDEEMED`.
+- Gọi lại không trao quà hai lần: mỗi lần gọi mang mã lượt nhập + mã phần quà (mã phần quà của giftcode, giống nhau ở mọi lượt nhập), handler phải trả lại kết quả cũ nếu User đã nhận phần quà đó. Một người bấm nhập nhiều lần cùng lúc → chỉ một lượt nhập, quà trao một lần; request tới khi lượt nhập **đang được trao** nhận thông báo đã phát quà, tới **sau đó** nhận `GIFT_CODE_ALREADY_REDEEMED` (ví dụ tab thứ hai; trong một tab nút nhập bị khóa khi đang gửi).
 - **Chống dò code**: mỗi người dùng tối đa **10 lần nhập sai trong 10 phút**; vượt → `GIFT_TOO_MANY_ATTEMPTS` tới khi hết khung 10 phút.
 - **Ghi đầy đủ mỗi lượt nhập**: ai, code nào, lúc nào, trạng thái; với từng phần quà: handler, dữ liệu quà, trạng thái, số lần gọi, kết quả / lỗi gần nhất, thời điểm thành công.
 
@@ -116,7 +116,7 @@ sequenceDiagram
 | `GIFT_CODE_NOT_FOUND` (404) | Code không tồn tại, đang tắt, hoặc có handler đang tắt |
 | `GIFT_CODE_EXPIRED` (410) | Quá `expires_at` |
 | `GIFT_CODE_EXHAUSTED` (409) | Hết lượt |
-| `GIFT_CODE_ALREADY_REDEEMED` (409) | Người này đã nhập code này (và đã nhận đủ quà) |
+| `GIFT_CODE_ALREADY_REDEEMED` (409) | Người này đã nhập code này (kể cả khi còn phần quà đang chờ tự gọi lại / chờ quản trị) |
 | `GIFT_REDEMPTION_IN_PROGRESS` (202) | Lượt nhập đang chờ trao nốt phần quà hoặc chờ quản trị (không phải lỗi: response `status = processing` kèm `code`, `title`; UI hiện cùng thông báo như khi thành công) |
 | `GIFT_TOO_MANY_ATTEMPTS` (429) | Quá 10 lần nhập sai trong 10 phút |
 | `GIFT_HANDLER_UNAVAILABLE` (503) | Chưa phần quà nào trao được (service lỗi / không phản hồi) |
@@ -147,3 +147,4 @@ Lỗi đếm vào giới hạn chống dò: `GIFT_CODE_NOT_FOUND`, `GIFT_CODE_EX
 - Phase 2 (M1, 2026-12-17): FE — hộp thoại nhập giftcode mở từ menu avatar ở `plexo-main-ui`.
 - Phase 2 (M6, 2026-12-20): thêm handler `caro.ticket` (vé điểm Caro, [0011](0011-caro-tickets.md)) trong `seed.handlers`.
 - Phase 2 (2026-12-21): quy ước mỗi handler một API nội bộ `…/internal/v1/gift-parts/<loại>`; `wallet.coin` đổi từ `/wallet/internal/v1/gift-parts` sang `…/gift-parts/coin`, `caro.ticket` từ `/caro-game/internal/v1/gift-parts` sang `…/gift-parts/ticket`.
+- Phase 2 (kiểm thử toàn hệ thống, 2026-12-22): **mỗi người nhập một code một lần** — đã có lượt nhập thì nhập lại báo `GIFT_CODE_ALREADY_REDEEMED`, không gọi tiếp phần quà còn thiếu (hệ thống tự gọi lại / quản trị xử lý); chỉ request tới đúng lúc lượt nhập đang được trao mới nhận thông báo đã phát quà (đúng yêu cầu [Phase 2 mục 2.2](../../.claude/Task%20phases/Phase%202.md#22-giftcode-plexo-gift-service)).

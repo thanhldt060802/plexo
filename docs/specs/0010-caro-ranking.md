@@ -96,7 +96,7 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
 | A: W 5, thua đối thủ mới C | −20 (W → 0, L → 1) | C: +20 | C dẫn 1 |
 | A: W 3 hòa, rồi thắng đối thủ mới | hòa: 0, W giữ 3 → trận sau +22 (W → 4) | | |
 
-### Ghép trận theo điểm (*Tìm trận*)
+### Ghép trận theo điểm (*Đấu* → *Tìm trận*)
 
 - Hai phòng tự ghép đang tìm ghép được khi **khoảng cược giao nhau** ([0009](0009-caro-betting.md#phòng-tự-ghép-tìm-trận)) **và** chênh điểm mùa hiện tại không quá **ngưỡng**:
   - ngưỡng = `100 + 50 × ⌊t / 10 giây⌋`, với *t* là thời gian chờ của người **đã chờ lâu hơn** trong hai người;
@@ -116,11 +116,12 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
 ### Hiển thị trong Caro
 
 - **Rail / tab bar**: mục mới *Xếp hạng* → trang `/games/caro/ranking` (cùng quy tắc vô hiệu khi đang trong trận như các mục khác).
-- **Sảnh**: thẻ mùa — *Xếp hạng · {tên mùa}*, điểm, hạng (*#12* / *Chưa xếp hạng*), chuỗi hiện tại (*Chuỗi thắng 4* / *Chuỗi thua 2*), còn bao lâu hết mùa. Chưa có mùa nào: *{tên mùa} bắt đầu sau …* (đã có lịch). Nghỉ giữa mùa: *Xếp hạng · nghỉ giữa mùa* — *{tên mùa} bắt đầu sau …* hoặc *Chưa có lịch mùa tiếp theo*, bấm để xem mùa trước.
-- **Phòng chờ** (tự ghép, khi mùa đang diễn ra): điểm của mỗi người dưới tên; đang tìm: *Đối thủ trong khoảng 220–420 điểm* (tính từ điểm của mình và thời gian mình đã chờ; sau 60 giây *Đối thủ ở mọi mức điểm*).
+- **Sảnh**: thẻ mùa **luôn hiện** — *Xếp hạng · {tên mùa}*, điểm, hạng (*#12* / *Chưa xếp hạng*), chuỗi hiện tại (*Chuỗi thắng 4* / *Chuỗi thua 2*), còn bao lâu hết mùa. Chưa có mùa nào: *{tên mùa} bắt đầu sau …* (đã có lịch) hoặc *Chưa có thông tin mùa giải mới* (chưa có lịch). Nghỉ giữa mùa: *Xếp hạng · nghỉ giữa mùa* — *{tên mùa} bắt đầu sau …* hoặc *Chưa có thông tin mùa giải mới*, bấm để xem mùa trước.
+- **Thời gian còn lại / bắt đầu sau** (thẻ mùa, trang Xếp hạng), tính theo giờ server và làm tròn xuống: từ 1 ngày → *còn N ngày* / *bắt đầu sau N ngày*; dưới 1 ngày → *N giờ*; dưới 1 giờ → *N phút*; dưới 1 phút → *sắp kết thúc* / *sắp bắt đầu*. Tới mốc bắt đầu / kết thúc mùa, thẻ mùa và trang Xếp hạng **tự chuyển** sang trạng thái mới (đọc lại `/me`, danh sách mùa) — không cần tải lại trang.
+- **Phòng chờ** (tự ghép, khi mùa đang diễn ra): điểm của mỗi người dưới tên — lấy lúc mở phòng / bấm *Tìm trận*, **cập nhật sau mỗi trận** theo kết quả tính điểm; đang tìm: *Đối thủ trong khoảng 220–420 điểm* (tính từ điểm của mình và thời gian mình đã chờ; sau 60 giây *Đối thủ ở mọi mức điểm*).
 - **Hộp kết quả** (trận xếp hạng): số điểm được / mất và điểm mới (*+22 điểm · 342*), các phần khác 0 (*Cơ bản +20*, *Đối đầu · đã thắng 3 trận liền −12*, *Chuỗi thắng 4 +2*, *Tối đa 40 điểm mỗi trận*, *Vé điểm*, *Không trừ dưới 0*), chuỗi mới (*Chuỗi thắng 4* / *Chuỗi giữ nguyên (…)*; hòa: *Hòa: giữ nguyên điểm và chuỗi*); cùng số PXC như M4.
 - **Lịch sử, trận gần đây**: số điểm được / mất cạnh số PXC (*+50 PXC · +22 điểm*); **xem lại**: *+22 điểm ({tên mùa} · 342 điểm sau trận)* (chỉ trận xếp hạng). Lúc nghỉ, phòng chờ đang tìm hiện *Đang nghỉ giữa mùa · trận không tính điểm*.
-- **Trang Xếp hạng**: chọn mùa theo tên, thời gian mùa, top 100 (hạng, tên, điểm, thắng / thua / hòa), dòng của mình ghim dưới cùng khi không nằm trong phần đang thấy. Nghỉ giữa mùa: thẻ *Đang nghỉ giữa mùa* (đếm ngược tới mùa sau nếu đã có lịch) trên bảng mùa vừa kết thúc. Chưa có mùa nào: đếm ngược tới mùa đầu hoặc *Chưa có mùa giải*.
+- **Trang Xếp hạng**: chọn mùa theo tên, thời gian mùa, top 100 (hạng, tên, điểm, thắng / thua / hòa), dòng của mình ghim dưới cùng khi không nằm trong phần đang thấy. Nghỉ giữa mùa: thẻ *Đang nghỉ giữa mùa* (đếm ngược tới mùa sau nếu đã có lịch) trên bảng mùa vừa kết thúc. Chưa có mùa nào: đếm ngược tới mùa đầu hoặc *Chưa có thông tin mùa giải mới*.
 
 ## 3. Luồng
 
@@ -190,3 +191,4 @@ sequenceDiagram
 - Phase 2 (M5, 2026-12-20): mùa giải **do admin quản lý** thay cho mùa 90 ngày nối tiếp — bảng `seasons` (tên, bắt đầu, kết thúc, không chồng nhau, có thể nghỉ giữa mùa), API quản trị `X-Admin-Key`; trận lúc nghỉ chỉ tính cược. Mùa định danh bằng `uuid` (`GET /ranking/seasons/{uuid}`, `rating.season {uuid, name}`), `/me` thêm `next_season`, bỏ `rules.ranking.season_start` và bảng `app_settings` (chưa lên môi trường nào nên sửa thẳng migration M5); UI hiện tên mùa, trạng thái nghỉ giữa mùa ở sảnh / phòng chờ / trang Xếp hạng.
 - Phase 2 (sau test dev, 2026-12-22): API mùa theo tài nguyên — quản trị dùng chung `/ranking/seasons` (bỏ `/ranking/admin/seasons`); `GET /ranking/seasons` trả mọi mùa kể cả sắp tới cho người dùng và quản trị; format mùa `status` thay `current` ([Phase 2 Checkpoint 2](../../.claude/Task%20phases/Phase%202%20-%20Checkpoint%202.md)).
 - Phase 2 (M6, 2026-12-20): bước *điều chỉnh* dùng cho vé điểm ([0011](0011-caro-tickets.md)); `rating` thêm `ticket` (vé đã dùng, `null` nếu không).
+- Phase 2 (sau test dev, 2026-12-22): thẻ mùa ở sảnh luôn hiện (*Chưa có thông tin mùa giải mới*); thời gian còn lại hiện theo ngày / giờ / phút (trước đây làm tròn lên theo ngày: còn 7 phút hiện *còn 1 ngày*), tự chuyển trạng thái khi tới mốc mùa; điểm trên ghế phòng chờ cập nhật sau trận (trước đây giữ điểm lúc bấm tìm).

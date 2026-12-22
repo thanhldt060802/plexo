@@ -64,13 +64,13 @@ Các giá trị trên là cấu hình `game` của server; FE nhận qua `sessio
   | `left` | Đối thủ đã thoát trận. | Bạn đã thoát trận. |
   | `board_full` | Hòa — Bàn cờ đã kín. | |
 
-  - Trận online (trong [phòng chờ](0004-caro-matchmaking.md#sẵn-sàng-và-vào-trận)): server gửi tiếp `room.state` (phòng về chờ sẵn sàng); hộp kết quả có *Về phòng chờ* và *Xem lại trận*, kèm trạng thái sẵn sàng của đối thủ.
+  - Trận online (trong [phòng chờ](0004-caro-matchmaking.md#sẵn-sàng-và-vào-trận)): server gửi tiếp `room.state` (phòng về chờ sẵn sàng); hộp kết quả có *Về phòng chờ* và *Xem lại trận*, kèm trạng thái sẵn sàng của đối thủ (phòng *Đấu*: hết hạn mà chưa cùng sẵn sàng thì mỗi người về phòng riêng). Đối thủ thoát trận mà mình còn ở phòng: phòng *Đấu* — *Đối thủ đã rời phòng. Bạn về phòng Đấu của mình, giữ nguyên cược và vé.*; phòng tự tạo (mình là chủ phòng) — *Đối thủ đã rời phòng. Phòng vẫn mở, gửi mã phòng để mời người khác.* Không còn ở phòng (chủ phòng tự tạo thoát trận): *Phòng chờ đã đóng vì chủ phòng thoát trận.*, nút *Về sảnh*.
   - Chơi với máy: *Ván mới* / *Xem lại trận* / *Về sảnh*.
 
 ### Đầu hàng, thoát trận (online)
 
 - **Đầu hàng** (`match.resign`): thua, cả hai về phòng chờ như mọi trận kết thúc.
-- **Thoát trận** (`match.leave`): thua, rồi **rời phòng chờ** về sảnh — áp dụng quy tắc rời phòng ([phòng tự ghép giải tán, chủ phòng rời thì hủy phòng, đối thủ rời thì phòng còn](0004-caro-matchmaking.md#rời-phòng-mất-kết-nối)). Lý do kết thúc `left`; lịch sử của người thoát hiện *Thất bại (thoát trận)*.
+- **Thoát trận** (`match.leave`): thua, rồi **rời phòng chờ** về sảnh — áp dụng quy tắc rời phòng ([phòng *Đấu* tách đôi — người ở lại về phòng riêng chưa tìm; chủ phòng tự tạo rời thì hủy phòng, khách rời thì phòng còn](0004-caro-matchmaking.md#rời-phòng-mất-kết-nối)). Hộp xác nhận: *Bạn sẽ thua trận này và rời phòng chờ về sảnh.*. Lý do kết thúc `left`; lịch sử của người thoát hiện *Thất bại (thoát trận)*.
 - Cả hai có hộp xác nhận ở FE trước khi gửi. Chơi với máy chỉ có đầu hàng (không có phòng chờ).
 - Trận đã kết thúc được lưu vào lịch sử ([Caro: lịch sử và thống kê](0006-caro-history-and-stats.md)); không đi / đầu hàng được nữa (`MATCH_ALREADY_ENDED`).
 
@@ -147,3 +147,4 @@ sequenceDiagram
 - Phase 2 (M3, 2026-12-17): trận online nằm trong phòng chờ — hết trận về phòng chờ (*Về phòng chờ*), thêm *Thoát trận* (`match.leave`: thua + rời phòng, `end_reason = left`). Tiêu đề kết quả *Chiến thắng / Thất bại / Hòa*, lý do theo góc nhìn người xem.
 - Phase 2 (M3, 2026-12-18): các giá trị trong bảng luật chơi FE nhận qua `session.ready.rules` ([0004](0004-caro-matchmaking.md#2-kết-nối-realtime)), không hard code.
 - Phase 2 (M4, 2026-12-18): `match.started` / `match.state` / `match.ended` thêm `stake` (`match.started` / `match.state` thêm cả `room_kind`); thẻ thông tin trận hiện chế độ theo loại phòng và mức cược, hộp kết quả hiện số PXC được / mất ([0009](0009-caro-betting.md)).
+- Phase 2 (2026-12-22, sau test dev): thoát trận ở phòng *Đấu* — phòng tách đôi thay vì giải tán ([0004](0004-caro-matchmaking.md)); hộp kết quả của người ở lại có *Về phòng chờ* và ghi chú đối thủ đã rời (trước đây báo phòng đã giải tán và chỉ có *Về sảnh*, kể cả chủ phòng tự tạo vẫn còn phòng).

@@ -1,6 +1,6 @@
 # Caro: vào trận và phòng chờ
 
-Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc chơi online qua **phòng chờ** — phòng tự ghép (*Tìm trận*) hoặc phòng tự tạo có mã để mời bạn. Hai người ở trong phòng chờ, cùng sẵn sàng thì vào trận; trận xong cả hai quay lại phòng chờ để chơi tiếp. Diễn biến trận sau khi bắt đầu: [Caro: diễn biến trận đấu](0005-caro-gameplay.md).
+Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc chơi online qua **phòng chờ** — phòng tự ghép (*Đấu*: vào phòng, chọn cược / vé rồi *Tìm trận*) hoặc phòng tự tạo có mã để mời bạn. Hai người ở trong phòng chờ, cùng sẵn sàng thì vào trận; trận xong cả hai quay lại phòng chờ để chơi tiếp. Diễn biến trận sau khi bắt đầu: [Caro: diễn biến trận đấu](0005-caro-gameplay.md).
 
 | | |
 |---|---|
@@ -14,7 +14,7 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 - **Player**: người chơi Caro, tham chiếu một User. Tạo tự động lần đầu User vào game (`GET /me` hoặc khi mở WebSocket).
 - **Sảnh** (`/games/caro`): nơi chọn cách chơi, xem trận dở, trận gần đây và thống kê cá nhân.
 - **Phòng chờ** (`/games/caro/room`): chỗ hai người chờ nhau giữa các ván. Có 2 **ghế**; mỗi ghế có người chơi, trạng thái **sẵn sàng** và trạng thái **online**.
-- **Phòng tự ghép** (`kind = matched`): tạo khi bấm *Tìm trận*; hệ thống tìm đối thủ. Không có chủ phòng.
+- **Phòng tự ghép** (`kind = matched`, phòng *Đấu*): tạo khi bấm *Đấu* ở sảnh — vào phòng một mình, chọn cược / vé, bấm *Tìm trận* thì hệ thống tìm đối thủ. Trận có tính điểm xếp hạng mùa ([0010](0010-caro-ranking.md)) và cược ([0009](0009-caro-betting.md)). Không có chủ phòng.
 - **Phòng tự tạo** (`kind = custom`): tạo khi bấm *Tạo phòng*; có **mã 6 ký tự** để mời bạn. Người tạo là **chủ phòng**.
 
 ## 2. Kết nối realtime
@@ -32,7 +32,7 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 ### Mỗi người chỉ ở một nơi
 
 - Một người ở **tối đa một phòng chờ** và **tối đa một trận** chưa kết thúc.
-- Đang ở phòng chờ → không tìm trận / tạo phòng / vào phòng khác / chơi với máy (`PLAYER_IN_ROOM`); phải rời phòng trước. FE vô hiệu các nút này ở sảnh, hover / focus thì hiện tooltip nhắc rời phòng chờ.
+- Đang ở phòng chờ → không mở phòng *Đấu* / tạo phòng / vào phòng khác / chơi với máy (`PLAYER_IN_ROOM`); phải rời phòng trước. FE vô hiệu các nút này ở sảnh, hover / focus thì hiện tooltip nhắc rời phòng chờ.
 - Đang có trận chưa kết thúc → không bắt đầu trận khác (`PLAYER_ALREADY_IN_MATCH`).
 
 ### Chơi với máy
@@ -44,21 +44,29 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 
 | `status` | Ý nghĩa | Chuyển sang |
 |---|---|---|
-| `searching` | Phòng tự ghép đang tìm đối thủ (ghế phải trống). Không giới hạn thời gian | `ready_check` khi ghép được |
+| `idle` | Phòng tự ghép **chưa tìm**: một người, đang chọn cược / vé. Không giới hạn thời gian | `searching` khi bấm *Tìm trận* |
+| `searching` | Phòng tự ghép đang tìm đối thủ (ghế phải trống). Không giới hạn thời gian | `ready_check` khi ghép được; `idle` khi bấm *Hủy* |
 | `waiting` | Phòng tự tạo đang chờ đối thủ vào bằng mã. Không giới hạn thời gian | `ready_check` khi có người vào |
-| `ready_check` | Đủ 2 người, chờ cả hai sẵn sàng. Phòng tự ghép có hạn **60 giây** (`ready_deadline`), quá hạn → giải tán | `countdown` khi cả hai sẵn sàng |
+| `ready_check` | Đủ 2 người, chờ cả hai sẵn sàng. Phòng tự ghép có hạn **60 giây** (`ready_deadline`), quá hạn → **tách đôi**: mỗi người về phòng *Đấu* riêng ở `idle` | `countdown` khi cả hai sẵn sàng |
 | `countdown` | Cả hai đã sẵn sàng, đếm ngược **3 giây** (`countdown_ends_at`) | `playing` khi hết đếm ngược |
 | `playing` | Đang có trận (`match_uuid`) | `ready_check` khi trận kết thúc |
 
 - Mỗi thay đổi của phòng (vào / rời, sẵn sàng, online / offline, đổi trạng thái) → server gửi `room.state` (toàn bộ phòng) tới mọi người trong phòng.
 - Phòng chỉ tồn tại khi đang dùng (Redis); không lưu lịch sử phòng.
 
-### Phòng tự ghép (*Tìm trận*)
+### Phòng tự ghép (*Đấu*)
 
-- `room.find`: nếu có phòng `searching` của người khác → vào phòng **chờ lâu nhất**, phòng chuyển `ready_check` (hạn 60 giây tính từ lúc đủ người); chưa có → tạo phòng `searching` của mình (`searching_since`).
-- Màn phòng chờ: bên trái là mình, bên phải *Đang tìm đối thủ…* kèm thời gian đã tìm; ghép được thì hiện tên đối thủ và tự chuyển về phòng chờ nếu đang ở màn khác.
-- Không có chủ phòng, không kick. **Một người rời → phòng giải tán**, người còn lại cũng rời phòng (`room.closed`, lý do `opponent_left`).
-- `ready_check` quá 60 giây mà chưa cùng sẵn sàng → phòng giải tán, cả hai nhận `room.closed` lý do `ready_timeout`. Hạn 60 giây áp dụng lại **mỗi lần** phòng về `ready_check` (lần đầu ghép được và sau mỗi trận).
+- Sảnh: nút **Đấu** — *Ghép ngẫu nhiên với người chơi khác · tính điểm xếp hạng mùa và cược* (lúc nghỉ giữa mùa / chưa có mùa: *… · chỉ tính cược*).
+- `room.open {"stake_min", "stake_max", "ticket"}` (bấm *Đấu*) → tạo phòng `idle` của mình, ghế giữ khoảng cược và vé gửi lên (FE gửi lựa chọn lần trước — nhớ trên trình duyệt; lần đầu `0 – 0`, không vé). Chưa so số dư, chưa tìm đối thủ.
+- Ở `idle`: đổi khoảng cược (`room.stake`, [0009](0009-caro-betting.md#phòng-tự-ghép-đấu)) và vé (`room.ticket`, [0011](0011-caro-tickets.md)) tùy ý.
+- `room.find` (nút **Tìm trận**, chỉ khi phòng `idle`): kiểm tra số dư / vé như [0009](0009-caro-betting.md#phòng-tự-ghép-đấu), [0011](0011-caro-tickets.md#chọn-vé); nếu có phòng `searching` của người khác ghép được → vào phòng **chờ lâu nhất**, phòng chuyển `ready_check` (hạn 60 giây tính từ lúc đủ người); chưa có → phòng mình chuyển `searching` (`searching_since`).
+- `room.cancel` (nút **Hủy**, chỉ khi phòng `searching`) → về `idle`, đổi lại được cược. Bấm *Hủy* đúng lúc vừa ghép được → `ROOM_INVALID_STATE`; FE không báo lỗi này (`room.state` mới đã tới).
+- Từ lúc tìm trận **không đổi được cược** (`ROOM_STAKE_LOCKED`) — muốn đổi thì *Hủy* (hoặc sau khi phòng tách đôi); **vé vẫn đổi được tới khi mình sẵn sàng**.
+- Nút chính của phòng theo trạng thái: `idle` → *Tìm trận*; `searching` → *Hủy*; `ready_check` → *Sẵn sàng* (bấm rồi thì *Bỏ sẵn sàng*, không đổi được vé).
+- Màn phòng chờ: bên trái là mình; bên phải `idle` → *Bấm Tìm trận để ghép đối thủ*, `searching` → *Đang tìm đối thủ…* kèm thời gian đã tìm; ghép được thì hiện tên đối thủ và tự chuyển về phòng chờ nếu đang ở màn khác.
+- Không có chủ phòng, không kick.
+- **Tách đôi** — khi phòng đã có hai người mà một người rời (`room.leave`, mất kết nối quá 30 giây, thoát trận) hoặc `ready_check` quá 60 giây: người rời nhận `room.closed` như thường; người **ở lại** (quá hạn: cả hai) **về phòng *Đấu* của mình ở `idle`**, giữ khoảng cược và vé đã chọn, nhận `room.notice {"reason"}` (`opponent_left` / `ready_timeout`) rồi `room.state`. FE hiện thông báo trong phòng (*Đối thủ đã rời phòng.* / *Quá 60 giây mà hai bạn chưa cùng sẵn sàng.*) và người chơi bấm *Tìm trận* lại khi muốn — không tự tìm lại (tránh ghép mãi với người treo máy).
+- Hạn 60 giây áp dụng lại **mỗi lần** phòng về `ready_check` (lần đầu ghép được và sau mỗi trận).
 
 ### Phòng tự tạo (*Tạo phòng*, mời bạn)
 
@@ -74,18 +82,18 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 - `room.ready {"ready": true | false}`: bật / tắt sẵn sàng của mình khi phòng ở `ready_check` hoặc `countdown`.
 - Cả hai sẵn sàng → `countdown` 3 giây. Trong lúc đếm ngược, một người bỏ sẵn sàng / rời phòng / bị kick → hủy đếm ngược (về `ready_check` hoặc theo quy tắc rời phòng).
 - Hết đếm ngược → trận bắt đầu: **người cầm X (đi trước) được chọn ngẫu nhiên**; phòng chuyển `playing`; cả hai nhận `match.started` (toàn bộ trạng thái trận) và chuyển sang màn chơi `/games/caro/play/<match_uuid>`.
-- Trận kết thúc → phòng về `ready_check`, **cả hai ghế về chưa sẵn sàng** (phòng tự ghép: hạn 60 giây tính từ lúc trận kết thúc). Màn chơi hiện hộp kết quả, bấm *Về phòng chờ* để quay lại (xem [diễn biến trận đấu](0005-caro-gameplay.md#kết-thúc)).
+- Trận kết thúc → phòng về `ready_check`, **cả hai ghế về chưa sẵn sàng** (phòng tự ghép: hạn 60 giây tính từ lúc trận kết thúc; điểm xếp hạng trên ghế cập nhật theo kết quả trận — [0010](0010-caro-ranking.md#hiển-thị-trong-caro)). Hai người ở lại đánh tiếp với **mức cược đã chốt**; muốn đổi cược thì rời phòng (phòng tách đôi, người rời ra sảnh). Màn chơi hiện hộp kết quả, bấm *Về phòng chờ* để quay lại (xem [diễn biến trận đấu](0005-caro-gameplay.md#kết-thúc)).
 - Thao tác phòng khi đang trong trận (`room.leave`, `room.kick`, `room.ready`) → `ROOM_IN_MATCH`; muốn rời thì dùng **Thoát trận** (`match.leave`).
 
 ### Rời phòng, mất kết nối
 
-- `room.leave`: rời phòng (áp dụng quy tắc rời của từng loại phòng ở trên). Người rời nhận `room.closed` lý do `left`.
-- **Đóng hết tab / mất mạng / chuyển sang ứng dụng khác** khi đang ở phòng chờ (chưa vào trận): ghế chuyển `online = false`, người còn lại thấy *mất kết nối*. Quay lại trong **30 giây** (`game.room_disconnect_grace`) → giữ nguyên phòng; quá 30 giây → tự rời phòng như `room.leave`.
+- `room.leave`: rời phòng (áp dụng quy tắc rời của từng loại phòng ở trên). Người rời nhận `room.closed` lý do `left` và về sảnh — kể cả khi đang ở phòng *Đấu* một mình.
+- **Đóng hết tab / mất mạng / chuyển sang ứng dụng khác** khi đang ở phòng chờ (chưa vào trận): ghế chuyển `online = false`, người còn lại thấy *mất kết nối*. Quay lại trong **30 giây** (`game.room_disconnect_grace`) → giữ nguyên phòng; quá 30 giây → tự rời phòng như `room.leave` (lý do `disconnected`; phòng tự ghép hai người thì tách đôi).
 - Mất kết nối **trong trận**: theo quy tắc của trận (đồng hồ lượt vẫn chạy). Trận kết thúc mà vẫn chưa quay lại → bắt đầu tính 30 giây từ lúc kết thúc.
 
 ### Trong lúc chờ (chưa vào trận)
 
-- Dùng được các màn khác của Caro (sảnh, lịch sử…). Rail / top bar có **lối tắt trạng thái phòng**: phòng tự ghép đang tìm → *Đang tìm · m:ss*; phòng tự tạo đang chờ → *Đang chờ đối thủ*; đã đủ người → *Phòng chờ · 2/2*. Bấm vào → về phòng chờ.
+- Dùng được các màn khác của Caro (sảnh, lịch sử…). Rail / top bar có **lối tắt trạng thái phòng**: phòng tự ghép chưa tìm → *Phòng chờ · chưa tìm*; đang tìm → *Đang tìm · m:ss*; phòng tự tạo đang chờ → *Đang chờ đối thủ*; đã đủ người → *Phòng chờ · 2/2*. Bấm vào → về phòng chờ.
 - Ghép được đối thủ / đối thủ vào phòng → FE tự chuyển về phòng chờ.
 
 ### Từ lúc vào trận
@@ -99,9 +107,13 @@ sequenceDiagram
   actor A as Người chơi A
   participant S as plexo-caro-game-service
   actor B as Người chơi B
-  Note over A,B: Phòng tự ghép
+  Note over A,B: Phòng tự ghép (Đấu)
+  A->>S: room.open {stake_min: 0, stake_max: 0, ticket: null}
+  S-->>A: room.state {kind: matched, status: idle}
   A->>S: room.find
-  S-->>A: room.state {kind: matched, status: searching}
+  S-->>A: room.state {status: searching}
+  B->>S: room.open
+  S-->>B: room.state {status: idle}
   B->>S: room.find
   S-->>A: room.state {status: ready_check, ready_deadline}
   S-->>B: room.state {status: ready_check, ready_deadline}
@@ -117,7 +129,8 @@ sequenceDiagram
   S-->>B: match.ended + room.state {status: ready_check}
   B->>S: room.leave
   S-->>B: room.closed {reason: left}
-  S-->>A: room.closed {reason: opponent_left}
+  S-->>A: room.notice {reason: opponent_left}
+  S-->>A: room.state {status: idle} (phòng Đấu của A, giữ cược / vé)
 ```
 
 ```mermaid
@@ -143,19 +156,22 @@ sequenceDiagram
 | Client → Server | Payload | Kết quả |
 |---|---|---|
 | `bot.start` | `{"level": "normal"}` | `match.started` |
-| `room.find` | — | `room.state` (`searching` hoặc `ready_check`) |
+| `room.open` | `{"stake_min", "stake_max", "ticket"}` (tùy chọn) | `room.state` (`idle`) |
+| `room.find` | — (phòng *Đấu* của mình, `idle`) | `room.state` (`searching` hoặc `ready_check`) |
+| `room.cancel` | — (phòng *Đấu* đang `searching`) | `room.state` (`idle`) |
 | `room.create` | — | `room.state` (`waiting`) |
 | `room.join` | `{"code"}` | `room.state` (`ready_check`) cho cả hai |
 | `room.ready` | `{"ready"}` | `room.state` cho cả hai (+ `match.started` khi hết đếm ngược) |
 | `room.kick` | — | `room.closed` cho người bị kick, `room.state` cho chủ phòng |
-| `room.leave` | — | `room.closed` cho người rời; người còn lại `room.closed` (phòng giải tán / hủy) hoặc `room.state` |
+| `room.leave` | — | `room.closed` cho người rời; người còn lại: phòng tự ghép → `room.notice` + `room.state` (`idle`), phòng tự tạo → `room.closed` (chủ phòng rời) hoặc `room.state` |
 | `room.sync` | — | `room.state` hoặc `room.closed {reason: none}` nếu không ở phòng nào |
 
 | Server → Client | Payload |
 |---|---|
 | `session.ready` | `{"active_match_uuid", "room", "rules"}` (`room` như `room.state` hoặc `null`; `rules {board_size, win_length, turn_timeout_seconds, ready_timeout_seconds, room_disconnect_grace_seconds}`) |
 | `room.state` | `room_uuid, kind (matched / custom), code (custom), host_user_uuid (custom), status, seats [{user_uuid, display_name, ready, online, offline_since}] (mình luôn ở ghế đầu; `offline_since` null khi online), searching_since, ready_deadline, countdown_ends_at, match_uuid, last_match {match_uuid, result, you}` |
-| `room.closed` | `{"room_uuid", "reason"}` — `left`, `opponent_left`, `host_left`, `kicked`, `ready_timeout`, `disconnected`, `none` |
+| `room.closed` | `{"room_uuid", "reason"}` — `left`, `host_left`, `kicked`, `disconnected`, `none` |
+| `room.notice` | `{"reason"}` — phòng tự ghép vừa tách đôi, mình về `idle`: `opponent_left`, `ready_timeout` (gửi ngay trước `room.state`) |
 | `match.started` | Trạng thái trận — xem [diễn biến trận đấu](0005-caro-gameplay.md#5-message) |
 | `error` | `{"code", "message"}` |
 
@@ -164,7 +180,7 @@ sequenceDiagram
 | Mã | Khi nào |
 |---|---|
 | `PLAYER_ALREADY_IN_MATCH` | Đang có trận dở mà bắt đầu trận khác |
-| `PLAYER_IN_ROOM` | Đang ở phòng chờ mà tìm trận / tạo / vào phòng khác / chơi với máy |
+| `PLAYER_IN_ROOM` | Đang ở phòng chờ mà mở phòng *Đấu* / tạo / vào phòng khác / chơi với máy |
 | `BOT_UNKNOWN_LEVEL` | Mức máy không tồn tại |
 | `ROOM_NOT_FOUND` | Mã sai hoặc phòng đã bị hủy; thao tác phòng khi không ở phòng nào |
 | `ROOM_SELF_JOIN` | Vào phòng của chính mình |
@@ -173,6 +189,7 @@ sequenceDiagram
 | `ROOM_NOT_HOST` | Kick khi không phải chủ phòng (hoặc phòng tự ghép) |
 | `ROOM_NO_OPPONENT` | Kick / sẵn sàng khi chưa có đối thủ |
 | `ROOM_IN_MATCH` | Rời / kick / đổi sẵn sàng khi phòng đang trong trận |
+| `ROOM_INVALID_STATE` | `room.find` khi không ở phòng *Đấu* `idle`; `room.cancel` khi phòng không `searching` |
 | `BAD_REQUEST` | Message / payload sai định dạng, `type` không tồn tại |
 | `AUTH_UNAUTHENTICATED` | Phiên hết hạn (kết nối bị đóng mã `4401`) |
 
@@ -189,3 +206,4 @@ sequenceDiagram
 - Phase 2 (M3, 2026-12-18): `session.ready` thêm `rules` (luật chơi / thời lượng từ cấu hình server), ghế trong `room.state` thêm `offline_since` — FE không còn hard code thời lượng.
 - Phase 2 (M4, 2026-12-18): phòng chờ có **mức cược** — `room.find` gửi khoảng cược, `room.create` / `room.stake` mức cược phòng tự tạo, `rules.stake_levels`, `room.state` thêm `stake`, `stake_min`, `stake_max` ([0009](0009-caro-betting.md)).
 - Phase 2 (2026-12-21, sau test dev): message server → client thêm `sent_at`; FE tính thời gian theo giờ server (máy chạy nhanh 2 phút từng thấy đồng hồ lượt 0:00 ngay khi tới lượt, đếm ngược 3 giây chỉ hiện 1 giây).
+- Phase 2 (2026-12-22, sau test dev): phòng *Đấu* — nút *Tìm trận* ở sảnh thành *Đấu*, vào phòng `idle` một mình chọn cược / vé, *Tìm trận* / *Hủy* trong phòng (`room.open`, `room.find` không payload, `room.cancel`); phòng hai người khi một người rời / quá hạn sẵn sàng thì **tách đôi** — người ở lại về `idle` (`room.notice`) thay vì giải tán (bỏ lý do `opponent_left` / `ready_timeout` của `room.closed`); điểm trên ghế cập nhật sau trận.

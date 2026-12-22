@@ -27,6 +27,7 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 ### Thống kê cá nhân
 
 - Trả kèm `GET /me` và hiện ở sảnh: tổng số trận, thắng, thua, hòa — tính **mọi chế độ** (cả trận với máy), chỉ trận đã kết thúc.
+- Thẻ *Thống kê của bạn* ở sảnh: hàng trên *Số trận* và *Tỉ lệ thắng* (= thắng / tổng số trận, làm tròn tới số nguyên %; chưa có trận: *—*), hàng dưới *Thắng / Thua / Hòa*. Tỉ lệ thắng tính ở FE từ các số trên.
 
 ### Thống kê tổng quan (chưa có giao diện)
 
@@ -58,3 +59,4 @@ Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng 
 - Phase 2 (M3, 2026-12-17): nhãn kết quả *Chiến thắng / Thất bại / Thất bại (thoát trận) / Hòa*; thống kê tổng quan đếm phòng đang tìm đối thủ thay cho hàng chờ.
 - Phase 2 (M4, 2026-12-18): lịch sử / chi tiết trận thêm `stake`, `room_kind`; số PXC được / mất dưới nhãn kết quả ([0009](0009-caro-betting.md)).
 - Phase 2 (sau test dev, 2026-12-22): API thống kê cho cả quản trị (`X-Admin-Key`) — [Phase 2 Checkpoint 2](../../.claude/Task%20phases/Phase%202%20-%20Checkpoint%202.md).
+- Phase 2 (sau test dev, 2026-12-22): thẻ thống kê ở sảnh thêm *Tỉ lệ thắng*, bố cục số trận + tỉ lệ thắng / thắng – thua – hòa.

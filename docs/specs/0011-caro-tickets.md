@@ -1,12 +1,12 @@
 # Caro: vé điểm
 
-**Vé điểm** là item đầu tiên của Caro. Mỗi vé thay đổi số điểm xếp hạng được / mất của **một trận xếp hạng**: giảm số điểm bị trừ khi thua, hoặc cộng thêm điểm khi thắng. Người chơi nhận vé qua giftcode và chọn vé khi *Tìm trận*. Điểm xếp hạng: [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md); giftcode: [Giftcode](0008-giftcode.md).
+**Vé điểm** là item đầu tiên của Caro. Mỗi vé thay đổi số điểm xếp hạng được / mất của **một trận xếp hạng**: giảm số điểm bị trừ khi thua, hoặc cộng thêm điểm khi thắng. Người chơi nhận vé qua giftcode và chọn vé trong phòng *Đấu*. Điểm xếp hạng: [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md); giftcode: [Giftcode](0008-giftcode.md).
 
 | | |
 |---|---|
 | Repo | `plexo-caro-game-service` (kho vé, chọn vé trong phòng chờ, áp vé khi tính điểm, handler giftcode `caro.ticket` — API nội bộ), `plexo-gift-service` (khai báo handler), `plexo-caro-game-ui` (xem / chọn vé, hiển thị) |
 | Chi tiết kỹ thuật | [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-gift-service`](../repositories/plexo-gift-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
-| Giao diện | Prototype: [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html) (thẻ *Vé điểm*, chọn vé ở hộp thoại *Tìm trận*) · [Phòng chờ](../prototypes/0004-caro-matchmaking/room.html) (thanh vé, đổi vé, hết vé) · [Màn chơi](../prototypes/0005-caro-gameplay/play.html) (phần vé ở hộp kết quả) |
+| Giao diện | Prototype: [Sảnh](../prototypes/0004-caro-matchmaking/lobby.html) (thẻ *Vé điểm*) · [Phòng chờ](../prototypes/0004-caro-matchmaking/room.html) (thanh vé, chọn / đổi vé, hết vé) · [Màn chơi](../prototypes/0005-caro-gameplay/play.html) (phần vé ở hộp kết quả) |
 | Điều kiện | Đã đăng nhập ([Tài khoản và phiên](0001-account-and-session.md)) |
 
 ## 1. Thuật ngữ
@@ -36,13 +36,14 @@ Caro chưa có item nào khác nên kho vé là bảng riêng cho vé điểm; m
 
 ### Chọn vé
 
-- Chỉ ở **phòng tự ghép** (*Tìm trận*). Phòng tự tạo và chơi với máy không có điểm xếp hạng nên không có vé.
-- `room.find {…, "ticket": "<kind>"}` — tùy chọn; không gửi / `null` = không dùng vé. Loại vé sai → `TICKET_INVALID`; kho không còn vé loại đó → `TICKET_NOT_AVAILABLE`, không tạo phòng.
-- `room.ticket {"ticket": "<kind>" | null}`: đổi / bỏ vé trong phòng tự ghép, **khi mình chưa sẵn sàng** (`ROOM_SELF_READY`); phòng tự tạo → `TICKET_NOT_ALLOWED`. Chọn vé đã hết → `TICKET_NOT_AVAILABLE`. Đổi vé **không** làm đối thủ về chưa sẵn sàng.
+- Chỉ ở **phòng tự ghép** (*Đấu*, luồng phòng: [0004](0004-caro-matchmaking.md#phòng-tự-ghép-đấu)). Phòng tự tạo và chơi với máy không có điểm xếp hạng nên không có vé.
+- `room.open {…, "ticket": "<kind>"}` (bấm *Đấu*) — vé ban đầu, tùy chọn; không gửi / `null` = không dùng vé. Loại vé sai → `TICKET_INVALID`; kho không còn vé loại đó → `TICKET_NOT_AVAILABLE`, không tạo phòng.
+- `room.find` (*Tìm trận*) kiểm tra lại kho với vé đang chọn: hết → `TICKET_NOT_AVAILABLE`, phòng vẫn `idle`.
+- `room.ticket {"ticket": "<kind>" | null}`: đổi / bỏ vé trong phòng tự ghép ở mọi trạng thái (chưa tìm, đang tìm, đã ghép) **khi mình chưa sẵn sàng** (`ROOM_SELF_READY`) — khác với cược, vé không bị khóa khi tìm trận; phòng tự tạo → `TICKET_NOT_ALLOWED`. Chọn vé đã hết → `TICKET_NOT_AVAILABLE`. Đổi vé **không** làm đối thủ về chưa sẵn sàng.
 - Vé đã chọn **chỉ mình thấy** (đối thủ không biết mình dùng vé gì).
 - **Sau trận về phòng chờ vẫn giữ vé đã chọn.** Mỗi lần bấm sẵn sàng (`room.ready {"ready": true}`) đều kiểm tra kho: không còn vé loại đã chọn → `TICKET_NOT_AVAILABLE`, không đổi trạng thái; người chơi đổi vé khác hoặc bỏ vé rồi sẵn sàng lại.
 - Lúc nghỉ giữa mùa vẫn chọn được vé, nhưng trận không tính điểm nên vé không có tác dụng và không bị trừ (FE ghi chú *Đang nghỉ giữa mùa: vé không có tác dụng và không bị trừ*).
-- FE nhớ vé đã chọn lần trước ở hộp thoại *Tìm trận* (trên trình duyệt, như mức cược); loại đã hết thì về *Không dùng vé*.
+- FE nhớ vé đã chọn lần trước (trên trình duyệt, như mức cược; cập nhật mỗi lần đổi) và gửi trong `room.open`; loại đã hết thì gửi *Không dùng vé*. Phòng tách đôi (người ở lại về `idle`) vẫn giữ vé đã chọn.
 
 ### Áp vé khi tính điểm
 
@@ -77,9 +78,8 @@ Vé đi vào bước **điều chỉnh** của [công thức điểm](0010-caro-
 
 ### Hiển thị
 
-- **Sảnh**: thẻ *Vé điểm* — số vé từng loại (*−50% ×2*, *−100% ×1*, …; loại 0 vé mờ), ghi chú *Chọn vé khi Tìm trận. Vé chỉ bị dùng khi có tác dụng.*; chưa có vé: *Bạn chưa có vé điểm. Nhận vé qua giftcode ở ứng dụng Plexo (menu tài khoản → Nhập giftcode).*
-- **Hộp thoại *Tìm trận***: mục *Vé điểm* dưới mức cược — *Không dùng vé* + 4 loại kèm số còn (loại 0 vé bị vô hiệu), mô tả tác dụng của vé đang chọn.
-- **Phòng chờ tự ghép**: thanh vé dưới thanh mức cược — *Vé Giảm trừ 100% · còn 1* + tác dụng + *Chỉ bạn thấy vé này*, nút *Đổi vé* / *Chọn vé* (vô hiệu khi đã sẵn sàng) mở hộp thoại chọn vé; vé đã chọn hết số lượng: thanh viền đỏ *còn 0*, bấm sẵn sàng → *Bạn đã hết vé Giảm trừ 100%. Chọn vé khác hoặc không dùng vé để sẵn sàng.*
+- **Sảnh**: thẻ *Vé điểm* luôn hiện đủ 4 loại kèm số vé (*−50% ×2*, *−100% ×1*, …; loại 0 vé mờ, kể cả khi chưa có vé nào), ghi chú *Chọn vé trong phòng Đấu. Vé chỉ bị dùng khi có tác dụng.* Không có dòng hướng dẫn nhận vé.
+- **Phòng chờ tự ghép**: thanh vé dưới thanh mức cược — *Vé Giảm trừ 100% · còn 1* + tác dụng + *Chỉ bạn thấy vé này* (chưa chọn: *Không dùng vé*), nút *Đổi vé* / *Chọn vé* (vô hiệu khi đã sẵn sàng) mở hộp thoại chọn vé — *Không dùng vé* + 4 loại kèm số còn (loại 0 vé bị vô hiệu), mô tả tác dụng của vé đang chọn; vé đã chọn hết số lượng: thanh viền đỏ *còn 0*, bấm sẵn sàng → *Bạn đã hết vé Giảm trừ 100%. Chọn vé khác hoặc không dùng vé để sẵn sàng.*
 - **Hộp kết quả** (theo phía mình): thêm dòng *Vé Giảm trừ 100% +24* / *Vé Cộng thêm 50% +11* trong các phần điểm. **Xem lại trận**: số điểm sau trận kèm vé đã dùng.
 - Số vé ở sảnh cập nhật sau trận (cùng lúc với thẻ mùa).
 
@@ -93,8 +93,8 @@ sequenceDiagram
   U->>G: Nhập giftcode (phần quà caro.ticket {"minus_100": 2})
   G->>S: Trao phần quà (lượt nhập, phần quà, User, payload) — API nội bộ
   S-->>G: OK (kho: minus_100 = 2)
-  U->>S: room.find {stake_min: 0, stake_max: 0, ticket: "minus_100"}
-  Note over S: Kiểm tra kho còn vé → tạo phòng, ghế giữ vé đã chọn
+  U->>S: room.open {stake_min: 0, stake_max: 0, ticket: "minus_100"}
+  Note over S: Kiểm tra kho còn vé → tạo phòng idle, ghế giữ vé đã chọn; U bấm Tìm trận (room.find, kiểm tra lại), ghép được
   S-->>U: room.state {ticket: "minus_100", ...}
   U->>S: room.ready {ready: true}
   Note over S: Kiểm tra lại kho; ... trận diễn ra, U thua
@@ -112,8 +112,8 @@ sequenceDiagram
 
 | Client → Server | Payload | Kết quả |
 |---|---|---|
-| `room.find` | thêm `"ticket"` (`"<kind>"` \| `null`, tùy chọn) | `room.state` |
-| `room.ticket` | `{"ticket": "<kind>" \| null}` — phòng tự ghép, mình chưa sẵn sàng | `room.state` cho mình |
+| `room.open` | thêm `"ticket"` (`"<kind>"` \| `null`, tùy chọn) | `room.state` |
+| `room.ticket` | `{"ticket": "<kind>" \| null}` — phòng tự ghép (mọi trạng thái), mình chưa sẵn sàng | `room.state` cho mình |
 
 | Server → Client | Trường thêm |
 |---|---|
@@ -127,7 +127,7 @@ REST lịch sử / chi tiết trận ([0006](0006-caro-history-and-stats.md)): `
 | Mã | Khi nào |
 |---|---|
 | `TICKET_INVALID` | Loại vé không tồn tại |
-| `TICKET_NOT_AVAILABLE` | Kho không còn vé loại đã chọn (tìm trận, đổi vé, bấm sẵn sàng) |
+| `TICKET_NOT_AVAILABLE` | Kho không còn vé loại đã chọn (mở phòng *Đấu*, tìm trận, đổi vé, bấm sẵn sàng) |
 | `TICKET_NOT_ALLOWED` | Chọn vé ở phòng tự tạo |
 | `ROOM_SELF_READY` | Đổi vé khi mình đã sẵn sàng |
 
@@ -141,3 +141,4 @@ REST lịch sử / chi tiết trận ([0006](0006-caro-history-and-stats.md)): `
 
 - Phase 2 (M6, 2026-12-20): chốt luật vé — 4 loại (−50%, −100%, +50%, +100%), chọn trước khi tìm trận, 1 vé / trận, chỉ trừ khi có tác dụng, không hết hạn, giữ vé đã chọn sau trận và kiểm tra lại khi sẵn sàng.
 - Phase 2 (M6, 2026-12-20): triển khai — kho vé đọc qua `GET /tickets` (không gắn vào `GET /me` / `room.state`); handler `caro.ticket` qua API nội bộ caro (cổng 8080, `/caro-game/internal`); gift-service giới hạn 1–100 mỗi loại trong schema; prototype đã chốt.
+- Phase 2 (2026-12-22, sau test dev): chọn vé trong phòng *Đấu* (vé ban đầu gửi trong `room.open`, đổi bằng `room.ticket` ở mọi trạng thái tới khi sẵn sàng) thay cho hộp thoại *Tìm trận*; thẻ *Vé điểm* ở sảnh luôn hiện đủ 4 loại, bỏ dòng hướng dẫn nhận vé.

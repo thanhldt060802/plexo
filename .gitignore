@@ -23,5 +23,5 @@ scripts/.secrets
 # Cấu hình Claude Code riêng từng máy
 .claude/settings.local.json
 
-# Tài khoản / dữ liệu test local của Claude (chứa mật khẩu test, không commit)
-.claude/test-accounts.local.md
+# Ghi chú môi trường test (tài khoản, dữ liệu, key local / dev — chứa mật khẩu / key, không commit)
+.claude/test-env.local.md

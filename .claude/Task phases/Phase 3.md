@@ -1,0 +1,109 @@
+# PHASE 3 — Trả nợ kỹ thuật, vận hành và tài liệu
+
+> Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
+> Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
+
+Trạng thái: **đã chốt phạm vi** (2026-12-22), chưa bắt đầu.
+
+---
+
+## 0. Mục tiêu
+
+Trả nợ tích lũy qua Phase 1–2 trước khi làm ứng dụng mới (game Cờ tỷ phú — sau Phase 3):
+
+1. **Nợ kỹ thuật** — các lỗi / thiếu sót đã biết của Caro.
+2. **Nợ vận hành** — hệ thống tự báo khi có sự cố, không tự đầy ổ đĩa, dữ liệu sao lưu được và khôi phục được.
+3. **Nợ tài liệu và quy trình** — phát hành, vận hành nghiệp vụ, kiểm thử lặp lại được, quy trình phase chặt hơn.
+4. **Thao tác stack bằng một lệnh** — chạy / tắt / gỡ môi trường (thêm theo yêu cầu người dùng).
+
+**Không thêm yêu cầu / tính năng mới.** Hành vi người dùng thấy chỉ đổi ở chỗ sửa lỗi (mục 2.1); spec chỉ sửa khi mục đó đụng tới contract (ghi rõ ở mốc).
+
+---
+
+## 1. Definition of Done
+
+Phase hoàn thành khi **mọi dòng dưới đây đạt**, kiểm chứng trong `Phase 3 - Kiểm thử.md`:
+
+| # | Tiêu chí | Cách kiểm chứng |
+|---|---|---|
+| D1 | 18 mục ở mục 2 đã làm xong; 17 mục lấy từ Backlog đã xóa khỏi `Backlog.md` | Đối chiếu Backlog |
+| D2 | Trận lưu Postgres lỗi được thử lại định kỳ, không cần khởi động lại service | Làm Postgres dev / local không ghi được rồi phục hồi → trận vào lịch sử |
+| D3 | Khóa trận trong bộ nhớ được dọn sau khi trận kết thúc | Unit test + số khóa không tăng sau N trận |
+| D4 | Tải lại trang khi đối thủ offline thấy đúng thông báo; tải lại trang không làm đối thủ thấy chớp *mất kết nối* | Test hai trình duyệt trên dev |
+| D5 | Đối thủ đầu hàng trước khi trang `/play` đồng bộ xong → vẫn thấy kết quả trận đúng | Test trên dev |
+| D6 | Lỗi gửi Telegram không làm job CI báo đỏ | Workflow của 5 repo source code |
+| D7 | Log file BE và log container có giới hạn dung lượng | Cấu hình trong compose / service; kiểm tra trên dev |
+| D8 | Service chết / lỗi 5xx tăng / ổ đĩa đầy → có cảnh báo Telegram | Tắt thử một service dev → nhận cảnh báo |
+| D9 | Sao lưu tự động hằng ngày ra ngoài server; **khôi phục thử thành công** lên một stack trống | Bằng chứng khôi phục trong tài liệu kiểm thử |
+| D10 | Có quy trình đổi secret; đã đổi thử một secret trên dev không gián đoạn ngoài dự kiến | `deployment.md` + test dev |
+| D11 | Dựng lại được dev sạch kèm dữ liệu mẫu bằng lệnh có tài liệu | Chạy theo tài liệu (thời điểm do người dùng chọn) |
+| D12 | Có quy trình phát hành nhiều repo (checklist, changelog, bộ version, thứ tự deploy, quy tắc migration) | `deployment.md` / tài liệu mới |
+| D13 | Có tài liệu vận hành nghiệp vụ, mỗi thao tác đã chạy thử trên dev | Tài liệu mới trong `docs/` |
+| D14 | Bộ kiểm thử hồi quy có commit, chạy lại được toàn bộ ca tự động của Phase 2 trên dev | Kết quả chạy trong tài liệu kiểm thử |
+| D15 | Mẫu `Phase <n>.md`, bước đối chiếu spec – yêu cầu gốc, mục lục quyết định, bảng thuật ngữ đã có và được dùng | `CLAUDE.md` mục 4, file mới |
+| D16 | Một lệnh để chạy / tắt / gỡ một stack (`start-stack.sh`, `stop-stack.sh`, `down-stack.sh`); gỡ stack **không mất dữ liệu** | Chạy cả ba trên local (từ đầu) và dev; `deployment.md`, `development.md` |
+| D17 | Build / lint / test sạch ở mọi repo đổi; mọi thay đổi đã lên dev | CI |
+
+---
+
+## 2. Phạm vi
+
+Chi tiết lý do của từng mục: [Backlog](Backlog.md).
+
+### 2.1. Nợ kỹ thuật (`plexo-caro-game-service`, `plexo-caro-game-ui`)
+
+1. Job thử lại định kỳ khi lưu trận vào Postgres lỗi.
+2. Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc.
+3. `match.state` mang trạng thái kết nối của đối thủ — **đổi contract WebSocket**, sửa [spec 0005](../../docs/specs/0005-caro-gameplay.md) và duyệt trước khi code.
+4. Màn chơi hiện kết quả đúng khi trận kết thúc trước lúc trang `/play` kịp đồng bộ — có thể kèm `match.sync` trả trận vừa kết thúc (đổi contract → như mục 3).
+
+### 2.2. Nợ vận hành
+
+5. Bước gửi Telegram trong workflow: `continue-on-error` + retry (5 repo source code).
+6. Xoay vòng log: file log BE (`/app/tmp`) và log container Docker.
+7. Giám sát và cảnh báo về Telegram: uptime, lỗi 5xx, ổ đĩa / RAM.
+8. Sao lưu định kỳ và thử khôi phục.
+9. Quy trình đổi secret định kỳ / khi lộ.
+10. Thêm swap cho server — người dùng làm, Claude soạn hướng dẫn.
+11. Dựng lại dev sạch kèm dữ liệu mẫu (seed). Phần xóa tài khoản test tên rỗng **không làm** (cần API xóa User — mục 4).
+18. *(Thêm 2026-12-22, người dùng yêu cầu)* Script thao tác stack bằng một lệnh, cùng cấp `scripts/setup-stack.sh`, nhận `<env>` như `setup-stack.sh`:
+    - `start-stack.sh` — chạy stack: `infrastructure` → `infrastructure/postgres/setup.sh`, `infrastructure/redis/setup.sh` → `service` → `ui` (đúng các bước *Tiếp theo* mà `setup-stack.sh` đang in).
+    - `stop-stack.sh` — tắt stack: `ui` → `service` → `infrastructure` (dừng container, giữ nguyên).
+    - `down-stack.sh` — gỡ stack: `ui` → `service` → `infrastructure` (`docker compose down`, kèm `--profile server` ở dev / prod).
+    - Cần chốt khi làm: gỡ stack **chỉ gỡ container / network, không xóa dữ liệu** (`infrastructure/*/data`, file lưu secret) — xóa dữ liệu vẫn theo cách reset trong `deployment.md`; `start-stack.sh` có `pull` image không (dev / prod); ở **local** service / UI chạy bằng `go run` / `pnpm dev` nên script chỉ thao tác `infrastructure`; có hỏi xác nhận khi `down` ở prod không.
+
+### 2.3. Nợ tài liệu và quy trình
+
+12. Quy trình phát hành nhiều repo.
+13. Tài liệu vận hành nghiệp vụ (thao tác quản trị qua API, xử lý sự cố thường gặp).
+14. Bộ kiểm thử hồi quy có commit (không chứa secret).
+15. Mẫu `Phase <n>.md` có Definition of Done từ đầu (file này là bản đầu tiên theo mẫu).
+16. Đối chiếu spec với yêu cầu gốc khi duyệt mốc; mục lục quyết định.
+17. Bảng thuật ngữ vi / en.
+
+---
+
+## 3. Thứ tự triển khai & checkpoint
+
+Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpoint** trình phương án trước khi làm (`CLAUDE.md` mục 4). Không deploy prod (chưa có stack prod); việc vận hành làm và kiểm trên **dev**, tài liệu viết cho cả hai môi trường.
+
+| Mốc | Nội dung | Mục | Cần chốt trước |
+|---|---|---|---|
+| M1 | Quy trình và tài liệu nền | 15, 16, 17 | — (duyệt bằng tài liệu) |
+| M2 | Bộ kiểm thử hồi quy — làm sớm để các mốc sau chạy hồi quy | 14 | **Checkpoint**: đặt ở đâu (repo `plexo` / repo mới — repo mới theo `CLAUDE.md` mục 3), công cụ, cách đọc key |
+| M3 | Nợ kỹ thuật Caro | 1, 2, 3, 4 | Sửa spec 0005 cho mục 3, 4 |
+| M4 | CI, log và script stack | 5, 6, 10, 18 | Các điểm cần chốt ở mục 18 (hỏi khi làm) |
+| M5 | Giám sát và cảnh báo | 7 | **Checkpoint**: công cụ (nhẹ, hợp homelab), thành phần hạ tầng mới |
+| M6 | Dữ liệu: sao lưu, đổi secret, dựng lại dev | 8, 9, 11 | **Checkpoint**: nơi lưu bản sao lưu ngoài server, lịch, số bản giữ |
+| M7 | Phát hành và vận hành nghiệp vụ | 12, 13 | — (duyệt bằng tài liệu) |
+| — | Kiểm thử trên dev (`Phase 3 - Kiểm thử.md`) → `Phase 3 - Tổng kết.md` | — | — |
+
+---
+
+## 4. Ngoài phạm vi Phase 3
+
+Vẫn nằm trong [Backlog](Backlog.md):
+
+- **Yêu cầu / tính năng mới** (cần chốt nghiệp vụ): đổi / quên mật khẩu, xóa tài khoản; giới hạn đăng nhập sai; chính sách quyền riêng tư, điều khoản; quản trị xem bảng xếp hạng / chi tiết trận; phân quyền, quản lý API key. Các mục này phải xong **trước khi lên prod**.
+- **Cải tiến kiến trúc lớn**, chưa cần ở quy mô hiện tại: nhiều instance `plexo-caro-game-service`; sự kiện `user.registered` qua message queue.
+- Game Cờ tỷ phú (sau Phase 3); deploy prod (sau Cờ tỷ phú).

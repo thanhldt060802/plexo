@@ -11,6 +11,7 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | Việc | Lý do / ghi chú |
 |---|---|
 | Bước gửi Telegram trong workflow: `continue-on-error: true` + `curl --retry 3 --retry-all-errors` | Runner `homelab-server-01` thỉnh thoảng lỗi `curl (35)` khi gọi Telegram (mạng ISP), làm job báo đỏ dù build / deploy đã xong — phải re-run tay. Áp dụng cho workflow của 5 repo source code. |
+| Dữ liệu test không dọn được trên dev | Kiểm thử Phase 2: 2 tài khoản `claude_blankname`, `claude_dn<số>` có tên hiển thị rỗng (tạo trước khi sửa lỗi #2, chưa có API đổi tên / xóa User — spec 0001 để ngoài phạm vi); mùa tiền tố `TEST` đã bắt đầu không xóa được (spec 0010), vẫn hiện trong danh sách mùa / trang *Xếp hạng*. Dọn khi có API tương ứng hoặc quyết định cho phép quản trị ẩn mùa test. |
 | Thêm swap (khoảng 2 GB) cho server | Server chưa có swap; thêm để tránh OOM khi chạy song song hai stack (dev + prod) và lúc deploy. |
 
 ## Kỹ thuật (tồn đọng từ Phase 1)

@@ -13,7 +13,7 @@ Tài liệu kiểm thử **toàn bộ hệ thống** (bù Phase 1 + Phase 2) tr�
 
 ## 2. Tổng hợp
 
-Lần chạy đầu (2026-12-22): 164 ✅ · 4 ❌ · 4 ⚠️ · 4 ⏭. Sau khi sửa 8 lỗi, test lại trên dev (mục 7) và chạy bổ sung 4 ca từng bỏ qua (mục 8):
+Lần chạy đầu (2026-12-22): 164 ✅ · 4 ❌ · 4 ⚠️ · 4 ⏭. Sau khi sửa 9 lỗi, test lại trên dev (mục 7, 9) và chạy bổ sung 4 ca từng bỏ qua (mục 8):
 
 | Nhóm | Spec | Số ca | ✅ | ❌ | ⚠️ | ⏭ |
 |---|---|---|---|---|---|---|
@@ -207,20 +207,20 @@ Lần chạy đầu (2026-12-22): 164 ✅ · 4 ❌ · 4 ⚠️ · 4 ⏭. Sau khi
 | J02 | Code trùng / payload sai / handler không có / trùng handler trong code | API | 4 trường hợp | `GIFT_CODE_TAKEN` / `GIFT_INVALID_PAYLOAD` / `GIFT_HANDLER_NOT_FOUND` / `GIFT_INVALID_PAYLOAD` | ✅ |  GIFT_CODE_TAKEN GIFT_INVALID_PAYLOAD GIFT_HANDLER_NOT_FOUND GIFT_INVALID_PAYLOAD |
 | J03 | Tạo hàng loạt | API | `quantity=3`, bỏ trống code | 3 code 12 ký tự, không có `0 O 1 I L` | ✅ | 3 code 12 ký tự, không ký tự dễ nhầm (tạo ở trạng thái tắt): BWWA2UGMCB9F 2W6TF8M9J4U4 64HPHUR9DVTT |
 | J04 | Nhập code (chữ thường, có `-`, khoảng trắng) | API | `POST /gift/v1/redemptions` | 200 `succeeded`, code + title; số dư tăng | ✅ | nhập " test-coin1250 " → {"status":"succeeded","code":"TESTCOIN1250","title":{"vi":"Quà test Claude","en":"Claude test gift"}}; số dư 500 |
-| J05 | Nhập lại | API | Nhập lần 2 | 409 `GIFT_CODE_ALREADY_REDEEMED` | ✅ | 409 GIFT_CODE_ALREADY_REDEEMED |
+| J05 | Nhập lại | API | Nhập lần 2 | 409 `GIFT_CODE_ALREADY_REDEEMED` | ✅ | 409 `GIFT_CODE_ALREADY_REDEEMED`. Test lại sau đổi *nhập một lần* (mục 9): lần 1 → 200, nhập lại → 409, số dư +1 một lần |
 | J06 | Code không có / code tắt | API | Hai trường hợp | Cùng 404 `GIFT_CODE_NOT_FOUND` | ✅ | tắt: GIFT_CODE_NOT_FOUND; không có: GIFT_CODE_NOT_FOUND |
 | J07 | Hết hạn | API | Code `expires_at` quá khứ (sửa qua PATCH) | 410 `GIFT_CODE_EXPIRED` | ✅ | PATCH expires_at quá khứ 200; nhập → 410 GIFT_CODE_EXPIRED |
 | J08 | Hết lượt | API | `max_redemptions=1`, người thứ hai nhập | 409 `GIFT_CODE_EXHAUSTED` | ✅ | t3 200, t2 409 GIFT_CODE_EXHAUSTED |
 | J09 | Chống dò | API | 11 lần nhập sai trong 10 phút | Lần 11 → 429 `GIFT_TOO_MANY_ATTEMPTS` | ✅ |  404 404 404 404 404 404 404 404 404 404 429 |
 | J10 | Nhiều phần quà (PXC + vé) | API | Code 2 phần `wallet.coin` + `caro.ticket` | Nhận cả PXC và vé | ✅ | nhập code 2 phần → 200; số dư t1 800; vé {"minus_50":2,"minus_100":1,"plus_50":1,"plus_100":2} |
-| J11 | Nhập đồng thời | API | 5 request song song cùng code | Chỉ một lượt nhập, quà trao 1 lần | ✅ | 5 request song song:       1 200       1 202       3 409 ; redeemed_count 1; số dư t2 550 (500+50 mong đợi 550) |
+| J11 | Nhập đồng thời | API | 5 request song song cùng code | Chỉ một lượt nhập, quà trao 1 lần; request tới lúc đang trao → thông báo đã phát quà, tới sau → 409 | ✅ | Lần đầu: 1×200, 1×202, 3×409, `redeemed_count` 1, số dư +50 một lần. Test lại sau đổi *nhập một lần* (mục 9): 1×200, 2×202 (tới lúc đang trao), 2×409; 1 lượt nhập, handler gọi 1 lần, số dư +2 |
 | J12 | Xem lượt nhập | API | `GET /codes/{uuid}/redemptions` | Có người nhập, trạng thái từng phần | ✅ | [{"status":"succeeded","parts":[{"status":"succeeded","attempts":1}]},{"status":"succeeded","parts":[{"status":"succeeded","attempts":1}]}] |
 | J13 | Sửa code | API | `PATCH title`; gửi `parts` | Sửa được trường cho phép; `parts` bị từ chối | ✅ | sửa title 200; gửi parts 422 VALIDATION_FAILED |
 | J14 | Gọi lại lượt nhập đã đủ quà / không tồn tại | API | `POST /redemptions/{uuid}/retry` | 409 `GIFT_REDEMPTION_NOT_RETRYABLE` / 404 | ✅ | 409 GIFT_REDEMPTION_NOT_RETRYABLE / 404 GIFT_REDEMPTION_NOT_FOUND |
 | J15 | Handler: xem không lộ `api_key` | API | `GET /handlers`, `/handlers/{uuid}` | Không có `api_key` | ✅ | list [false,false], chi tiết false |
 | J16 | API quản trị sai khóa / nhập code chưa đăng nhập | API | Hai trường hợp | 403 `AUTH_INVALID_ADMIN_KEY` / 401 | ✅ | khóa sai 403 AUTH_INVALID_ADMIN_KEY; chưa đăng nhập 401 |
 | J17 | UI nhập giftcode | UI | main-ui avatar → Nhập giftcode | `<CODE> - <title> đã được phát đến bạn!`, số dư header tự cập nhật; lỗi hiện câu dịch | ✅ | avatar → Nhập giftcode: sai → "Giftcode không tồn tại hoặc đã bị tắt."; "testui-1250" → "TESTUI1250 - Quà test giao diện đã được phát đến bạn!", header 0→300 |
-| J18 | Handler lỗi (trao dở / lỗi 4xx) | API | Handler TEST riêng (`test.claude_down` — host không tồn tại; `test.claude_reject` — API ví với khóa sai → 403) + 3 giftcode TEST, `claude_t3` nhập | Lượt nhập *đang xử lý* / *lỗi*, giữ lượt | ✅ | (a) chỉ phần quà lỗi tạm → 503 `GIFT_HANDLER_UNAVAILABLE`, hủy lượt nhập, trả lượt (count 0). (b) `wallet.coin` + lỗi tạm → 202 `processing` (cùng thông báo đã phát quà), giữ lượt; nhập lại chỉ gọi phần thiếu (lần gọi 1→2); sửa URL → tự gọi lại trong ≤ 1 phút, `succeeded` (lần 3); nhập lại → 409 `GIFT_CODE_ALREADY_REDEEMED`. (c) `wallet.coin` + 403 → lượt nhập `failed`, nhập lại không gọi handler; đổi khóa (response không có `api_key`) → quản trị retry → `succeeded`. Số dư 10→26 = 5+5+3+3, mỗi phần trao đúng một lần — **chạy bổ sung 2026-12-22 (mục 8)** |
+| J18 | Handler lỗi (trao dở / lỗi 4xx) | API | Handler TEST riêng (`test.claude_down` — host không tồn tại; `test.claude_reject` — API ví với khóa sai → 403) + 3 giftcode TEST, `claude_t3` nhập | Lượt nhập *đang xử lý* / *lỗi*, giữ lượt; nhập lại → 409 `GIFT_CODE_ALREADY_REDEEMED`, không gọi handler; phần thiếu do hệ thống tự gọi lại / quản trị gọi lại | ✅ | (a) chỉ phần quà lỗi tạm → 503 `GIFT_HANDLER_UNAVAILABLE`, hủy lượt nhập, trả lượt; nhập lại vẫn 503. (b) `wallet.coin` + lỗi tạm → 202 (thông báo đã phát quà), giữ lượt; nhập lại → 409, **không gọi handler** (lần gọi giữ [1, 1]); sửa URL → hệ thống tự gọi lại trong ≤ 2 phút → `succeeded`; nhập lại → 409. (c) `wallet.coin` + 403 → 202, lượt nhập `failed`; nhập lại → 409, không gọi; đổi khóa (response không có `api_key`) → quản trị retry → `succeeded`. Mỗi phần quà trao đúng một lần (số dư `claude_t3` 27 → 43). Lần chạy đầu (trước khi đổi) nhập lại còn gọi tiếp phần thiếu — lệch yêu cầu, lỗi #9 — **đã sửa, test lại trên dev đạt (mục 9)** |
 
 ### K. Cược (0009)
 
@@ -283,7 +283,7 @@ Lần chạy đầu (2026-12-22): 164 ✅ · 4 ❌ · 4 ⚠️ · 4 ⏭. Sau khi
 
 ## 4. Lỗi phát hiện
 
-Mức độ: **Trung bình** — sai dữ liệu / hành vi người dùng có thể gặp; **Nhẹ** — lệch spec ở đường ít gặp hoặc chỉ qua API (UI đã chặn), hiển thị. Không có lỗi chặn (mất tiền, sai điểm, lỗ hổng bảo mật). Cột *Kết quả* ở mục 3 giữ kết quả lúc phát hiện; lỗi đã sửa được test lại sau khi deploy dev (mục *Test lại*).
+Mức độ: **Nghiệp vụ** — hành vi lệch yêu cầu đã chốt; **Trung bình** — sai dữ liệu / hành vi người dùng có thể gặp; **Nhẹ** — lệch spec ở đường ít gặp hoặc chỉ qua API (UI đã chặn), hiển thị. Không có lỗi chặn (mất tiền, sai điểm, lỗ hổng bảo mật). Cột *Kết quả* ở mục 3 giữ kết quả lúc phát hiện; lỗi đã sửa được test lại sau khi deploy dev (mục *Test lại*).
 
 | # | Ca | Repo | Mô tả | Mức độ | Xử lý |
 |---|---|---|---|---|---|
@@ -295,6 +295,7 @@ Mức độ: **Trung bình** — sai dữ liệu / hành vi người dùng có t
 | 6 | M10 | caro-game-ui | Thông báo *Bạn đã hết vé … để sẵn sàng* vẫn hiện sau khi phòng tách đôi về *chưa tìm* (không còn nút Sẵn sàng) | Nhẹ | Đã sửa: `RoomProvider` xóa lỗi thao tác phòng khi nhận `room.notice` (tách đôi — lỗi của phòng cũ không còn đúng) |
 | 7 | H07 | docs | Spec 0006 ghi điều khiển xem lại có *thanh trượt theo nước*; prototype đã chốt và UI không có | Tài liệu | Đã sửa (theo quyết định 2026-12-22): bỏ *thanh trượt theo nước* khỏi spec 0006 |
 | 8 | E25 | caro-game-ui | Lối tắt trạng thái phòng trên rail bị cắt: *Phòng chờ · chưa t…* (rộng 1024 px) | Nhẹ | Đã sửa: nhãn lối tắt trên rail xuống dòng thay vì cắt (`RoomShortcut`, prototype sảnh / màn chơi). Test lại local 1024 px: hiện đủ *Phòng chờ · chưa tìm* trên 2 dòng |
+| 9 | J18 | gift-service, spec 0008 | Nhập lại code khi lượt nhập còn phần quà chưa trao (chờ tự gọi lại / chờ quản trị) vẫn hiện *đã phát đến bạn* và gọi tiếp phần thiếu — spec 0008 / Checkpoint 1 viết rộng hơn yêu cầu [Phase 2 mục 2.2](Phase%202.md#22-giftcode-plexo-gift-service) *mỗi người nhập một code một lần* | Nghiệp vụ | Đã sửa (quyết định 2026-12-22): đã có lượt nhập → 409 `GIFT_CODE_ALREADY_REDEEMED`, không gọi handler; chỉ request tới đúng lúc lượt nhập đang được trao nhận thông báo đã phát quà. `RedemptionService.existing`, `LockRepository.Held`, unit test `TestRedeemWhileGrantingShowsGranted`; spec 0008. Test lại trên dev: mục 9 |
 
 Ghi chú khác (không phải lỗi):
 
@@ -311,6 +312,7 @@ Danh sách đầy đủ ở file ghi chú môi trường test (không commit). T
 - Mùa `TEST Claude kiểm thử` (đã kết thúc sớm; mùa đã bắt đầu không xóa được nên vẫn hiện trong danh sách mùa và trang Xếp hạng).
 - Ứng dụng mở rộng `test-claude` — đã xóa.
 - Chạy bổ sung (mục 8): handler `test.claude_down`, `test.claude_reject` và giftcode `TESTJA…` / `TESTJB…` / `TESTJC…` — đã tắt; mùa `TEST Claude ghép theo điểm` (07:29–07:37 UTC, đã kết thúc sớm; `claude_t1` 120 điểm); trận hòa 225 nước `claude_t1`–`claude_t2` cược 10 (số dư không đổi); `claude_t3` +16 PXC từ giftcode test.
+- Test lại giftcode (mục 9): giftcode `TESTRE5…` / `TESTRE11…` / `TESTRA…` / `TESTRB…` / `TESTRC…` (đã tắt), bật tạm rồi tắt lại handler `test.claude_down` / `test.claude_reject`; `claude_t3` 43 PXC, `claude_t4` 2 PXC.
 - Test lại (mục 7): tài khoản `claude_case2`, `claude_name64`; giftcode `TESTRT…` (1 vé +100% cho `claude_ui`) — đã tắt; mùa `TEST Claude test lại` (≈2 phút, đã kết thúc sớm; `claude_ui` 40 điểm, `claude_t2` 0 điểm).
 
 ## 6. Công cụ
@@ -348,4 +350,14 @@ Lần chạy đầu bỏ qua G12, K03, J18, L10 với lý do "unit test đã ph�
 | L10 | Mùa TEST, dựng chênh 120 điểm | ✅ chưa ghép ngay, ghép sau 10,9 giây |
 
 Unit test thêm: `plexo-caro-game-service` `TestLastMoveFillingBoardEndsDraw` (bàn 3×3).
+
+## 9. Test lại giftcode sau khi đổi *nhập một lần*
+
+Chạy trên dev sau khi deploy `plexo-gift-service` `d3ee30f` (lỗi #9).
+
+| Ca | Hành động | Mong đợi | Kết quả |
+|---|---|---|---|
+| J05 | Nhập code 1 phần, nhập lại | 200 → 409 | ✅ 200 → 409 `GIFT_CODE_ALREADY_REDEEMED`, quà trao một lần |
+| J11 | 5 request song song cùng code | Một lượt nhập, quà trao một lần; tới lúc đang trao → đã phát quà, tới sau → 409 | ✅ 1×200, 2×202, 2×409; handler gọi 1 lần |
+| J18 | Lỗi tạm / lỗi 4xx, nhập lại, phục hồi | Nhập lại → 409, không gọi handler; tự gọi lại / quản trị gọi lại trao phần thiếu | ✅ đủ 3 nhánh; nhập lại không gọi handler; phục hồi đúng; mỗi phần trao đúng một lần |
 

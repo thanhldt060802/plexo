@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Nghiệp vụ sau khi chốt được ghi vào `docs/specs/` (file này chỉ dẫn link), giao diện chốt bằng prototype trong `docs/prototypes/` trước khi code FE.
 
-Trạng thái: **đã chốt yêu cầu** (2026-12-16) — M1–M3 xong và đã lên dev (2026-12-18); M4–M6 code xong, test local (2026-12-20), chờ lên dev một lần. Sau đó: kiểm tra trên dev, Backlog (nếu còn thời gian), tổng kết phase.
+Trạng thái: **hoàn thành** (2026-12-22) — M1–M6 đã lên dev, kiểm thử toàn hệ thống 176 / 176 ca đạt ([Kiểm thử](Phase%202%20-%20Kiểm%20thử.md)), [Tổng kết](Phase%202%20-%20Tổng%20kết.md). Không nhận mục Backlog nào (Phase 3 xử lý).
 
 ---
 
@@ -118,10 +118,10 @@ Mỗi mốc: spec (`docs/specs/`) → prototype (`docs/prototypes/`, nếu có U
 | M1 | Plexo Coin + giftcode: 2 service mới, màn nhập giftcode, số dư trên header, lịch sử giao dịch | `0007` Plexo Coin và ví, `0008` Giftcode |
 | M2 | Layout riêng cho Caro (chỉ prototype, chọn phương án) — **đã chọn phương án C · Đấu trường** (2026-12-17), prototype 0002, 0004–0006 đã chốt (2026-12-17) | — (prototype) |
 | M3 | Phòng chờ Caro — thiết kế đã duyệt (2026-12-17); BE, FE caro-ui, hộp thoại Cài đặt plexo-main-ui xong (2026-12-18) — **xong** | sửa `0004`, `0005`, `0006` |
-| M4 | Cược trong Caro — thiết kế đã duyệt (2026-12-18); BE, FE caro-ui xong, test local (2026-12-18) — chờ deploy dev | [`0009`](../../docs/specs/0009-caro-betting.md), sửa `0007` |
-| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) — code xong (2026-12-19, local) | [`0010`](../../docs/specs/0010-caro-ranking.md) |
-| M6 | Vé điểm Caro (−50% / −100% / +50% / +100%), handler giftcode `caro.ticket` — xong, test local (2026-12-20); deploy dev cùng M4–M5 | [`0011`](../../docs/specs/0011-caro-tickets.md) |
-| — | [Backlog](Backlog.md) (nếu còn thời gian; mục nào làm thì ghi vào đây) | — |
+| M4 | Cược trong Caro — thiết kế đã duyệt (2026-12-18); BE, FE caro-ui xong, test local (2026-12-18) — **xong**, đã lên dev | [`0009`](../../docs/specs/0009-caro-betting.md), sửa `0007` |
+| M5 | Điểm xếp hạng theo mùa, bảng xếp hạng, ghép trận theo điểm (chừa chỗ cho vé điều chỉnh điểm) — code xong (2026-12-19, local) — **xong**, đã lên dev | [`0010`](../../docs/specs/0010-caro-ranking.md) |
+| M6 | Vé điểm Caro (−50% / −100% / +50% / +100%), handler giftcode `caro.ticket` — xong, test local (2026-12-20) — **xong**, đã lên dev cùng M4–M5 | [`0011`](../../docs/specs/0011-caro-tickets.md) |
+| — | [Backlog](Backlog.md) — không làm mục nào trong Phase 2, chuyển sang Phase 3 | — |
 
 **Checkpoint 1 — thiết kế M1** ([đã duyệt](Phase%202%20-%20Checkpoint%201.md) 2026-12-16): spec `0007`, `0008`; thiết kế 2 service (bảng dữ liệu, API công khai / nội bộ, cách service gọi nhau và xác thực nội bộ, khóa chống lặp); prototype màn nhập giftcode và số dư.
 

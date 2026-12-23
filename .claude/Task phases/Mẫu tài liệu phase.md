@@ -98,7 +98,10 @@ Trạng thái: **<nháp | đã chốt yêu cầu | đang làm M<k> | hoàn thàn
 # PHASE <n> — Kiểm thử
 
 ## 1. Phạm vi và cách test
-> Môi trường, phiên bản đã deploy, công cụ (bộ test hồi quy, trình duyệt), tài khoản test (không ghi mật khẩu).
+> Môi trường, phiên bản đã deploy, công cụ (trình duyệt…), tài khoản test (không ghi mật khẩu).
+
+### Bộ hồi quy
+> Lệnh, commit của `tests/regression`, bảng kết quả từ `go run ./internal/report` (25 ca phải đạt hết; ca lỗi ghi vào mục 4).
 
 ## 2. Tổng hợp
 | Nhóm | Spec | Số ca | ✅ | ❌ | ⚠️ | ⏭ |

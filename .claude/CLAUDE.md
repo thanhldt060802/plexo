@@ -23,6 +23,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, kiểm thử, tổng kết, `Backlog.md`) — khung: [`Mẫu tài liệu phase.md`](Task%20phases/M%E1%BA%ABu%20t%C3%A0i%20li%E1%BB%87u%20phase.md) |
 | Vì sao hệ thống như hiện nay — mục lục mọi quyết định đã chốt (ngày, nội dung, link tới nơi ghi) | [`Task phases/Quyết định.md`](Task%20phases/Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh.md) |
 | Thuật ngữ vi / en, mã dùng trong API / DB (dùng thống nhất trong spec, UI, i18n) | [`docs/glossary.md`](../docs/glossary.md) |
+| Bộ kiểm thử hồi quy (25 ca luồng chính, chạy một lệnh trên local / dev) | [`tests/regression/`](../tests/regression/README.md) |
 | Kết quả kiểm thử của phase (ca test, hành động, mong đợi, đạt / lỗi, lỗi phát hiện) | `Task phases/Phase <n> - Kiểm thử.md` |
 | Giới thiệu dự án | [`README.md`](../README.md) |
 
@@ -39,7 +40,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 
 | Repository | Loại | Trạng thái | Vai trò |
 |---|---|---|---|
-| `plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh`. |
+| `plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh`; bộ kiểm thử hồi quy `tests/regression/`. |
 | `plexo-common-go` | Thư viện Go | Đang dùng | Code hạ tầng dùng chung cho mọi repo BE (module `github.com/thanhldt-plexo/plexo-common-go`, phát hành bằng tag). |
 | `plexo-notification-service` | BE (Go) | Đã khởi tạo, chưa có nghiệp vụ | Các tính năng liên quan đến thông báo. |
 | `plexo-admin-service` | BE (Go) | Hoàn thành Phase 2 | User dùng chung, xác thực tập trung (login / logout / verify), resource dùng chung (`extension-apps`). |
@@ -75,7 +76,7 @@ Thực hiện theo thứ tự. **Không bắt đầu code trước khi hoàn th�
 3. **Review hiện trạng** — đọc tài liệu theo **mục 1** và code liên quan. Repo mới chưa có code: đối chiếu quy ước ở `docs/architecture.md` phần B.
 4. **Đề xuất kế hoạch** — ngắn gọn: thay đổi gì, ở đâu, theo pattern nào. Chờ xác nhận với thay đổi lớn hoặc khó hoàn tác.
 5. **Triển khai** — đúng kế hoạch đã thống nhất.
-6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi** — đổi nghiệp vụ (quy tắc, luồng, lỗi, message) thì sửa spec trong `docs/specs/`; đổi màn hình thì sửa prototype trong `docs/prototypes/`.
+6. **Tự kiểm tra** — chạy build / lint / test hiện có (lệnh trong `architecture.md` mục 13, 14); review lại diff; **cập nhật tài liệu bị ảnh hưởng trong cùng thay đổi** — đổi nghiệp vụ (quy tắc, luồng, lỗi, message) thì sửa spec trong `docs/specs/`; đổi màn hình thì sửa prototype trong `docs/prototypes/`; đổi luồng có trong [bộ hồi quy](../tests/regression/README.md) thì sửa ca tương ứng. Thay đổi BE đã lên dev → chạy bộ hồi quy.
 
 ### Duyệt trong một phase (checkpoint)
 
@@ -89,7 +90,7 @@ Mỗi mốc mặc định duyệt bằng **spec + prototype** (`Phase <n>.md` m�
 
 Mọi quyết định đã chốt (nhỏ, checkpoint, phạm vi) → thêm một dòng vào [`Quyết định.md`](Task%20phases/Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh.md) trong cùng thay đổi.
 
-Kết thúc phase: kiểm thử trên dev và ghi `Phase <n> - Kiểm thử.md` (mỗi ca: trường hợp, cách test, hành động, mong đợi theo spec, kết quả ✅ / ❌ / ⚠️ / ⏭ kèm bằng chứng; bảng tổng hợp; lỗi phát hiện và cách xử lý; dữ liệu test đã tạo — không ghi mật khẩu / key) → `Phase <n> - Tổng kết.md` (đối chiếu Definition of Done của `Phase <n>.md` với kết quả kiểm thử, điểm khác so với thiết kế ban đầu) và cập nhật trạng thái repo ở **mục 2**.
+Kết thúc phase: chạy bộ hồi quy và kiểm thử phần đã đổi trên dev, ghi `Phase <n> - Kiểm thử.md` (bảng kết quả bộ hồi quy; mỗi ca: trường hợp, cách test, hành động, mong đợi theo spec, kết quả ✅ / ❌ / ⚠️ / ⏭ kèm bằng chứng; bảng tổng hợp; lỗi phát hiện và cách xử lý; dữ liệu test đã tạo — không ghi mật khẩu / key) → `Phase <n> - Tổng kết.md` (đối chiếu Definition of Done của `Phase <n>.md` với kết quả kiểm thử, điểm khác so với thiết kế ban đầu) và cập nhật trạng thái repo ở **mục 2**.
 
 ---
 

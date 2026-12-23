@@ -116,6 +116,7 @@ Mở `http://localhost:3000`; game Caro mở qua `http://localhost:3000/games/ca
 
 - BE: `go build ./... && go vet ./... && go test ./... && golangci-lint run ./...` trong mỗi service; sửa `plexo-common-go` thì chạy cả trong thư viện lẫn **mọi** service.
 - FE: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm build`; `pnpm format` để tự format.
+- **Bộ kiểm thử hồi quy** (luồng chính qua mọi BE, cần đủ 4 BE đang chạy): `cd tests/regression && go test -count=1 . -args -env local` — lần đầu sinh cấu hình bằng `go run ./internal/genconfig local` (đọc `scripts/.secrets/local.env`); cách chạy trên dev, danh sách ca: [`tests/regression/README.md`](../tests/regression/README.md).
 
 ## 5. Quy trình làm việc
 

@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); tiếp theo M2 (Checkpoint bộ kiểm thử hồi quy).
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23), chờ người dùng xem; tiếp theo M3 (nợ kỹ thuật Caro).
 
 ---
 
@@ -39,7 +39,7 @@ Phase hoàn thành khi **mọi dòng dưới đây đạt**, kiểm chứng tron
 | D11 | Dựng lại được dev sạch kèm dữ liệu mẫu bằng lệnh có tài liệu | Chạy theo tài liệu (thời điểm do người dùng chọn) |
 | D12 | Có quy trình phát hành nhiều repo (checklist, changelog, bộ version, thứ tự deploy, quy tắc migration) | `deployment.md` / tài liệu mới |
 | D13 | Có tài liệu vận hành nghiệp vụ, mỗi thao tác đã chạy thử trên dev | Tài liệu mới trong `docs/` |
-| D14 | Bộ kiểm thử hồi quy có commit, chạy lại được toàn bộ ca tự động của Phase 2 trên dev | Kết quả chạy trong tài liệu kiểm thử |
+| D14 | Bộ kiểm thử hồi quy (khoảng 25 ca luồng chính — [Checkpoint 1](Phase%203%20-%20Checkpoint%201.md)) có commit, chạy một lệnh, đạt toàn bộ trên dev | Kết quả chạy trong tài liệu kiểm thử |
 | D15 | Mẫu `Phase <n>.md`, bước đối chiếu spec – yêu cầu gốc, mục lục quyết định, bảng thuật ngữ đã có và được dùng | `CLAUDE.md` mục 4, file mới |
 | D16 | Một lệnh để chạy / tắt / gỡ một stack (`start-stack.sh`, `stop-stack.sh`, `down-stack.sh`); gỡ stack **không mất dữ liệu** | Chạy cả ba trên local (từ đầu) và dev; `deployment.md`, `development.md` |
 | D17 | Build / lint / test sạch ở mọi repo đổi; mọi thay đổi đã lên dev | CI |
@@ -76,7 +76,7 @@ Chi tiết lý do của từng mục: [Backlog](Backlog.md).
 
 12. Quy trình phát hành nhiều repo.
 13. Tài liệu vận hành nghiệp vụ (thao tác quản trị qua API, xử lý sự cố thường gặp).
-14. Bộ kiểm thử hồi quy có commit (không chứa secret).
+14. Bộ kiểm thử hồi quy có commit (không chứa secret) — *(Quyết định 2026-12-23)* thu gọn khoảng 25 ca luồng chính (tiền, bảo mật, một trận Caro đầy đủ), không chuyển toàn bộ ca Phase 2.
 15. Mẫu `Phase <n>.md` có Definition of Done từ đầu (file này là bản đầu tiên theo mẫu).
 16. Đối chiếu spec với yêu cầu gốc khi duyệt mốc; mục lục quyết định.
 17. Bảng thuật ngữ vi / en.
@@ -104,6 +104,12 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 - Mục 16: bảng *Đối chiếu yêu cầu* bắt buộc khi đưa spec ra duyệt (mẫu trong file mẫu; `CLAUDE.md` mục 4). [Quyết định](Quyết%20định.md) — mục lục 44 quyết định Phase 1–3 (ngày, loại, tóm tắt, link nơi ghi, hiệu lực); quy tắc thêm dòng trong cùng thay đổi ghi ở `CLAUDE.md` mục 4.
 - Mục 17: [`docs/glossary.md`](../../docs/glossary.md) — tra cứu vi / en / mã theo nhóm, link mục *Thuật ngữ* của spec. Phát hiện 3 chỗ chưa thống nhất (*Points ticket*, *gift code*, *ván* / *trận*) — *(Quyết định 2026-12-23)* sửa theo đề xuất: *Point ticket*, *giftcode*, chỉ dùng *trận* (*ván* dành cho *ván cược*) — i18n `plexo-main-ui` / `plexo-caro-game-ui`, spec 0004 / 0005 / 0009 (dòng *Lịch sử*), prototype phòng chờ / màn chơi.
 - Cập nhật: `CLAUDE.md` mục 1, 4; `README.md`; xóa 4 mục khỏi Backlog.
+
+**M2 — bộ kiểm thử hồi quy** (2026-12-23, xong): thiết kế ở [Checkpoint 1](Phase%203%20-%20Checkpoint%201.md) — duyệt 2026-12-23: 25 ca, `tests/regression/` trong repo `plexo`, Go + `go test`.
+
+- Mục 14: [`tests/regression/`](../../tests/regression/README.md) — 25 ca R01–R25, một lệnh `go test -count=1 . -args -env local|dev`, báo cáo markdown bằng `go run ./internal/report`; cấu hình `config.<env>.json` gitignore, sinh bằng `go run ./internal/genconfig local|dev` từ file mẫu `config.json.<env>.example` (placeholder) + file lưu secret `scripts/.secrets/<env>.env`, chặn prod; báo cáo có tổng hợp theo nhóm.
+- Chạy: local 25/25 ✅ (khoảng 15 giây, 3 lượt liên tiếp), dev 25/25 ✅ (khoảng 45 giây; dev không có mùa đang diễn ra nên R22 kiểm nhánh nghỉ giữa mùa — nhánh có mùa đã đạt trên local). Dọn dữ liệu đúng: giftcode của lượt và handler test đều tắt.
+- Cập nhật: `CLAUDE.md` mục 1, 2, 4 (đổi luồng có trong bộ → sửa ca cùng thay đổi; thay đổi BE lên dev và cuối phase → chạy bộ); `Mẫu tài liệu phase.md` (mục *Bộ hồi quy* trong kiểm thử); `development.md` mục 4; `README.md`; `.gitignore`; xóa mục khỏi Backlog.
 
 ---
 

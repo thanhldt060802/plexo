@@ -1,0 +1,18 @@
+{
+  "env": "dev",
+  "services": {
+    "admin": "https://api-plexo-dev.thanhldt.site/admin",
+    "wallet": "https://api-plexo-dev.thanhldt.site/wallet",
+    "gift": "https://api-plexo-dev.thanhldt.site/gift",
+    "caro": "https://api-plexo-dev.thanhldt.site/caro-game"
+  },
+  "ws_url": "wss://api-plexo-dev.thanhldt.site/caro-game/v1/ws",
+  "origin": "https://plexo-dev.thanhldt.site",
+  "cookie_name": "plexo_dev_session",
+  "admin_keys": {
+    "admin": "{private.service.plexo-admin-service.auth.admin_api_key}",
+    "gift": "{private.service.plexo-gift-service.auth.admin_api_key}",
+    "caro": "{private.service.plexo-caro-game-service.auth.admin_api_key}"
+  },
+  "gift_wallet_key": "{shared.service.internal.gift.wallet.api_key}"
+}

@@ -25,3 +25,6 @@ scripts/.secrets
 
 # Ghi chú môi trường test (tài khoản, dữ liệu, key local / dev — chứa mật khẩu / key, không commit)
 .claude/test-env.local.md
+
+# Cấu hình bộ hồi quy theo môi trường (chứa admin key, không commit)
+tests/regression/config.*.json

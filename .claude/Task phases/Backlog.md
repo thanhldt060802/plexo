@@ -43,7 +43,6 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 
 | Việc | Vùng | Lý do / ghi chú |
 |---|---|---|
-| **[Phase 3]** Lưu bộ kiểm thử hồi quy | repo `plexo` hoặc repo mới (cần chốt) | 176 ca kiểm thử Phase 2 chạy bằng script tạm của Claude (không lưu lại), phase sau phải viết lại. Đưa thành bộ test có commit — không chứa secret, đọc key từ file local gitignore — chạy lại được mỗi phase và trước mỗi lần phát hành; `Phase <n> - Kiểm thử.md` dẫn tới. |
 
 ## Sẵn sàng cho người dùng thật
 

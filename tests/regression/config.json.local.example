@@ -1,0 +1,18 @@
+{
+  "env": "local",
+  "services": {
+    "admin": "http://localhost:8002/admin",
+    "wallet": "http://localhost:8004/wallet",
+    "gift": "http://localhost:8005/gift",
+    "caro": "http://localhost:8003/caro-game"
+  },
+  "ws_url": "ws://localhost:8003/caro-game/v1/ws",
+  "origin": "http://localhost:3000",
+  "cookie_name": "plexo_session",
+  "admin_keys": {
+    "admin": "{private.service.plexo-admin-service.auth.admin_api_key}",
+    "gift": "{private.service.plexo-gift-service.auth.admin_api_key}",
+    "caro": "{private.service.plexo-caro-game-service.auth.admin_api_key}"
+  },
+  "gift_wallet_key": "{shared.service.internal.gift.wallet.api_key}"
+}

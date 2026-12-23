@@ -26,10 +26,6 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | Việc | Vùng | Lý do / ghi chú |
 |---|---|---|
 | Chạy nhiều instance `plexo-caro-game-service` | `plexo-caro-game-service` | Khóa trận, hẹn giờ lượt, WebSocket nằm trong bộ nhớ instance. Hướng: khóa lạc quan theo `version` + pub/sub Redis. |
-| **[Phase 3]** Job thử lại định kỳ khi lưu trận vào Postgres lỗi | `plexo-caro-game-service` | Hiện chỉ thử lại khi khởi động lại service. |
-| **[Phase 3]** `match.state` mang trạng thái kết nối của đối thủ | `plexo-caro-game-service`, `plexo-caro-game-ui` | Tải lại trang khi đối thủ offline không thấy thông báo; tải lại trang làm đối thủ thấy thông báo mất kết nối chớp nhanh. |
-| **[Phase 3]** Màn chơi vẫn hiện hộp kết quả khi trận kết thúc trước lúc trang `/play` kịp đồng bộ | `plexo-caro-game-ui` (+ có thể `match.sync` trả trận vừa kết thúc) | Đối thủ đầu hàng ngay sau khi trận bắt đầu (trang chưa tải xong, thấy rõ ở dev khi trang biên dịch lần đầu): `match.sync` trả `MATCH_NOT_FOUND` → "Trận đấu không còn diễn ra", mất hộp kết quả (cả số PXC / điểm). Có từ M3; phát hiện khi kiểm tra M5. Hướng: giữ `match.ended` cuối trong `RoomProvider` hoặc `match.sync` trả kết quả trận vừa kết thúc. |
-| **[Phase 3]** Dọn khóa theo trận trong bộ nhớ sau khi trận kết thúc | `plexo-caro-game-service` | Nhỏ nhưng tăng dần theo số trận. |
 | Phân quyền / quản lý API key | `plexo-admin-service` | API quản trị dùng `X-Admin-Key` (mỗi service một khóa). Phase 2 Checkpoint 2 đã tách quyền theo middleware (`Guard`), khi có phân quyền chỉ thay middleware. |
 | Quản trị xem bảng xếp hạng / chi tiết trận caro | `plexo-admin-service`, `plexo-caro-game-service`, `plexo-common-go` | Bỏ khỏi [Phase 2 Checkpoint 2](Phase%202%20-%20Checkpoint%202.md) mục *Thay đổi khi triển khai*: caro tra tên User bằng cách dùng lại token phiên của người xem (`GET /admin/v1/users`), quản trị không có token; chi tiết trận đang theo góc nhìn "của mình". Hướng: API nội bộ tra User của admin-service (`X-Internal-Key`, thay luôn việc dùng lại token người chơi giữa các service) + format chi tiết trận cho quản trị; cần checkpoint riêng. |
 

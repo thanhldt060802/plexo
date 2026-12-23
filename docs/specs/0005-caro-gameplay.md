@@ -76,11 +76,13 @@ Các giá trị trên là cấu hình `game` của server; FE nhận qua `sessio
 
 ## 3. Mất kết nối, kết nối lại, restart
 
-- **Đối thủ mất kết nối** (đóng hết tab / mất mạng) trong trận `pvp`: bên kia nhận `opponent.disconnected` và thấy thông báo; **đồng hồ vẫn chạy** — không quay lại kịp thì thua do hết giờ. Quay lại → `opponent.reconnected`.
-- **Mình mất kết nối**: FE tự kết nối lại (chờ 1s, 2s, 4s… tối đa 10s), nhận `session.ready` có `active_match_uuid` rồi gửi `match.sync` → `match.state` (toàn bộ trạng thái) và chơi tiếp. Trong lúc mất kết nối màn chơi hiện "đang kết nối lại".
+- **Đối thủ mất kết nối** (đóng hết tab / mất mạng) trong trận `pvp`: mất kết nối quá **5 giây** (`game.opponent_offline_grace`) thì bên kia mới nhận `opponent.disconnected` và thấy nhãn *Mất kết nối* **cạnh tên đối thủ** (không chèn thông báo phía trên bàn cờ để bàn cờ không bị đẩy xuống làm đánh hụt), ô trạng thái bên cạnh bàn cờ giải thích đồng hồ vẫn chạy — tải lại trang / mạng chập chờn ngắn không làm đối thủ thấy thông báo; **đồng hồ vẫn chạy** — không quay lại kịp thì thua do hết giờ. Quay lại sau khi đã báo → `opponent.reconnected`.
+- `match.started` / `match.state` mang `opponent_online` (đối thủ có đang kết nối không, theo cùng quy tắc 5 giây): mình tải lại trang / kết nối lại khi đối thủ đang mất kết nối vẫn thấy thông báo ngay.
+- **Mình mất kết nối**: FE tự kết nối lại (chờ 1s, 2s, 4s… tối đa 10s), nhận `session.ready` có `active_match_uuid` rồi gửi `match.sync` → `match.state` (toàn bộ trạng thái) và chơi tiếp. Trong lúc mất kết nối màn chơi hiện nhãn *Đang kết nối lại…* **cạnh tên mình** (bàn cờ khóa, không bị đẩy xuống).
 - Mở trận dở từ sảnh (nút tiếp tục) hoặc tải lại trang: cũng đồng bộ bằng `match.sync`.
+- Mở màn chơi của trận **đã kết thúc** (trận kết thúc trước khi trang kịp đồng bộ — ví dụ đối thủ đầu hàng ngay khi trận bắt đầu — hoặc mở lại đường dẫn cũ): `match.sync` trả `MATCH_NOT_FOUND` vì trận đã lưu xong → FE đọc chi tiết trận (`GET /matches/{uuid}`, [0006](0006-caro-history-and-stats.md)) và hiện bàn cờ cuối cùng hộp kết quả như lúc trận vừa kết thúc (kể cả số PXC / điểm). Chỉ khi không đọc được trận (không tồn tại / không tham gia) mới hiện *Trận đấu không còn diễn ra*.
 - **Service restart**: trận đang chơi nằm trong Redis nên không mất; khi khởi động service đặt lại hẹn giờ lượt, người chơi kết nối lại và chơi tiếp. Hạn lượt đã qua trong lúc restart → xử thua ngay khi service chạy lại.
-- Lưu trận kết thúc vào DB bị lỗi: người chơi vẫn thấy trận kết thúc bình thường; service giữ trạng thái và thử lưu lại khi khởi động.
+- Lưu trận kết thúc vào DB bị lỗi: người chơi vẫn thấy trận kết thúc bình thường; service giữ trạng thái và **thử lưu lại định kỳ** (mỗi phút, `game.persist_retry_interval`) và khi khởi động, không cần khởi động lại service. Lưu được thì trận vào lịch sử, tính điểm xếp hạng và chia cược như bình thường; điểm xếp hạng tính trong cùng giao dịch ghi trận nên lúc trận kết thúc chưa có (`match.ended.rating = null`): hộp kết quả trận xếp hạng hiện *Đang tính điểm…*; lưu được → service gửi `match.rated` cho cả hai, hộp kết quả điền điểm và điểm trên ghế phòng chờ cập nhật theo. Kết quả, lý do, số PXC vẫn hiện ngay; số dư ví chia sau khi trận lưu xong (job chia lại cược).
 - Trận không có thay đổi nào trong 2 giờ (`state_ttl`) bị dọn khỏi Redis — thực tế không xảy ra vì lượt người chơi luôn có hạn 30 giây.
 
 ## 4. Luồng
@@ -116,10 +118,12 @@ sequenceDiagram
 
 | Server → Client | Payload |
 |---|---|
-| `match.started` / `match.state` | `match_uuid, mode, board_size, win_length, you, players {x, o: {user_uuid, display_name} \| null nếu là máy}, bot_level, moves [{seq, x, y, symbol, played_at}], turn, turn_deadline, status (playing / ended), result, end_reason, winning_line` |
+| `match.started` / `match.state` | `match_uuid, mode, board_size, win_length, you, players {x, o: {user_uuid, display_name} \| null nếu là máy}, bot_level, moves [{seq, x, y, symbol, played_at}], turn, turn_deadline, status (playing / ended), result, end_reason, winning_line, ranked, opponent_online` (`ranked`: trận tính điểm xếp hạng; `opponent_online`: `null` với trận máy) |
 | `match.moved` | `{"match_uuid", "seq", "x", "y", "symbol", "next_turn", "turn_deadline"}` — `next_turn` rỗng khi nước này kết thúc trận |
 | `match.ended` | `{"match_uuid", "result", "reason", "winning_line"}` |
 | `opponent.disconnected` / `opponent.reconnected` | `{"match_uuid"}` |
+| `match.ended` (thêm) | `ranked` — trận xếp hạng mà `rating = null` nghĩa là đang tính điểm (lưu trận chậm) |
+| `match.rated` | `{"match_uuid", "rating"}` — điểm của người nhận (cùng dạng `match.ended.rating`), chỉ gửi khi trận xếp hạng được lưu muộn (mục 3) |
 | `error` | `{"code", "message"}`, `reply_to` = `id` của message gây lỗi |
 
 ## 6. Lỗi
@@ -149,3 +153,4 @@ sequenceDiagram
 - Phase 2 (M4, 2026-12-18): `match.started` / `match.state` / `match.ended` thêm `stake` (`match.started` / `match.state` thêm cả `room_kind`); thẻ thông tin trận hiện chế độ theo loại phòng và mức cược, hộp kết quả hiện số PXC được / mất ([0009](0009-caro-betting.md)).
 - Phase 2 (2026-12-22, sau test dev): thoát trận ở phòng *Đấu* — phòng tách đôi thay vì giải tán ([0004](0004-caro-matchmaking.md)); hộp kết quả của người ở lại có *Về phòng chờ* và ghi chú đối thủ đã rời (trước đây báo phòng đã giải tán và chỉ có *Về sảnh*, kể cả chủ phòng tự tạo vẫn còn phòng).
 - Phase 3 (M1, 2026-12-23): thống nhất thuật ngữ theo [bảng thuật ngữ](../glossary.md) — *trận* thay cho *ván* (*ván* chỉ dùng trong *ván cược*). Nút hộp kết quả chơi với máy: *Chơi trận mới*.
+- Phase 3 (M3, 2026-12-23): `match.started` / `match.state` thêm `opponent_online`; báo đối thủ mất kết nối sau 5 giây; nhãn mất kết nối / đang kết nối lại đặt cạnh tên người chơi thay cho thông báo trên bàn cờ; màn chơi của trận đã kết thúc hiện hộp kết quả từ chi tiết trận; thử lưu trận lỗi định kỳ, thêm `match.rated` khi lưu muộn.

@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23), chờ người dùng xem; tiếp theo M3 (nợ kỹ thuật Caro).
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23), chờ người dùng xem; tiếp theo M4.
 
 ---
 
@@ -110,6 +110,25 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 - Mục 14: [`tests/regression/`](../../tests/regression/README.md) — 25 ca R01–R25, một lệnh `go test -count=1 . -args -env local|dev`, báo cáo markdown bằng `go run ./internal/report`; cấu hình `config.<env>.json` gitignore, sinh bằng `go run ./internal/genconfig local|dev` từ file mẫu `config.json.<env>.example` (placeholder) + file lưu secret `scripts/.secrets/<env>.env`, chặn prod; báo cáo có tổng hợp theo nhóm.
 - Chạy: local 25/25 ✅ (khoảng 15 giây, 3 lượt liên tiếp), dev 25/25 ✅ (khoảng 45 giây; dev không có mùa đang diễn ra nên R22 kiểm nhánh nghỉ giữa mùa — nhánh có mùa đã đạt trên local). Dọn dữ liệu đúng: giftcode của lượt và handler test đều tắt.
 - Cập nhật: `CLAUDE.md` mục 1, 2, 4 (đổi luồng có trong bộ → sửa ca cùng thay đổi; thay đổi BE lên dev và cuối phase → chạy bộ); `Mẫu tài liệu phase.md` (mục *Bộ hồi quy* trong kiểm thử); `development.md` mục 4; `README.md`; `.gitignore`; xóa mục khỏi Backlog.
+
+
+**M3 — nợ kỹ thuật Caro** (2026-12-23, người dùng duyệt spec và mọi dòng ➕ / ⚠️, kèm 2 điều chỉnh: nhãn kết nối cạnh tên, `match.rated`): sửa [spec 0005](../../docs/specs/0005-caro-gameplay.md) mục 3, 5, 8.
+
+*Thay đổi khi triển khai:* *(Quyết định 2026-12-23)* thêm `ranked` vào `match.started` / `match.state` / `match.ended` — FE cần biết trận có tính điểm để hiện *Đang tính điểm…* (trước đó không có trường nào cho biết). Sửa kèm lỗi có từ trước: mở màn chơi gửi `match.sync` hai lần, FE chỉ nhớ id lần sau nên trả lời `MATCH_NOT_FOUND` của lần đầu hiện thành lỗi đỏ — nay nhớ mọi id. Sửa thêm theo người dùng duyệt (2026-12-23): hàng tên người chơi giữ chiều cao cố định (bằng cột đồng hồ lượt), trước đó đồng hồ chuyển hàng khi đổi lượt làm bàn cờ dịch 8px — cùng loại lỗi gây đánh hụt; áp dụng cả prototype `play.html`, `replay.html`.
+
+*Kết quả (local):* unit test caro service đạt (kể cả `-race`); bộ hồi quy 25/25; kịch bản WebSocket: kết nối lại sau 2s → đối thủ không nhận gì, mất kết nối → `opponent.disconnected` sau 5,0s, tải lại khi đối thủ offline → `opponent_online = false`, quay lại → `opponent.reconnected`; chặn ghi bảng `matches` bằng trigger → `match.ended` `ranked = true, rating = null`, gỡ trigger → `match.rated` cho cả hai trong vòng 1 phút, điểm trên ghế phòng chờ cập nhật, chi tiết trận có điểm. Trình duyệt: nhãn *Mất kết nối* / *Đang kết nối lại…* cạnh tên, bàn cờ không dịch; hộp kết quả *Đang tính điểm…* (cả sau khi tải lại) rồi tự điền điểm; mở lại `/play` của trận đã lưu hiện hộp kết quả có điểm. Kiểm thử trên dev làm cùng kiểm thử cuối phase.
+
+| Yêu cầu gốc (mục 2.1) | Spec / cách làm | |
+|---|---|---|
+| 1. Job thử lại định kỳ khi lưu trận lỗi | Spec 0005 mục 3: thử lưu lại mỗi phút (`game.persist_retry_interval`) và khi khởi động; job riêng như `BetSettler` | ✅ |
+| | *(Người dùng yêu cầu)* Lưu được muộn → gửi `match.rated`; hộp kết quả hiện *Đang tính điểm…* rồi điền điểm, điểm trên ghế phòng chờ cập nhật | ✅ |
+| 2. Dọn khóa theo trận trong bộ nhớ | Không đổi spec: khóa đếm số người giữ, hết người giữ thì xóa; unit test | ✅ |
+| 3. `match.state` mang trạng thái kết nối của đối thủ — tải lại trang khi đối thủ offline không thấy thông báo | `match.started` / `match.state` thêm `opponent_online` (`null` với trận máy) | ✅ |
+| 3. (cùng mục) tải lại trang làm đối thủ thấy chớp *mất kết nối* | Mất kết nối quá 5 giây (`game.opponent_offline_grace`) mới gửi `opponent.disconnected` | ✅ |
+| | *(Người dùng yêu cầu)* Nhãn *Mất kết nối* chỉ cạnh tên đối thủ, bỏ thông báo trên bàn cờ (bàn cờ bị đẩy xuống → đánh hụt) | ✅ |
+| | *Đang kết nối lại…* cũng thành nhãn cạnh tên mình | ➕ đã duyệt |
+| 4. Màn chơi hiện kết quả đúng khi trận kết thúc trước lúc `/play` kịp đồng bộ — *có thể kèm `match.sync` trả trận vừa kết thúc* | **Không đổi `match.sync`**: gặp `MATCH_NOT_FOUND` thì FE đọc chi tiết trận (REST, đã có `rating`, `stake`) và hiện hộp kết quả | ⚠️ đã duyệt |
+| | Áp dụng cả khi mở lại đường dẫn `/play` của trận cũ (trước đây: *Trận đấu không còn diễn ra*) | ➕ đã duyệt |
 
 ---
 

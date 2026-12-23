@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Dọn file log BE cũ của một stack: xóa *.log trong /app/tmp (mount service/<repo>/tmp) không ghi thêm quá N ngày.
 # Logger của BE chỉ xoay vòng (console-<ngày>[.<n>].log), không tự xóa — dọn là việc của hạ tầng: chạy tay
-# hoặc đặt cron hằng tuần (docs/deployment.md — mục "Vận hành"). Xóa từ trong container vì file thuộc root.
+# hoặc đặt cron hằng tuần (docs/deployment.md — mục "Cron", crontab của root). Xóa từ trong container vì file thuộc root.
 #
 #   bash scripts/clean-logs.sh dev|prod [--days N]     # mặc định giữ 14 ngày; chỉ service đang chạy
 set -euo pipefail

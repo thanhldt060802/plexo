@@ -268,11 +268,7 @@ Lệnh build / deploy một repo. Phát hành **nhiều repo** lên prod (bộ p
 - **Log**:
   - Container (stdout): `docker compose logs -f <tên>` trong `service/` hoặc `ui/`. Mọi container giới hạn **10 MB × 3 file** (khối `x-logging` trong ba file compose) — chỉ giữ log gần nhất, không để truy vết xa.
   - File log BE: `service/<service>/tmp/` (mount `/app/tmp`), xoay vòng theo ngày `console-<yyyy-MM-dd>.log` (`log.rotate`: `daily` / `hourly`), trong ngày vượt `log.max_size_mb` (100) thì sang phần `console-<ngày>.1.log`, `.2.log`… Đổi kiểu xoay vòng / dung lượng trong `config.json.<env>.example` của service rồi `setup-stack.sh` + restart service.
-  - **Dọn file log** — service không tự xóa: `bash scripts/clean-logs.sh <env> [--days N]` xóa file `*.log` không ghi thêm quá N ngày (mặc định **14**) trong từng BE đang chạy (chạy `find` trong container vì file thuộc root) và in file đã xóa. Đặt cron hằng tuần bằng user chạy stack (`crontab -e`), ví dụ dev — Chủ nhật 3:00:
-
-    ```
-    0 3 * * 0 cd /srv/plexo/dev && bash scripts/clean-logs.sh dev >> /srv/plexo/dev/service/clean-logs.log 2>&1
-    ```
+  - **Dọn file log** — service không tự xóa: `bash scripts/clean-logs.sh <env> [--days N]` xóa file `*.log` không ghi thêm quá N ngày (mặc định **14**) trong từng BE đang chạy (chạy `find` trong container vì file thuộc root) và in file đã xóa. Chạy tự động hằng tuần bằng cron — xem [Cron](#cron).
 - Dữ liệu Postgres / Redis của stack nằm trong `infrastructure/postgres/data`, `infrastructure/redis/data` của bản clone đó; secret của stack nằm trong `scripts/.secrets/<env>.env` — sao lưu cùng nhau (chuyển server: [Chuyển sang server mới](#chuyển-sang-server-mới)).
 - Cập nhật cấu hình compose: `git pull` trong bản clone rồi `docker compose up -d` lại.
 - Kiểm tra nhanh: `https://api-<app>[-<env>].thanhldt.site/<service>/health` của từng BE.
@@ -280,6 +276,28 @@ Lệnh build / deploy một repo. Phát hành **nhiều repo** lên prod (bộ p
   - Đặc tả: `docker exec <STACK_NAME>-<repo> wget -qO- http://localhost:8080/<service>/internal/openapi.yaml` (ví dụ `docker exec plexo-dev-plexo-caro-game-service wget -qO- http://localhost:8080/caro-game/internal/openapi.yaml`; image BE là Alpine, có `wget`).
   - Giao diện doc từ máy mình qua SSH tunnel: trên server lấy IP container trong network stack `docker inspect -f '{{(index .NetworkSettings.Networks "plexo-dev").IPAddress}}' plexo-dev-plexo-caro-game-service`, rồi trên máy mình `ssh -N -L 18103:<IP>:8080 <user>@<server>` và mở `http://localhost:18103/caro-game/internal/docs` (đóng tunnel khi xong). IP container đổi sau mỗi lần tạo lại container → lấy lại khi cần.
   - Gọi thử: khóa nằm trong `service/<repo>/config/config.json` của service nhận (`internal.api_keys.<bên gọi>`), lấy trực tiếp trên server, không chép ra ngoài.
+
+## Cron
+
+Việc định kỳ trên server (dev / prod). **Mọi cron của Plexo đặt trong crontab của root** — một chỗ duy nhất để quản lý, không rải theo user; root gọi được docker và đọc được bản clone.
+
+- Sửa: `sudo crontab -e`; xem: `sudo crontab -l`.
+- Lệnh luôn `cd /srv/plexo/<env> && bash scripts/<script>.sh <env> …` — script nằm trong repo, cập nhật theo `git pull`, không viết logic thẳng vào crontab.
+- Output ghi vào `/var/log/plexo-<env>-<việc>.log` (`>> … 2>&1`), **không ghi vào bản clone** (file thuộc root nằm giữa thư mục của user chạy stack, `git status` báo file lạ). Xem: `sudo tail -n 50 /var/log/plexo-<env>-<việc>.log`.
+- Dev và prod lệch giờ nhau để không chạy cùng lúc trên cùng server.
+
+| Việc | Script | Lịch (dev / prod) | Log |
+|---|---|---|---|
+| Dọn file log BE cũ (giữ 14 ngày) — [Log](#vận-hành) | `scripts/clean-logs.sh <env>` | Chủ nhật 3:00 / 3:30 | `plexo-<env>-clean-logs.log` |
+
+Crontab root đầy đủ (chỉ giữ dòng của môi trường có trên server đó):
+
+```
+0 3 * * 0 cd /srv/plexo/dev && bash scripts/clean-logs.sh dev >> /var/log/plexo-dev-clean-logs.log 2>&1
+30 3 * * 0 cd /srv/plexo/prod && bash scripts/clean-logs.sh prod >> /var/log/plexo-prod-clean-logs.log 2>&1
+```
+
+**Thêm cron mới**: script trong `scripts/` nhận `<env>`, chặn `local`, không hỏi tương tác, in rõ đã làm gì (mẫu: `clean-logs.sh`); thêm một dòng vào bảng và khối crontab trên trong cùng thay đổi; mục *Server* của báo cáo ghi lệnh `sudo crontab -e` cần thêm / sửa ở từng môi trường. Đổi lịch / bỏ cron cũng sửa ở đây trước.
 
 ## Chuyển sang server mới
 
@@ -312,7 +330,7 @@ Làm cho từng môi trường (ví dụ `dev`; prod thay `dev` bằng `prod`):
    ```
 
    File backup chứa secret và dữ liệu người dùng: xóa khỏi cả hai server sau khi xong.
-5. **Thiết lập và chạy** trên server mới theo mục 5: `bash scripts/setup-stack.sh dev` (token tunnel đã có trong file lưu, không phải điền lại), rồi `bash scripts/start-stack.sh dev` — `infrastructure` (`--profile server`), hai `setup.sh` (tài khoản đã có trong dữ liệu được giữ, bước kiểm tra phải đăng nhập được), rồi `service` → `ui`.
+5. **Thiết lập và chạy** trên server mới theo mục 5: `bash scripts/setup-stack.sh dev` (token tunnel đã có trong file lưu, không phải điền lại), rồi `bash scripts/start-stack.sh dev` — `infrastructure` (`--profile server`), hai `setup.sh` (tài khoản đã có trong dữ liệu được giữ, bước kiểm tra phải đăng nhập được), rồi `service` → `ui`. Chép các dòng cron Plexo (`sudo crontab -l` ở server cũ) vào `sudo crontab -e` ở server mới — xem [Cron](#cron); xóa ở server cũ.
 6. **Kiểm tra**: tunnel trên Cloudflare **Healthy** (chỉ 1 connector, của server mới), `/<service>/health` của từng BE, đăng nhập bằng tài khoản cũ được. Ổn định rồi mới xóa bản clone và dữ liệu ở server cũ.
 
 **Swap** (server hiện tại `homelab-server-01` đã có `/swapfile` 2 GB) — kiểm tra `swapon --show`; chưa có thì:

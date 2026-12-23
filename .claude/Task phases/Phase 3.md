@@ -137,7 +137,7 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 | 5. Bước gửi Telegram: `continue-on-error` + retry (5 repo) | `continue-on-error: true` + `curl --retry 3 --retry-all-errors --retry-delay 5 --max-time 30` ở mọi bước Telegram (`notification.yaml`, `release.yaml`) | ✅ |
 | | Áp dụng **8 repo** (7 repo source code + `plexo-common-go`) — Backlog ghi 5 là thiếu | ⚠️ đã duyệt |
 | 6. Xoay vòng file log BE (`/app/tmp`) | `plexo-common-go/logger`: `log.rotate` (`daily` / `hourly` → `console-2026-12-23.log` / `console-2026-12-23-15.log`) + `log.max_size_mb` (vượt thì sang `console-2026-12-23.1.log`…; khởi động lại trong kỳ ghi tiếp phần cuối); tự viết, không thêm thư viện; dev / prod: `daily`, 100 MB | ✅ |
-| | *(Người dùng yêu cầu)* Service không xóa log; `scripts/clean-logs.sh <env> [--days N]` (mặc định 14, xóa trong container vì file thuộc root) + dòng cron hằng tuần trong `deployment.md` | ✅ |
+| | *(Người dùng yêu cầu)* Service không xóa log; `scripts/clean-logs.sh <env> [--days N]` (mặc định 14, xóa trong container vì file thuộc root) + dòng cron hằng tuần trong `deployment.md`. *(Quyết định 2026-12-23)* Mọi cron của Plexo đặt trong crontab của **root**, output ra `/var/log/plexo-<env>-<việc>.log` (không ghi vào bản clone), liệt kê ở mục [*Cron*](../../docs/deployment.md#cron); dev đã cài | ✅ |
 | 6. Log container Docker | Khối `x-logging` (json-file, 10 MB × 3) cho mọi container trong 3 file compose | ✅ |
 | 10. Swap cho server | Server đã có `/swapfile` 2 GB (kiểm tra 2026-12-23); chỉ thêm hướng dẫn cho server mới vào `deployment.md` | ✅ |
 | 18. `start-stack.sh` / `stop-stack.sh` / `down-stack.sh <env>` | Đúng thứ tự Phase 3; hàm chung trong `scripts/lib/stack.sh`; kiểm tra `STACK_NAME` mọi tầng; không hỏi tương tác | ✅ |

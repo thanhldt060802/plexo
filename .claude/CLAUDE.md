@@ -18,7 +18,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | **Prototype giao diện** (HTML tĩnh, mỗi spec có UI một thư mục; chốt trước khi code FE) | [`docs/prototypes/`](../docs/prototypes/README.md) |
 | Làm việc với một repo cụ thể (mục đích, API, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
 | Chạy local | [`docs/development.md`](../docs/development.md) |
-| Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
+| Server, Cloudflare, GitHub, runner, phát hành, vận hành, cron | [`docs/deployment.md`](../docs/deployment.md) |
 | Phát hành nhiều repo lên prod (bộ phiên bản, thứ tự deploy, migration an toàn, checklist, ghi chú phát hành) | [`docs/release.md`](../docs/release.md), [`docs/releases/`](../docs/releases/README.md) |
 | Thao tác quản trị qua API (giftcode, lượt nhập lỗi, mùa, ứng dụng mở rộng), xử lý sự cố nghiệp vụ | [`docs/operations.md`](../docs/operations.md) |
 | Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`Task phases/Backlog.md`](Task%20phases/Backlog.md) |

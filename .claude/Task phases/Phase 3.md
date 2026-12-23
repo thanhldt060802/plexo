@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; tiếp theo M5.
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng (2026-12-23); tiếp theo M6.
 
 ---
 
@@ -26,14 +26,14 @@ Phase hoàn thành khi **mọi dòng dưới đây đạt**, kiểm chứng tron
 
 | # | Tiêu chí | Cách kiểm chứng |
 |---|---|---|
-| D1 | 18 mục ở mục 2 đã làm xong; 17 mục lấy từ Backlog đã xóa khỏi `Backlog.md` | Đối chiếu Backlog |
+| D1 | 17 mục ở mục 2 đã làm xong (mục 7 hoãn — M5); 16 mục lấy từ Backlog đã xóa khỏi `Backlog.md` | Đối chiếu Backlog |
 | D2 | Trận lưu Postgres lỗi được thử lại định kỳ, không cần khởi động lại service | Làm Postgres dev / local không ghi được rồi phục hồi → trận vào lịch sử |
 | D3 | Khóa trận trong bộ nhớ được dọn sau khi trận kết thúc | Unit test + số khóa không tăng sau N trận |
 | D4 | Tải lại trang khi đối thủ offline thấy đúng thông báo; tải lại trang không làm đối thủ thấy chớp *mất kết nối* | Test hai trình duyệt trên dev |
 | D5 | Đối thủ đầu hàng trước khi trang `/play` đồng bộ xong → vẫn thấy kết quả trận đúng | Test trên dev |
 | D6 | Lỗi gửi Telegram không làm job CI báo đỏ | Workflow của 5 repo source code |
 | D7 | Log file BE và log container có giới hạn dung lượng | Cấu hình trong compose / service; kiểm tra trên dev |
-| D8 | Service chết / lỗi 5xx tăng / ổ đĩa đầy → có cảnh báo Telegram | Tắt thử một service dev → nhận cảnh báo |
+| D8 | ~~Service chết / lỗi 5xx tăng / ổ đĩa đầy → có cảnh báo Telegram~~ — *hoãn (M5)*, không tính vào Phase 3 | — |
 | D9 | Sao lưu tự động hằng ngày ra ngoài server; **khôi phục thử thành công** lên một stack trống | Bằng chứng khôi phục trong tài liệu kiểm thử |
 | D10 | Có quy trình đổi secret; đã đổi thử một secret trên dev không gián đoạn ngoài dự kiến | `deployment.md` + test dev |
 | D11 | Dựng lại được dev sạch kèm dữ liệu mẫu bằng lệnh có tài liệu | Chạy theo tài liệu (thời điểm do người dùng chọn) |
@@ -61,7 +61,7 @@ Chi tiết lý do của từng mục: [Backlog](Backlog.md).
 
 5. Bước gửi Telegram trong workflow: `continue-on-error` + retry (5 repo source code).
 6. Xoay vòng log: file log BE (`/app/tmp`) và log container Docker.
-7. Giám sát và cảnh báo về Telegram: uptime, lỗi 5xx, ổ đĩa / RAM.
+7. ~~Giám sát và cảnh báo về Telegram: uptime, lỗi 5xx, ổ đĩa / RAM.~~ *(Hoãn 2026-12-23 — M5.)*
 8. Sao lưu định kỳ và thử khôi phục.
 9. Quy trình đổi secret định kỳ / khi lộ.
 10. Thêm swap cho server — người dùng làm, Claude soạn hướng dẫn.
@@ -93,7 +93,7 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 | M2 | Bộ kiểm thử hồi quy — làm sớm để các mốc sau chạy hồi quy | 14 | **Checkpoint**: đặt ở đâu (repo `plexo` / repo mới — repo mới theo `CLAUDE.md` mục 3), công cụ, cách đọc key |
 | M3 | Nợ kỹ thuật Caro | 1, 2, 3, 4 | Sửa spec 0005 cho mục 3, 4 |
 | M4 | CI, log và script stack | 5, 6, 10, 18 | Các điểm cần chốt ở mục 18 (hỏi khi làm) |
-| M5 | Giám sát và cảnh báo | 7 | **Checkpoint**: công cụ (nhẹ, hợp homelab), thành phần hạ tầng mới |
+| M5 | ~~Giám sát và cảnh báo~~ — **hoãn** | 7 | [Checkpoint 2](Phase%203%20-%20Checkpoint%202.md) (không triển khai) |
 | M6 | Dữ liệu: sao lưu, đổi secret, dựng lại dev | 8, 9, 11 | **Checkpoint**: nơi lưu bản sao lưu ngoài server, lịch, số bản giữ |
 | M7 | Phát hành và vận hành nghiệp vụ | 12, 13 | — (duyệt bằng tài liệu) |
 | — | Kiểm thử trên dev (`Phase 3 - Kiểm thử.md`) → `Phase 3 - Tổng kết.md` | — | — |
@@ -150,6 +150,8 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 
 *Phát hiện:* Postgres khởi động lại khi service đang chạy → mỗi kết nối cũ trong pool trả lỗi 500 (`57P01`) ở lần dùng đầu — có từ trước, ghi vào [Backlog](Backlog.md).
 
+**M5 — giám sát và cảnh báo** (2026-12-23, **hoãn**): Claude soạn nháp [Checkpoint 2](Phase%203%20-%20Checkpoint%202.md) (Gatus + script + GitHub Actions; người dùng chưa đọc, chưa duyệt). *(Quyết định 2026-12-23)* Người dùng hoãn: đích là **Grafana giám sát tập trung** cho dev và prod của nhiều dự án; hạ tầng hiện tại hạn chế (2 nhân, RAM 1,9 GB), dự kiến năm sau nâng cấp hạ tầng, mỗi dự án một VM (một VM cho Plexo) — làm giám sát khi đó. Không dựng công cụ tạm. Mục chuyển lại [Backlog](Backlog.md); tiêu chí D8 không tính vào Phase 3.
+
 ---
 
 ## 4. Ngoài phạm vi Phase 3
@@ -159,3 +161,4 @@ Vẫn nằm trong [Backlog](Backlog.md):
 - **Yêu cầu / tính năng mới** (cần chốt nghiệp vụ): đổi / quên mật khẩu, xóa tài khoản; giới hạn đăng nhập sai; chính sách quyền riêng tư, điều khoản; quản trị xem bảng xếp hạng / chi tiết trận; phân quyền, quản lý API key. Các mục này phải xong **trước khi lên prod**.
 - **Cải tiến kiến trúc lớn**, chưa cần ở quy mô hiện tại: nhiều instance `plexo-caro-game-service`; sự kiện `user.registered` qua message queue.
 - Game Cờ tỷ phú (sau Phase 3); deploy prod (sau Cờ tỷ phú).
+- Giám sát và cảnh báo (mục 7, hoãn từ M5): làm khi nâng cấp hạ tầng, bằng Grafana tập trung.

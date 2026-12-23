@@ -2,29 +2,31 @@
 
 Môi trường local (`STACK_NAME=plexo-local`) chạy trực tiếp từng service (`go run`, `pnpm dev`), không cần Traefik / Cloudflare Tunnel; Postgres và Redis lấy từ `infrastructure/` của repo `plexo`. Kiến trúc và quy ước: [`architecture.md`](architecture.md).
 
-Workspace là repo `plexo`; clone các repository source code vào `src/` (đã ignore, mỗi repo giữ git riêng):
-
-```bash
-git clone https://github.com/thanhldt060802/plexo.git && cd plexo
-git clone https://github.com/thanhldt-plexo/<tên-repo>.git src/<tên-repo>   # plexo-common-go, plexo-admin-service, plexo-caro-game-service, plexo-notification-service, plexo-wallet-service, plexo-gift-service, plexo-main-ui, plexo-caro-game-ui
-```
-
-Thư viện chung `plexo-common-go` là repo private: lệnh Go cần tải module (`go mod tidy`, `go get`, `go mod download`) phải cho Go tải thẳng qua git (`GOPRIVATE`, không qua proxy / sumdb) bằng SSH key của tài khoản GitHub có quyền vào organization — Go tắt hỏi mật khẩu của git nên HTTPS không có credential lưu sẵn sẽ lỗi `could not read Username`. Mọi thứ đặt theo từng lệnh, không ghi vào cấu hình Go / git chung (`go env -w`, `git config --global`) để không ảnh hưởng dự án khác.
-
-Khai báo host SSH riêng trong `~/.ssh/config` (key file quyền `600`; kiểm tra: `ssh -T github-personal` → `Hi <username>!`):
+Mọi repo (cả `plexo` lẫn repo private trong organization `thanhldt-plexo`) dùng git qua **SSH** bằng key của tài khoản GitHub có quyền vào organization — không dùng HTTPS + PAT. Khai báo host SSH riêng trong `~/.ssh/config` (key file quyền `600`; kiểm tra: `ssh -T personal-github` → `Hi <username>!`):
 
 ```
-Host github-personal
+Host personal-github
    HostName github.com
    User git
    IdentityFile ~/.ssh/<private-key>
    IdentitiesOnly yes
 ```
 
-Trong mỗi repo BE (chuyển URL HTTPS của org sang host SSH trên, chỉ cho lệnh này):
+Workspace là repo `plexo`; clone các repository source code vào `src/` (đã ignore, mỗi repo giữ git riêng):
 
 ```bash
-GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.github-personal:thanhldt-plexo/.insteadOf GIT_CONFIG_VALUE_0=https://github.com/thanhldt-plexo/ GOPRIVATE=github.com/thanhldt-plexo/* GOWORK=off go mod tidy
+git clone personal-github:thanhldt060802/plexo.git && cd plexo
+git clone personal-github:thanhldt-plexo/<tên-repo>.git src/<tên-repo>   # plexo-common-go, plexo-admin-service, plexo-caro-game-service, plexo-notification-service, plexo-wallet-service, plexo-gift-service, plexo-main-ui, plexo-caro-game-ui
+```
+
+Bản clone cũ dùng HTTPS thì đổi remote trong từng repo: `git remote set-url origin personal-github:<owner>/<tên-repo>.git` (`<owner>`: `thanhldt060802` cho `plexo`, `thanhldt-plexo` cho repo còn lại).
+
+Thư viện chung `plexo-common-go` là repo private: lệnh Go cần tải module (`go mod tidy`, `go get`, `go mod download`) phải cho Go tải thẳng qua git (`GOPRIVATE`, không qua proxy / sumdb). Go luôn tải theo đường dẫn module (`https://github.com/thanhldt-plexo/…`, không theo remote của repo) và tắt hỏi mật khẩu của git, nên phải chuyển URL đó sang host SSH trên — nếu không sẽ lỗi `could not read Username`. Mọi thứ đặt theo từng lệnh, không ghi vào cấu hình Go / git chung (`go env -w`, `git config --global`) để không ảnh hưởng dự án khác.
+
+Trong mỗi repo BE (chỉ cho lệnh này):
+
+```bash
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url.personal-github:thanhldt-plexo/.insteadOf GIT_CONFIG_VALUE_0=https://github.com/thanhldt-plexo/ GOPRIVATE=github.com/thanhldt-plexo/* GOWORK=off go mod tidy
 ```
 
 Module đã tải nằm trong cache Go (`~/go/pkg/mod`), build / test sau đó không cần các biến này cho tới khi đổi tag.

@@ -39,3 +39,30 @@ secret() {
   [ -n "$v" ] || { echo "Không có $1 trong scripts/.secrets/$ENV.env" >&2; return 1; }
   printf '%s' "$v"
 }
+
+# ── Dùng cho scripts/start-stack.sh, stop-stack.sh, down-stack.sh, clean-logs.sh ──
+
+# Tầng của stack theo thứ tự chạy. Local: service / UI chạy bằng go run / pnpm dev, chỉ có infrastructure.
+stack_tiers() {
+  if [ "$ENV" = local ]; then echo infrastructure; else echo infrastructure service ui; fi
+}
+
+# docker compose trong thư mục của tầng; infrastructure ở dev / prod kèm --profile server (Traefik, cloudflared).
+compose() {
+  local tier=$1; shift
+  local profile=()
+  [ "$tier" = infrastructure ] && [ "$ENV" != local ] && profile=(--profile server)
+  (cd "$tier" && docker compose "${profile[@]}" "$@")
+}
+
+# Mọi tầng của stack đã có .env (do setup-stack.sh sinh) và cùng STACK_NAME với infrastructure/.env.
+require_tier_envs() {
+  local tier name
+  for tier in $(stack_tiers); do
+    [ -f "$tier/.env" ] || { echo "Chưa có $tier/.env — chạy bash scripts/setup-stack.sh $ENV trước" >&2; exit 1; }
+    name=$(sed -n 's/^STACK_NAME=//p' "$tier/.env")
+    [ "$name" = "$STACK_NAME" ] || { echo "$tier/.env có STACK_NAME=$name, khác infrastructure/.env ($STACK_NAME) — chạy lại setup-stack.sh" >&2; exit 1; }
+  done
+}
+
+step() { printf '\n── %s\n' "$*"; }

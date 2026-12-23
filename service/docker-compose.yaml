@@ -8,11 +8,20 @@
 # CI deploy từng service: docker compose pull <service> && docker compose up -d <service>
 name: ${STACK_NAME}-service
 
+# Log container (stdout): giới hạn để không đầy ổ đĩa — mỗi container tối đa 3 file × 10 MB.
+# Lịch sử dài để truy vết nằm ở file log của BE (xoay vòng theo ngày, service/<repo>/tmp/), không ở đây.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   plexo-notification-service:
     image: ${DOCKERHUB_USERNAME}/plexo-notification-service:${PLEXO_NOTIFICATION_SERVICE_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-notification-service
     restart: unless-stopped
+    logging: *logging
     volumes:
       - ./plexo-notification-service/config:/app/config
       - ./plexo-notification-service/tmp:/app/tmp
@@ -29,6 +38,7 @@ services:
     image: ${DOCKERHUB_USERNAME}/plexo-admin-service:${PLEXO_ADMIN_SERVICE_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-admin-service
     restart: unless-stopped
+    logging: *logging
     volumes:
       - ./plexo-admin-service/config:/app/config
       - ./plexo-admin-service/tmp:/app/tmp
@@ -46,6 +56,7 @@ services:
     image: ${DOCKERHUB_USERNAME}/plexo-caro-game-service:${PLEXO_CARO_GAME_SERVICE_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-caro-game-service
     restart: unless-stopped
+    logging: *logging
     volumes:
       - ./plexo-caro-game-service/config:/app/config
       - ./plexo-caro-game-service/tmp:/app/tmp
@@ -63,6 +74,7 @@ services:
     image: ${DOCKERHUB_USERNAME}/plexo-wallet-service:${PLEXO_WALLET_SERVICE_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-wallet-service
     restart: unless-stopped
+    logging: *logging
     volumes:
       - ./plexo-wallet-service/config:/app/config
       - ./plexo-wallet-service/tmp:/app/tmp
@@ -80,6 +92,7 @@ services:
     image: ${DOCKERHUB_USERNAME}/plexo-gift-service:${PLEXO_GIFT_SERVICE_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-gift-service
     restart: unless-stopped
+    logging: *logging
     volumes:
       - ./plexo-gift-service/config:/app/config
       - ./plexo-gift-service/tmp:/app/tmp

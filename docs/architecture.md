@@ -162,6 +162,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
   - Push `main` → không build image (chỉ `notification.yaml` báo commit). Không tạo tag từ `develop`.
   - FE nhận `NEXT_PUBLIC_*` qua build-arg từ Variables `DEV_NEXT_PUBLIC_*` / `PROD_NEXT_PUBLIC_*` (Dockerfile báo lỗi nếu thiếu).
 - `.github/workflows/notification.yaml` (mọi repo source code và `plexo-common-go`): báo Telegram khi push nhánh, tạo pull request và push tag (tin "New tag" kèm link trang tag — ngay khi tag lên, trước thông báo "Release" của `release.yaml` sau khi build image).
+- Mọi bước gửi Telegram (`notification.yaml`, `release.yaml`) đặt `continue-on-error: true` và `curl --retry 3 --retry-all-errors --retry-delay 5 --max-time 30`: mạng runner lỗi khi gọi Telegram không làm job báo đỏ (build / deploy đã xong).
 - Image Docker Hub: `<DOCKERHUB_USERNAME>/<tên repo>` (ví dụ `thanhldt060802/plexo-admin-service`).
 - **Đánh version** — tag semver `vMAJOR.MINOR.PATCH` tạo trên `main`; mỗi repo đánh version độc lập (không cần đồng bộ số giữa các repo). Tag đã push không xóa / tạo lại — lỗi thì phát hành bản kế tiếp.
   - **Repo source code (app)** — version của bản phát hành (tag = tag image Docker), bắt đầu `v1.0.0` khi lên prod lần đầu:
@@ -220,6 +221,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 - **Version thư viện**: `go get -u ./...` + `go mod tidy` (làm ở `plexo-common-go` trước, phát hành tag, rồi tới từng service); directive `go` chỉ trong 1.26.x — thư viện nào đòi Go mới hơn thì giữ bản cũ.
 - **Migration**: cặp `migrations/<yyyyMMddHHmmss>_<tên>.up.sql` / `.down.sql`, tự chạy khi khởi động nếu `database.auto_migrate = true`.
 - **Docker**: build `golang:1.26-alpine`, runtime `alpine:3.23`; config mount vào `/app/config`, log vào `/app/tmp`.
+- **Log**: stdout (Docker giữ, giới hạn 10 MB × 3 file mỗi container — khối `x-logging` trong compose) và file `log.file` trên dev / prod, xoay vòng theo `log.rotate` (`daily` / `hourly` — `console-<ngày>[-<giờ>].log`) và chia phần theo `log.max_size_mb` (`console-<ngày>.<n>.log`). Service không tự xóa file log: dọn bằng `scripts/clean-logs.sh` (hạ tầng, [`deployment.md`](deployment.md) *Vận hành*).
 
 **Thư viện chung `plexo-common-go`**
 

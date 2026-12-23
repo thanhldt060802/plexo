@@ -139,6 +139,12 @@ git clone https://github.com/thanhldt060802/plexo.git /srv/plexo/prod
 ```bash
 cd /srv/plexo/prod                       # dev: /srv/plexo/dev và thay prod bằng dev
 bash scripts/setup-stack.sh prod         # lần đầu: cảnh báo secret input → nhập vào scripts/.secrets/prod.env rồi chạy lại
+bash scripts/start-stack.sh prod --pull  # = 4 bước setup-stack in ra (dưới đây), theo đúng thứ tự
+```
+
+`start-stack.sh` làm đúng các bước *Tiếp theo* mà `setup-stack.sh` in ra — chạy tay từng bước cũng được:
+
+```bash
 (cd infrastructure && docker compose --profile server up -d)
 bash infrastructure/postgres/setup.sh prod && bash infrastructure/redis/setup.sh prod
 (cd service && docker compose pull && docker compose up -d)
@@ -248,8 +254,23 @@ Giá trị theo môi trường (đặt trong file mẫu):
 
 - Ba compose project mỗi stack: `infrastructure/` (`<STACK_NAME>-infrastructure`), `service/` (`<STACK_NAME>-service`, BE), `ui/` (`<STACK_NAME>-ui`, FE) — cùng network `<STACK_NAME>`; chạy theo thứ tự infrastructure → service → ui. Xem theo project: `docker compose ls`, `docker compose -p <project> ps -a`.
 - Mọi container đặt `restart: unless-stopped`: reboot server thì Docker (bật `systemctl enable docker`) tự chạy lại; service BE có thể khởi động lại vài lần tới khi Postgres sẵn sàng.
-- Log: `docker compose logs -f <tên>` trong `service/` hoặc `ui/`; file log BE trong `service/<service>/tmp/`.
-- Dừng / gỡ hạ tầng của stack phải kèm profile: `docker compose --profile server down` (thiếu profile thì Traefik / cloudflared không bị gỡ).
+- **Chạy / tắt / gỡ cả stack bằng một lệnh** (từ gốc bản clone, sau `setup-stack.sh`; local xem [`development.md`](development.md) mục 1 — chỉ Postgres / Redis):
+
+  | Lệnh | Làm gì |
+  |---|---|
+  | `bash scripts/start-stack.sh <env> [--pull]` | `infrastructure` (`--profile server`) → hai `setup.sh` → `service` → `ui`. Mặc định **không pull**: chạy đúng image đang có theo `*_IMAGE_TAG` (chưa có thì compose tự kéo) — tránh tự nâng phiên bản ở prod ngoài quy trình *Phát hành*; `--pull` kéo bản mới của image service / ui. Image hạ tầng không tự pull. Chạy lại bao nhiêu lần cũng được; `setup.sh` của Redis restart redis mỗi lần (dữ liệu giữ nhờ AOF). |
+  | `bash scripts/stop-stack.sh <env>` | `docker compose stop` theo thứ tự `ui` → `service` → `infrastructure`; container giữ nguyên. |
+  | `bash scripts/down-stack.sh <env>` (prod: thêm `--yes`) | `docker compose down` theo thứ tự `ui` → `service` → `infrastructure` (kèm profile — không sót Traefik / cloudflared). Chỉ gỡ container / network: **dữ liệu giữ nguyên** (`infrastructure/*/data`, `service/*/tmp`, `scripts/.secrets`); xóa dữ liệu theo *Thiết lập stack* (tạo lại từ đầu). Prod thiếu `--yes` thì dừng và giải thích. |
+
+  Ba script kiểm tra env khớp `STACK_NAME` của bản clone và mọi tầng đã có `.env`, không hỏi tương tác; tầng nào lỗi thì dừng ngay.
+- **Log**:
+  - Container (stdout): `docker compose logs -f <tên>` trong `service/` hoặc `ui/`. Mọi container giới hạn **10 MB × 3 file** (khối `x-logging` trong ba file compose) — chỉ giữ log gần nhất, không để truy vết xa.
+  - File log BE: `service/<service>/tmp/` (mount `/app/tmp`), xoay vòng theo ngày `console-<yyyy-MM-dd>.log` (`log.rotate`: `daily` / `hourly`), trong ngày vượt `log.max_size_mb` (100) thì sang phần `console-<ngày>.1.log`, `.2.log`… Đổi kiểu xoay vòng / dung lượng trong `config.json.<env>.example` của service rồi `setup-stack.sh` + restart service.
+  - **Dọn file log** — service không tự xóa: `bash scripts/clean-logs.sh <env> [--days N]` xóa file `*.log` không ghi thêm quá N ngày (mặc định **14**) trong từng BE đang chạy (chạy `find` trong container vì file thuộc root) và in file đã xóa. Đặt cron hằng tuần bằng user chạy stack (`crontab -e`), ví dụ dev — Chủ nhật 3:00:
+
+    ```
+    0 3 * * 0 cd /srv/plexo/dev && bash scripts/clean-logs.sh dev >> /srv/plexo/dev/service/clean-logs.log 2>&1
+    ```
 - Dữ liệu Postgres / Redis của stack nằm trong `infrastructure/postgres/data`, `infrastructure/redis/data` của bản clone đó; secret của stack nằm trong `scripts/.secrets/<env>.env` — sao lưu cùng nhau (chuyển server: [Chuyển sang server mới](#chuyển-sang-server-mới)).
 - Cập nhật cấu hình compose: `git pull` trong bản clone rồi `docker compose up -d` lại.
 - Kiểm tra nhanh: `https://api-<app>[-<env>].thanhldt.site/<service>/health` của từng BE.
@@ -270,13 +291,12 @@ Trạng thái của một stack chỉ gồm 3 thứ — mọi file khác (`.env`
 
 Làm cho từng môi trường (ví dụ `dev`; prod thay `dev` bằng `prod`):
 
-1. **Chuẩn bị server mới** như *Thiết lập lần đầu*: Docker (`systemctl enable docker`), `git`, `python3`, user chạy stack trong group `docker`, `docker login` nếu repository Docker Hub private; stack dev cài thêm self-hosted runner (mục 4) — label `homelab-server-01` chỉ nên có trên **một** runner, gỡ runner ở server cũ.
+1. **Chuẩn bị server mới** như *Thiết lập lần đầu*: swap khoảng 2 GB (tránh OOM khi chạy hai stack và lúc deploy — xem dưới), Docker (`systemctl enable docker`), `git`, `python3`, user chạy stack trong group `docker`, `docker login` nếu repository Docker Hub private; stack dev cài thêm self-hosted runner (mục 4) — label `homelab-server-01` chỉ nên có trên **một** runner, gỡ runner ở server cũ.
 2. **Clone** bản clone mới như mục 5 (`/srv/plexo/dev`, bằng user chạy runner) — **chưa chạy** `setup-stack.sh`.
 3. **Dừng stack cũ** để dữ liệu không đổi giữa chừng (Postgres đang chạy mà chép thì dữ liệu có thể hỏng):
 
    ```bash
-   cd /srv/plexo/dev
-   (cd ui && docker compose down); (cd service && docker compose down); (cd infrastructure && docker compose --profile server down)
+   cd /srv/plexo/dev && bash scripts/down-stack.sh dev      # prod: bash scripts/down-stack.sh prod --yes
    ```
 
    Từ lúc này tới khi server mới chạy, môi trường không truy cập được. Dừng cả cloudflared cũ (đã gỡ ở lệnh trên) là bắt buộc: hai server cùng token tunnel thì Cloudflare chia traffic cho cả hai.
@@ -290,5 +310,15 @@ Làm cho từng môi trường (ví dụ `dev`; prod thay `dev` bằng `prod`):
    ```
 
    File backup chứa secret và dữ liệu người dùng: xóa khỏi cả hai server sau khi xong.
-5. **Thiết lập và chạy** trên server mới theo mục 5: `bash scripts/setup-stack.sh dev` (token tunnel đã có trong file lưu, không phải điền lại), `infrastructure` (`--profile server`), hai `setup.sh` (tài khoản đã có trong dữ liệu được giữ, bước kiểm tra phải đăng nhập được), rồi `service` → `ui`.
+5. **Thiết lập và chạy** trên server mới theo mục 5: `bash scripts/setup-stack.sh dev` (token tunnel đã có trong file lưu, không phải điền lại), rồi `bash scripts/start-stack.sh dev` — `infrastructure` (`--profile server`), hai `setup.sh` (tài khoản đã có trong dữ liệu được giữ, bước kiểm tra phải đăng nhập được), rồi `service` → `ui`.
 6. **Kiểm tra**: tunnel trên Cloudflare **Healthy** (chỉ 1 connector, của server mới), `/<service>/health` của từng BE, đăng nhập bằng tài khoản cũ được. Ổn định rồi mới xóa bản clone và dữ liệu ở server cũ.
+
+**Swap** (server hiện tại `homelab-server-01` đã có `/swapfile` 2 GB) — kiểm tra `swapon --show`; chưa có thì:
+
+```bash
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf && sudo sysctl --system
+swapon --show && free -h
+```

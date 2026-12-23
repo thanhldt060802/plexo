@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23), chờ người dùng xem; tiếp theo M4.
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; tiếp theo M5.
 
 ---
 
@@ -129,6 +129,26 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 | | *Đang kết nối lại…* cũng thành nhãn cạnh tên mình | ➕ đã duyệt |
 | 4. Màn chơi hiện kết quả đúng khi trận kết thúc trước lúc `/play` kịp đồng bộ — *có thể kèm `match.sync` trả trận vừa kết thúc* | **Không đổi `match.sync`**: gặp `MATCH_NOT_FOUND` thì FE đọc chi tiết trận (REST, đã có `rating`, `stake`) và hiện hộp kết quả | ⚠️ đã duyệt |
 | | Áp dụng cả khi mở lại đường dẫn `/play` của trận cũ (trước đây: *Trận đấu không còn diễn ra*) | ➕ đã duyệt |
+
+**M4 — CI, log và script stack** (2026-12-23, người dùng duyệt kế hoạch kèm 2 điều chỉnh: file log BE xoay vòng theo ngày / giờ **và** theo dung lượng, dọn log là việc của hạ tầng; server đã có swap 2 GB).
+
+| Yêu cầu gốc | Cách làm | |
+|---|---|---|
+| 5. Bước gửi Telegram: `continue-on-error` + retry (5 repo) | `continue-on-error: true` + `curl --retry 3 --retry-all-errors --retry-delay 5 --max-time 30` ở mọi bước Telegram (`notification.yaml`, `release.yaml`) | ✅ |
+| | Áp dụng **8 repo** (7 repo source code + `plexo-common-go`) — Backlog ghi 5 là thiếu | ⚠️ đã duyệt |
+| 6. Xoay vòng file log BE (`/app/tmp`) | `plexo-common-go/logger`: `log.rotate` (`daily` / `hourly` → `console-2026-12-23.log` / `console-2026-12-23-15.log`) + `log.max_size_mb` (vượt thì sang `console-2026-12-23.1.log`…; khởi động lại trong kỳ ghi tiếp phần cuối); tự viết, không thêm thư viện; dev / prod: `daily`, 100 MB | ✅ |
+| | *(Người dùng yêu cầu)* Service không xóa log; `scripts/clean-logs.sh <env> [--days N]` (mặc định 14, xóa trong container vì file thuộc root) + dòng cron hằng tuần trong `deployment.md` | ✅ |
+| 6. Log container Docker | Khối `x-logging` (json-file, 10 MB × 3) cho mọi container trong 3 file compose | ✅ |
+| 10. Swap cho server | Server đã có `/swapfile` 2 GB (kiểm tra 2026-12-23); chỉ thêm hướng dẫn cho server mới vào `deployment.md` | ✅ |
+| 18. `start-stack.sh` / `stop-stack.sh` / `down-stack.sh <env>` | Đúng thứ tự Phase 3; hàm chung trong `scripts/lib/stack.sh`; kiểm tra `STACK_NAME` mọi tầng; không hỏi tương tác | ✅ |
+| 18. Chốt: `down` không xóa dữ liệu | `docker compose down` không `-v`; dữ liệu là thư mục bind mount | ✅ |
+| 18. Chốt: `start` có pull không | Mặc định không; cờ `--pull` cho image service / ui | ➕ đã duyệt |
+| 18. Chốt: local | Chỉ Postgres / Redis (BE / FE chạy tay bằng `go run` / `pnpm dev`) | ✅ |
+| 18. Chốt: `down` prod có xác nhận không | Cờ `--yes` bắt buộc (không hỏi tương tác) | ➕ đã duyệt |
+
+*Kết quả (local):* unit test logger (đổi kỳ, theo giờ, chia theo dung lượng, khởi động lại ghi tiếp phần cuối / mở phần mới khi đầy, không xoay vòng giữ một file) đạt, kể cả `-race`; `golangci-lint` sạch; 5 service build / vet đạt với `go.work`; `plexo-notification-service` chạy thật ghi `console-2026-12-23-15.log` (`hourly`). Script trên stack local: `stop` → `down` → `start` — dữ liệu còn nguyên (70 User). Bản sao stack dev chạy trên máy local (bỏ token tunnel): `start --pull` lên đủ 3 tầng (4 / 5 / 2 container), `/health` 4 BE đạt; `stop` → `start`, `down` (0 container còn lại) → `start`, dữ liệu giữ nguyên; `clean-logs --days 14` xóa đúng file cũ, giữ file mới; `down prod` thiếu `--yes`, `--days 0`, `clean-logs local` đều bị chặn. Log container `max-size 10m, max-file 3`. 8 repo: YAML hợp lệ, mọi bước Telegram có `continue-on-error`. Bộ hồi quy 25/25. Chạy trên dev làm cùng kiểm thử cuối phase.
+
+*Phát hiện:* Postgres khởi động lại khi service đang chạy → mỗi kết nối cũ trong pool trả lỗi 500 (`57P01`) ở lần dùng đầu — có từ trước, ghi vào [Backlog](Backlog.md).
 
 ---
 

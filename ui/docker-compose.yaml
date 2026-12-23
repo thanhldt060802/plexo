@@ -7,6 +7,14 @@
 # CI deploy từng ứng dụng: docker compose pull <ứng dụng> && docker compose up -d <ứng dụng>
 name: ${STACK_NAME}-ui
 
+# Log container (stdout): giới hạn để không đầy ổ đĩa — mỗi container tối đa 3 file × 10 MB.
+# Lịch sử dài để truy vết nằm ở file log của BE (xoay vòng theo ngày, service/<repo>/tmp/), không ở đây.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   # NEXT_PUBLIC_* đã gắn vào image lúc build (CI, variables DEV_ / PROD_NEXT_PUBLIC_*); ở đây chỉ có biến đọc lúc chạy.
 
@@ -14,6 +22,7 @@ services:
     image: ${DOCKERHUB_USERNAME}/plexo-main-ui:${PLEXO_MAIN_UI_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-main-ui
     restart: unless-stopped
+    logging: *logging
     environment:
       - ADMIN_API_INTERNAL_URL=http://plexo-admin-service:8000/admin/v1
       - SESSION_COOKIE_NAME=${SESSION_COOKIE_NAME}
@@ -32,6 +41,7 @@ services:
     image: ${DOCKERHUB_USERNAME}/plexo-caro-game-ui:${PLEXO_CARO_GAME_UI_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-caro-game-ui
     restart: unless-stopped
+    logging: *logging
     environment:
       - CARO_GAME_API_INTERNAL_URL=http://plexo-caro-game-service:8000/caro-game/v1
       - SESSION_COOKIE_NAME=${SESSION_COOKIE_NAME}

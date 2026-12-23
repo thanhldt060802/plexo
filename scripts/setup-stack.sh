@@ -51,10 +51,12 @@ else
   echo "Tiếp theo (từ gốc repo plexo; file cấu hình đổi thì chạy lại lệnh của tầng đó để container nhận cấu hình mới):"
 fi
 if [ "$ENV" = local ]; then
+  echo "  Bước 1–2 bằng một lệnh: bash scripts/start-stack.sh local"
   echo "  1. (cd infrastructure && docker compose up -d)"
   echo "  2. bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local"
   echo "  3. Chạy từng service: go run ./cmd/server (BE, plexo-admin-service trước); sau đó chạy từng ui: pnpm dev (FE)"
 else
+  echo "  Cả 4 bước bằng một lệnh: bash scripts/start-stack.sh $ENV --pull"
   echo "  1. (cd infrastructure && docker compose --profile server up -d)"
   echo "  2. bash infrastructure/postgres/setup.sh $ENV && bash infrastructure/redis/setup.sh $ENV"
   echo "  3. (cd service && docker compose pull && docker compose up -d)"

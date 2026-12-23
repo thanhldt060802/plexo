@@ -13,7 +13,9 @@
     "log": {
         "level": "info",
         "format": "json",
-        "file": "/app/tmp/console.log"
+        "file": "/app/tmp/console.log",
+        "rotate": "daily",
+        "max_size_mb": 100
     },
     "database": {
         "host": "postgres",

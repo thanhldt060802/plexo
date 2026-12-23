@@ -9,11 +9,20 @@
 #   Sau khi bật: bash infrastructure/postgres/setup.sh <env> && bash infrastructure/redis/setup.sh <env>
 name: ${STACK_NAME}-infrastructure
 
+# Log container (stdout): giới hạn để không đầy ổ đĩa — mỗi container tối đa 3 file × 10 MB.
+# Lịch sử dài để truy vết nằm ở file log của BE (xoay vòng theo ngày, service/<repo>/tmp/), không ở đây.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   postgres:
     image: postgres:18-alpine
     container_name: ${STACK_NAME}-postgres
     restart: unless-stopped
+    logging: *logging
     # Chỉ mở cho chính máy chủ (debug / chạy local); mỗi stack một port khác nhau
     ports:
       - "127.0.0.1:${POSTGRES_PORT}:5432"
@@ -36,6 +45,7 @@ services:
     image: redis:8-alpine
     container_name: ${STACK_NAME}-redis
     restart: unless-stopped
+    logging: *logging
     ports:
       - "127.0.0.1:${REDIS_PORT}:6379"
     # AOF để restart không mất phiên đăng nhập / trận đang chơi. users.acl sinh từ users.acl.example
@@ -53,6 +63,7 @@ services:
     image: traefik:v3
     container_name: ${STACK_NAME}-traefik
     restart: unless-stopped
+    logging: *logging
     profiles: ["server"]
     command:
       - --providers.docker=true
@@ -77,6 +88,7 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: ${STACK_NAME}-cloudflared
     restart: unless-stopped
+    logging: *logging
     profiles: ["server"]
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:

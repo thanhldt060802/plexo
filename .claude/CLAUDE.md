@@ -40,7 +40,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 
 | Repository | Loại | Trạng thái | Vai trò |
 |---|---|---|---|
-| `plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh`; bộ kiểm thử hồi quy `tests/regression/`. |
+| `plexo` | Tài liệu / DevOps | Đang dùng | Tài liệu dự án, `.claude/`; docker-compose hạ tầng (Traefik, Cloudflare Tunnel, Postgres, Redis), cấu hình deploy BE / FE, `scripts/setup-stack.sh` và script chạy / tắt / gỡ stack, dọn log; bộ kiểm thử hồi quy `tests/regression/`. |
 | `plexo-common-go` | Thư viện Go | Đang dùng | Code hạ tầng dùng chung cho mọi repo BE (module `github.com/thanhldt-plexo/plexo-common-go`, phát hành bằng tag). |
 | `plexo-notification-service` | BE (Go) | Đã khởi tạo, chưa có nghiệp vụ | Các tính năng liên quan đến thông báo. |
 | `plexo-admin-service` | BE (Go) | Hoàn thành Phase 2 | User dùng chung, xác thực tập trung (login / logout / verify), resource dùng chung (`extension-apps`). |

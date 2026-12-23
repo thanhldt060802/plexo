@@ -19,7 +19,7 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 | `config` | Đọc `config.json` bằng viper |
 | `database` | Kết nối Postgres bằng bun (ghép DSN từ từng trường, escape mật khẩu) + chạy migration |
 | `httpserver` | HTTP server Huma (`humago`): middleware request id / log / recover / CORS, `/health`, `/docs` (kèm security scheme `session` / `adminKey` / `internalKey`), `HandleRaw` cho endpoint không qua Huma |
-| `logger` | `log/slog` (JSON / text, ghi file tùy chọn) |
+| `logger` | `log/slog` (JSON / text); ghi thêm ra file tùy chọn (`file`), xoay vòng theo `rotate` (`daily` / `hourly` — chèn kỳ vào tên: `console-2026-12-23.log`, `console-2026-12-23-15.log`) và chia phần khi vượt `max_size_mb` (`console-2026-12-23.1.log`…; khởi động lại trong kỳ thì ghi tiếp phần cuối). Không tự xóa file cũ — dọn là việc của hạ tầng (`plexo/scripts/clean-logs.sh`) |
 | `pagination` | Tham số / kết quả phân trang `{items, page, page_size, total}` |
 | `redis` | Kết nối Redis (go-redis, ACL user) — trong service import với tên `commonredis` |
 | `repository`, `repository/db` | `Repository[T]` generic, `ErrNotFound`, `ErrUniqueViolation`; triển khai bun `Base[T]` |

@@ -56,12 +56,21 @@ Script chỉ sinh file, không chạy gì; lần nào chạy cũng như lần đ
 - `.env` của từng repo FE từ `.env.example` (cùng quy tắc; hiện không có secret, chỉ URL BE local và tên cookie);
 - sinh lại file tài khoản hạ tầng từ file mẫu: `infrastructure/redis/users.acl`, `infrastructure/postgres/init-database-with-account.sql`.
 
-Rồi bật Postgres + Redis (không cần Traefik / cloudflared) và tạo tài khoản — đúng các lệnh script in ra:
+Rồi bật Postgres + Redis (không cần Traefik / cloudflared) và tạo tài khoản bằng một lệnh — tương đương hai bước đầu script in ra (`docker compose up -d` trong `infrastructure/`, rồi hai `setup.sh`):
 
 ```bash
-(cd infrastructure && docker compose up -d)
-bash infrastructure/postgres/setup.sh local && bash infrastructure/redis/setup.sh local
+bash scripts/start-stack.sh local
 ```
+
+Ở local chỉ Postgres / Redis chạy bằng Docker (BE / FE chạy tay ở mục 2, 3) nên ba script stack chỉ thao tác hai container này:
+
+| Lệnh | Làm gì |
+|---|---|
+| `bash scripts/start-stack.sh local` | Bật Postgres + Redis, tạo tài khoản còn thiếu (chạy lại bao nhiêu lần cũng được) |
+| `bash scripts/stop-stack.sh local` | Tắt (giữ container) |
+| `bash scripts/down-stack.sh local` | Gỡ container / network — **dữ liệu giữ nguyên** (`infrastructure/*/data`); xóa dữ liệu: [`deployment.md`](deployment.md) *Thiết lập stack* |
+
+Tắt / gỡ hạ tầng khi BE đang chạy: tắt BE trước, hoặc khởi động lại BE sau khi bật lại — kết nối Postgres cũ trong pool trả lỗi 500 ở lần dùng đầu ([Backlog](../.claude/Task%20phases/Backlog.md)).
 
 Tài khoản hạ tầng theo file mẫu trong `infrastructure/`. Thêm repo mới: clone vào `src/` rồi chạy lại; repo BE có database thì thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 

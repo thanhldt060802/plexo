@@ -62,6 +62,8 @@ Repo `plexo` public; các repo source code và thư viện private trong organiz
 | [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, tính năng, API, dữ liệu, cấu hình |
 | [`docs/development.md`](docs/development.md) | Chạy local |
 | [`docs/deployment.md`](docs/deployment.md) | Dựng môi trường trên server, phát hành, vận hành |
+| [`docs/release.md`](docs/release.md) | Quy trình phát hành nhiều repo: bộ phiên bản, thứ tự deploy, migration an toàn, checklist; ghi chú phát hành ở [`docs/releases/`](docs/releases/README.md) |
+| [`docs/operations.md`](docs/operations.md) | Vận hành nghiệp vụ: thao tác quản trị qua API, xử lý sự cố thường gặp |
 | [`docs/glossary.md`](docs/glossary.md) | Thuật ngữ vi / en và mã dùng trong API / DB |
 | [`tests/regression/`](tests/regression/README.md) | Bộ kiểm thử hồi quy — 25 ca luồng chính, chạy một lệnh trên local / dev |
 | [`.claude/Task phases/Backlog.md`](.claude/Task%20phases/Backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |

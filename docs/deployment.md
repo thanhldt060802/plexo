@@ -229,6 +229,8 @@ Giá trị theo môi trường (đặt trong file mẫu):
 
 ## Phát hành
 
+Lệnh build / deploy một repo. Phát hành **nhiều repo** lên prod (bộ phiên bản, thứ tự deploy, migration an toàn, checklist, ghi chú phát hành): [`release.md`](release.md). Thao tác quản trị và xử lý sự cố nghiệp vụ: [`operations.md`](operations.md).
+
 1. Làm việc trên `develop`: mỗi push tự build image `:develop-latest` / `:develop-<sha>` và deploy lên dev (Telegram báo kết quả) → kiểm thử trên `plexo-dev.thanhldt.site`.
 2. Pull request `develop` → `main` ở các repo thay đổi; CI chạy trên PR.
 3. Merge rồi tạo tag version trên `main` (chọn PATCH / MINOR / MAJOR theo [`architecture.md`](architecture.md) mục 10 — *Đánh version*):

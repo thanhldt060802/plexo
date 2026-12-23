@@ -19,6 +19,8 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Làm việc với một repo cụ thể (mục đích, API, dữ liệu, cấu hình) | [`docs/repositories/<repo>.md`](../docs/repositories/) |
 | Chạy local | [`docs/development.md`](../docs/development.md) |
 | Server, Cloudflare, GitHub, runner, phát hành, vận hành | [`docs/deployment.md`](../docs/deployment.md) |
+| Phát hành nhiều repo lên prod (bộ phiên bản, thứ tự deploy, migration an toàn, checklist, ghi chú phát hành) | [`docs/release.md`](../docs/release.md), [`docs/releases/`](../docs/releases/README.md) |
+| Thao tác quản trị qua API (giftcode, lượt nhập lỗi, mùa, ứng dụng mở rộng), xử lý sự cố nghiệp vụ | [`docs/operations.md`](../docs/operations.md) |
 | Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`Task phases/Backlog.md`](Task%20phases/Backlog.md) |
 | Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](Task%20phases/) (`Phase <n>.md`, checkpoint, kiểm thử, tổng kết, `Backlog.md`) — khung: [`Mẫu tài liệu phase.md`](Task%20phases/M%E1%BA%ABu%20t%C3%A0i%20li%E1%BB%87u%20phase.md) |
 | Vì sao hệ thống như hiện nay — mục lục mọi quyết định đã chốt (ngày, nội dung, link tới nơi ghi) | [`Task phases/Quyết định.md`](Task%20phases/Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh.md) |

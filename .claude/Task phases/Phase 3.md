@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng (2026-12-23); M6 (dữ liệu) **hoãn** tới khi mở rộng server (2026-12-23); tiếp theo M7.
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng (2026-12-23); M6 (dữ liệu) **hoãn** tới khi mở rộng server (2026-12-23); M7 (phát hành, vận hành nghiệp vụ) xong, đã duyệt (2026-12-23); tiếp theo kiểm thử trên dev.
 
 ---
 
@@ -153,6 +153,21 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 **M5 — giám sát và cảnh báo** (2026-12-23, **hoãn**): Claude soạn nháp [Checkpoint 2](Phase%203%20-%20Checkpoint%202.md) (Gatus + script + GitHub Actions; người dùng chưa đọc, chưa duyệt). *(Quyết định 2026-12-23)* Người dùng hoãn: đích là **Grafana giám sát tập trung** cho dev và prod của nhiều dự án; hạ tầng hiện tại hạn chế (2 nhân, RAM 1,9 GB), dự kiến năm sau nâng cấp hạ tầng, mỗi dự án một VM (một VM cho Plexo) — làm giám sát khi đó. Không dựng công cụ tạm. Mục chuyển lại [Backlog](Backlog.md); tiêu chí D8 không tính vào Phase 3.
 
 **M6 — sao lưu, đổi secret, dựng lại dev** (2026-12-23, **hoãn**): Claude soạn nháp [Checkpoint 3](Phase%203%20-%20Checkpoint%203.md) (sao lưu mã hóa ra R2 / B2, thử khôi phục tự động, `rotate-secret.sh`, `reset-stack.sh` + dữ liệu mẫu qua API; người dùng chỉ xem tóm tắt trong chat, chưa đọc file, chưa duyệt). *(Quyết định 2026-12-23)* Người dùng hoãn: đây là phần vận hành hạ tầng nói chung, làm khi mở rộng server (cùng đợt với giám sát — M5). Các mục chuyển lại [Backlog](Backlog.md); tiêu chí D9, D10, D11 không tính vào Phase 3.
+
+**M7 — phát hành và vận hành nghiệp vụ** (2026-12-23, người dùng duyệt tài liệu và mọi dòng ➕): [`docs/release.md`](../../docs/release.md) + [`docs/releases/`](../../docs/releases/README.md) (mục 12), [`docs/operations.md`](../../docs/operations.md) (mục 13).
+
+| Yêu cầu gốc ([Backlog](Backlog.md)) | Cách làm | |
+|---|---|---|
+| 12. Checklist phát hành | `release.md` mục 5: trước khi tag / phát hành / sau khi deploy | ✅ |
+| 12. Ghi chú phát hành / changelog mỗi version | Một file mỗi lần phát hành prod trong `docs/releases/` (mẫu trong README); không changelog riêng từng repo — lịch sử nghiệp vụ ở dòng *Lịch sử* của spec | ✅ |
+| 12. Bộ version đi cùng nhau giữa các repo phụ thuộc | `release.md` mục 1: prod **ghim đúng tag** trong `service/.env.prod.example` / `ui/.env.prod.example` thay cho `latest` → bộ phiên bản = một commit repo `plexo`; rollback cả bộ = quay commit đó | ➕ đã duyệt (đổi cách deploy prod: trước đây `latest`; file mẫu đổi ở lần phát hành prod đầu tiên) |
+| 12. Thứ tự deploy khi đổi contract nội bộ | `release.md` mục 2: sơ đồ phụ thuộc, bên được gọi trước bên gọi, FE sau BE; đổi contract qua hai lần phát hành (mở rộng → thu hẹp); ngoại lệ đường dẫn handler giftcode | ✅ |
+| 12. Quy tắc migration an toàn; khi nào dùng `.down.sql` | `release.md` mục 3: bảng được / phải tách hai lần phát hành; `.down.sql` chỉ dùng local / dev, không chạy trên prod | ✅ |
+| | `release.md` mục 6: phát hành `plexo-common-go` | ➕ đã duyệt |
+| 13. Tài liệu "việc → lệnh → kiểm tra": tạo giftcode / mùa, xử lý lượt nhập lỗi, gọi lại phần quà, tắt handler… | `operations.md` mục 1 (lấy admin key, biến shell không lộ key), mục 2: giftcode, lượt nhập + gọi lại (cả gọi lại hàng loạt), handler, mùa, ứng dụng mở rộng, tra cứu | ✅ |
+| 13. Xử lý sự cố thường gặp (wallet chết thì giftcode / cược ra sao, gift retry hết hạn…) | `operations.md` mục 3: bảng 14 trường hợp sự cố — triệu chứng, hệ thống tự làm gì, xử lý | ✅ |
+
+*Kết quả (local):* chạy từng lệnh của `operations.md` mục 2 trên stack local, đạt: tạo code PXC + vé, tạo hàng loạt, tìm / xem / sửa / tắt code; nhập code → xem lượt nhập; handler sai đường dẫn → lượt nhập `failed` (`last_error` 404) → sửa URL → vòng gọi lại hàng loạt → `succeeded`; gọi lại lượt đã đủ quà → `409 GIFT_REDEMPTION_NOT_RETRYABLE`; tạo / đổi tên / đổi lịch / xóa mùa; thêm / sửa / xóa ứng dụng mở rộng; tra User, thống kê. Dữ liệu test có tiền tố `TESTOPS` / `test.ops` (đã tắt). Sửa khi chạy thử: bảng xếp hạng của mùa chỉ cho người dùng đăng nhập (không nhận admin key) — bỏ lệnh đó khỏi tài liệu. Chạy trên dev (D13) làm cùng kiểm thử cuối phase.
 
 ---
 

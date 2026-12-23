@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đã chốt phạm vi** (2026-12-22), chưa bắt đầu.
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); tiếp theo M2 (Checkpoint bộ kiểm thử hồi quy).
 
 ---
 
@@ -97,6 +97,13 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 | M6 | Dữ liệu: sao lưu, đổi secret, dựng lại dev | 8, 9, 11 | **Checkpoint**: nơi lưu bản sao lưu ngoài server, lịch, số bản giữ |
 | M7 | Phát hành và vận hành nghiệp vụ | 12, 13 | — (duyệt bằng tài liệu) |
 | — | Kiểm thử trên dev (`Phase 3 - Kiểm thử.md`) → `Phase 3 - Tổng kết.md` | — | — |
+
+**M1 — quy trình và tài liệu nền** (2026-12-23, đã duyệt):
+
+- Mục 15: [`Mẫu tài liệu phase.md`](Mẫu%20tài%20liệu%20phase.md) — khung `Phase <n>.md` (Definition of Done đo được từ đầu), checkpoint, kiểm thử (thêm mục *Đối chiếu Definition of Done*), tổng kết; `CLAUDE.md` mục 4 dẫn tới.
+- Mục 16: bảng *Đối chiếu yêu cầu* bắt buộc khi đưa spec ra duyệt (mẫu trong file mẫu; `CLAUDE.md` mục 4). [Quyết định](Quyết%20định.md) — mục lục 44 quyết định Phase 1–3 (ngày, loại, tóm tắt, link nơi ghi, hiệu lực); quy tắc thêm dòng trong cùng thay đổi ghi ở `CLAUDE.md` mục 4.
+- Mục 17: [`docs/glossary.md`](../../docs/glossary.md) — tra cứu vi / en / mã theo nhóm, link mục *Thuật ngữ* của spec. Phát hiện 3 chỗ chưa thống nhất (*Points ticket*, *gift code*, *ván* / *trận*) — *(Quyết định 2026-12-23)* sửa theo đề xuất: *Point ticket*, *giftcode*, chỉ dùng *trận* (*ván* dành cho *ván cược*) — i18n `plexo-main-ui` / `plexo-caro-game-ui`, spec 0004 / 0005 / 0009 (dòng *Lịch sử*), prototype phòng chờ / màn chơi.
+- Cập nhật: `CLAUDE.md` mục 1, 4; `README.md`; xóa 4 mục khỏi Backlog.
 
 ---
 

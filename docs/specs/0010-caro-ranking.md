@@ -98,7 +98,7 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
 
 ### Ghép trận theo điểm (*Đấu* → *Tìm trận*)
 
-- Hai phòng tự ghép đang tìm ghép được khi **khoảng cược giao nhau** ([0009](0009-caro-betting.md#phòng-tự-ghép-tìm-trận)) **và** chênh điểm mùa hiện tại không quá **ngưỡng**:
+- Hai phòng tự ghép đang tìm ghép được khi **khoảng cược giao nhau** ([0009](0009-caro-betting.md#phòng-tự-ghép-đấu)) **và** chênh điểm mùa hiện tại không quá **ngưỡng**:
   - ngưỡng = `100 + 50 × ⌊t / 10 giây⌋`, với *t* là thời gian chờ của người **đã chờ lâu hơn** trong hai người;
   - *t* ≥ 60 giây → bỏ điều kiện điểm (chỉ còn mức cược).
 - Trong các phòng thỏa điều kiện, ghép với phòng **chờ lâu nhất** (như trước).

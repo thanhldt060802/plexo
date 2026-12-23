@@ -21,7 +21,7 @@ Trận Caro online có thể có **mức cược** bằng Plexo Coin (PXC): lúc
 ### Phạm vi
 
 - Áp dụng cho trận online ở cả **phòng tự ghép** và **phòng tự tạo**. Chơi với máy không có cược.
-- Mức cược là của **phòng**: mọi ván trong phòng dùng cùng mức (phòng tự tạo: tới khi chủ phòng đổi).
+- Mức cược là của **phòng**: mọi trận trong phòng dùng cùng mức (phòng tự tạo: tới khi chủ phòng đổi).
 - Không thu phí: tổng tiền giữ được chia lại hết cho hai người.
 
 ### Phòng tự ghép (*Đấu*)
@@ -68,7 +68,7 @@ Trận Caro online có thể có **mức cược** bằng Plexo Coin (PXC): lúc
 
 - Lúc giữ: *Mã trận* (`01a273c8…`), *Chế độ* (*Online · Tự ghép* / *Online · Phòng riêng*; `en`: *Online · Auto match* / *Online · Private room*), *Mức cược* (`50 PXC`).
 - Lúc chia: gửi lại *Mã trận* kèm đường dẫn trang xem lại (`/games/caro/history/<match_uuid>`) → giá trị thành link. Trận bị hủy không có link.
-- Chi tiết dùng chung cho cả hai người của ván (ví lưu theo ván), nên **không** có trường kết quả theo từng người; thắng / thua / hòa xem ở trang xem lại trận. Loại giao dịch đủ phân biệt: thắng → *Nhận tiền cược* `+2 × mức cược`; hòa → *Nhận tiền cược* `+mức cược`; thua → không có giao dịch nhận.
+- Chi tiết dùng chung cho cả hai người của ván cược (ví lưu theo ván cược), nên **không** có trường kết quả theo từng người; thắng / thua / hòa xem ở trang xem lại trận. Loại giao dịch đủ phân biệt: thắng → *Nhận tiền cược* `+2 × mức cược`; hòa → *Nhận tiền cược* `+mức cược`; thua → không có giao dịch nhận.
 
 ### Hiển thị trong Caro
 
@@ -149,6 +149,7 @@ REST lịch sử / chi tiết trận ([0006](0006-caro-history-and-stats.md)) th
 
 ## 7. Lịch sử
 
+- Phase 3 (M1, 2026-12-23): thống nhất thuật ngữ theo [bảng thuật ngữ](../glossary.md) — *trận* thay cho *ván* (*ván* chỉ dùng trong *ván cược*).
 - Phase 2 (2026-12-22, sau test dev): chọn cược **trong phòng *Đấu*** thay cho hộp thoại *Tìm trận* ở sảnh — giữ hai cách *Một mức / Khoảng*; `room.open` mang khoảng cược ban đầu, `room.stake` đổi khoảng khi phòng `idle` (`ROOM_STAKE_LOCKED`), số dư kiểm tra lúc bấm *Tìm trận* (`room.find` không còn payload).
-- Phase 2 (M5, 2026-12-19): ghép trận xét thêm chênh điểm xếp hạng — [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md#ghép-trận-theo-điểm-tìm-trận).
+- Phase 2 (M5, 2026-12-19): ghép trận xét thêm chênh điểm xếp hạng — [Caro: điểm xếp hạng theo mùa](0010-caro-ranking.md#ghép-trận-theo-điểm-đấu--tìm-trận).
 - Phase 2 (M4, 2026-12-18): chốt nghiệp vụ cược và prototype; triển khai `plexo-caro-game-service` (mức cược phòng, kiểm tra số dư, giữ / chia cược, job chia lại), `plexo-wallet-service` (API đọc số dư), `plexo-caro-game-ui`.

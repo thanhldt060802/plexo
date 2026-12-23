@@ -44,10 +44,6 @@ Việc đã biết nhưng chưa làm: tồn đọng kỹ thuật, cải tiến, 
 | Việc | Vùng | Lý do / ghi chú |
 |---|---|---|
 | **[Phase 3]** Lưu bộ kiểm thử hồi quy | repo `plexo` hoặc repo mới (cần chốt) | 176 ca kiểm thử Phase 2 chạy bằng script tạm của Claude (không lưu lại), phase sau phải viết lại. Đưa thành bộ test có commit — không chứa secret, đọc key từ file local gitignore — chạy lại được mỗi phase và trước mỗi lần phát hành; `Phase <n> - Kiểm thử.md` dẫn tới. |
-| **[Phase 3]** Mẫu `Phase <n>.md` có Definition of Done từ đầu | `.claude/` | `Phase 2.md` không có DoD, tới tổng kết mới dựng từ mục tiêu. Mẫu gồm: mục tiêu, DoD đo được, mốc, ngoài phạm vi; kiểm thử / tổng kết đối chiếu DoD. Ghi vào `CLAUDE.md` mục 4. |
-| **[Phase 3]** Đối chiếu spec với yêu cầu gốc khi duyệt mốc | `.claude/CLAUDE.md` mục 4 | Lỗi #9 Phase 2: spec 0008 viết rộng hơn yêu cầu mục 2.2 mà không ai phát hiện tới lúc kiểm thử. Khi đưa spec ra duyệt, kèm bảng *yêu cầu gốc → điều trong spec*, đánh dấu chỗ thêm / khác. |
-| **[Phase 3]** Mục lục quyết định | `.claude/` hoặc `docs/` | Hàng chục `*(Quyết định <ngày>)*` rải trong `Phase <n>.md` / checkpoint, qua vài phase khó tra "vì sao thế này". Bảng ngắn (ngày, quyết định, link) hoặc dồn quyết định kỹ thuật lâu dài vào `architecture.md`. |
-| **[Phase 3]** Bảng thuật ngữ vi / en | `docs/` | Thống nhất tên gọi giữa spec, UI, i18n (phòng *Đấu*, vé điểm, lượt nhập, PXC…). |
 
 ## Sẵn sàng cho người dùng thật
 

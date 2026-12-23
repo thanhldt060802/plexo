@@ -13,7 +13,7 @@ Cách người chơi bắt đầu một trận Caro: chơi với máy, hoặc ch
 
 - **Player**: người chơi Caro, tham chiếu một User. Tạo tự động lần đầu User vào game (`GET /me` hoặc khi mở WebSocket).
 - **Sảnh** (`/games/caro`): nơi chọn cách chơi, xem trận dở, trận gần đây và thống kê cá nhân.
-- **Phòng chờ** (`/games/caro/room`): chỗ hai người chờ nhau giữa các ván. Có 2 **ghế**; mỗi ghế có người chơi, trạng thái **sẵn sàng** và trạng thái **online**.
+- **Phòng chờ** (`/games/caro/room`): chỗ hai người chờ nhau giữa các trận. Có 2 **ghế**; mỗi ghế có người chơi, trạng thái **sẵn sàng** và trạng thái **online**.
 - **Phòng tự ghép** (`kind = matched`, phòng *Đấu*): tạo khi bấm *Đấu* ở sảnh — vào phòng một mình, chọn cược / vé, bấm *Tìm trận* thì hệ thống tìm đối thủ. Trận có tính điểm xếp hạng mùa ([0010](0010-caro-ranking.md)) và cược ([0009](0009-caro-betting.md)). Không có chủ phòng.
 - **Phòng tự tạo** (`kind = custom`): tạo khi bấm *Tạo phòng*; có **mã 6 ký tự** để mời bạn. Người tạo là **chủ phòng**.
 
@@ -202,8 +202,9 @@ sequenceDiagram
 ## 8. Lịch sử
 
 - Phase 1: hàng chờ ghép ngẫu nhiên, phòng mã hết hạn sau 5 phút; ghép xong vào trận ngay, trận xong về sảnh.
-- Phase 2 (M3, 2026-12-17): thay hàng chờ / phòng mã bằng **phòng chờ** (tự ghép / tự tạo) tồn tại qua nhiều ván: sẵn sàng + đếm ngược 3 giây, hạn 60 giây cho phòng tự ghép, kick + danh sách đen, giữ phòng 30 giây khi mất kết nối, lối tắt trạng thái phòng; `queue.*` / `room.created` / `room.left` thay bằng `room.find` / `room.state` / `room.closed`.
+- Phase 2 (M3, 2026-12-17): thay hàng chờ / phòng mã bằng **phòng chờ** (tự ghép / tự tạo) tồn tại qua nhiều trận: sẵn sàng + đếm ngược 3 giây, hạn 60 giây cho phòng tự ghép, kick + danh sách đen, giữ phòng 30 giây khi mất kết nối, lối tắt trạng thái phòng; `queue.*` / `room.created` / `room.left` thay bằng `room.find` / `room.state` / `room.closed`.
 - Phase 2 (M3, 2026-12-18): `session.ready` thêm `rules` (luật chơi / thời lượng từ cấu hình server), ghế trong `room.state` thêm `offline_since` — FE không còn hard code thời lượng.
 - Phase 2 (M4, 2026-12-18): phòng chờ có **mức cược** — `room.find` gửi khoảng cược, `room.create` / `room.stake` mức cược phòng tự tạo, `rules.stake_levels`, `room.state` thêm `stake`, `stake_min`, `stake_max` ([0009](0009-caro-betting.md)).
 - Phase 2 (2026-12-21, sau test dev): message server → client thêm `sent_at`; FE tính thời gian theo giờ server (máy chạy nhanh 2 phút từng thấy đồng hồ lượt 0:00 ngay khi tới lượt, đếm ngược 3 giây chỉ hiện 1 giây).
 - Phase 2 (2026-12-22, sau test dev): phòng *Đấu* — nút *Tìm trận* ở sảnh thành *Đấu*, vào phòng `idle` một mình chọn cược / vé, *Tìm trận* / *Hủy* trong phòng (`room.open`, `room.find` không payload, `room.cancel`); phòng hai người khi một người rời / quá hạn sẵn sàng thì **tách đôi** — người ở lại về `idle` (`room.notice`) thay vì giải tán (bỏ lý do `opponent_left` / `ready_timeout` của `room.closed`); điểm trên ghế cập nhật sau trận.
+- Phase 3 (M1, 2026-12-23): thống nhất thuật ngữ theo [bảng thuật ngữ](../glossary.md) — *trận* thay cho *ván* (*ván* chỉ dùng trong *ván cược*).

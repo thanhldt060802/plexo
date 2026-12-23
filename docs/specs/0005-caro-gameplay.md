@@ -65,7 +65,7 @@ Các giá trị trên là cấu hình `game` của server; FE nhận qua `sessio
   | `board_full` | Hòa — Bàn cờ đã kín. | |
 
   - Trận online (trong [phòng chờ](0004-caro-matchmaking.md#sẵn-sàng-và-vào-trận)): server gửi tiếp `room.state` (phòng về chờ sẵn sàng); hộp kết quả có *Về phòng chờ* và *Xem lại trận*, kèm trạng thái sẵn sàng của đối thủ (phòng *Đấu*: hết hạn mà chưa cùng sẵn sàng thì mỗi người về phòng riêng). Đối thủ thoát trận mà mình còn ở phòng: phòng *Đấu* — *Đối thủ đã rời phòng. Bạn về phòng Đấu của mình, giữ nguyên cược và vé.*; phòng tự tạo (mình là chủ phòng) — *Đối thủ đã rời phòng. Phòng vẫn mở, gửi mã phòng để mời người khác.* Không còn ở phòng (chủ phòng tự tạo thoát trận): *Phòng chờ đã đóng vì chủ phòng thoát trận.*, nút *Về sảnh*.
-  - Chơi với máy: *Ván mới* / *Xem lại trận* / *Về sảnh*.
+  - Chơi với máy: *Chơi trận mới* / *Xem lại trận* / *Về sảnh*.
 
 ### Đầu hàng, thoát trận (online)
 
@@ -138,7 +138,7 @@ sequenceDiagram
 ## 7. Ngoài phạm vi / chưa làm
 
 - Xin hòa, đi lại (undo), chat trong trận, tạm dừng đồng hồ khi mất kết nối.
-- Tổng thời gian cả ván, luật mở đầu (ví dụ cấm đi gần tâm).
+- Tổng thời gian cả trận, luật mở đầu (ví dụ cấm đi gần tâm).
 - Nhiều instance service — xem [Giới hạn hiện tại](../architecture.md#7-giới-hạn-hiện-tại).
 
 ## 8. Lịch sử
@@ -148,3 +148,4 @@ sequenceDiagram
 - Phase 2 (M3, 2026-12-18): các giá trị trong bảng luật chơi FE nhận qua `session.ready.rules` ([0004](0004-caro-matchmaking.md#2-kết-nối-realtime)), không hard code.
 - Phase 2 (M4, 2026-12-18): `match.started` / `match.state` / `match.ended` thêm `stake` (`match.started` / `match.state` thêm cả `room_kind`); thẻ thông tin trận hiện chế độ theo loại phòng và mức cược, hộp kết quả hiện số PXC được / mất ([0009](0009-caro-betting.md)).
 - Phase 2 (2026-12-22, sau test dev): thoát trận ở phòng *Đấu* — phòng tách đôi thay vì giải tán ([0004](0004-caro-matchmaking.md)); hộp kết quả của người ở lại có *Về phòng chờ* và ghi chú đối thủ đã rời (trước đây báo phòng đã giải tán và chỉ có *Về sảnh*, kể cả chủ phòng tự tạo vẫn còn phòng).
+- Phase 3 (M1, 2026-12-23): thống nhất thuật ngữ theo [bảng thuật ngữ](../glossary.md) — *trận* thay cho *ván* (*ván* chỉ dùng trong *ván cược*). Nút hộp kết quả chơi với máy: *Chơi trận mới*.

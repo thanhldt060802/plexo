@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng (2026-12-23); tiếp theo M6.
+Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng (2026-12-23); M6 (dữ liệu) **hoãn** tới khi mở rộng server (2026-12-23); tiếp theo M7.
 
 ---
 
@@ -12,7 +12,7 @@ Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ k
 Trả nợ tích lũy qua Phase 1–2 trước khi làm ứng dụng mới (game Cờ tỷ phú — sau Phase 3):
 
 1. **Nợ kỹ thuật** — các lỗi / thiếu sót đã biết của Caro.
-2. **Nợ vận hành** — hệ thống tự báo khi có sự cố, không tự đầy ổ đĩa, dữ liệu sao lưu được và khôi phục được.
+2. **Nợ vận hành** — hệ thống tự báo khi có sự cố, không tự đầy ổ đĩa, dữ liệu sao lưu được và khôi phục được. *(2026-12-23: giám sát, sao lưu, đổi secret, dựng lại dev hoãn tới khi mở rộng server — M5, M6; Phase 3 còn giới hạn log và script stack.)*
 3. **Nợ tài liệu và quy trình** — phát hành, vận hành nghiệp vụ, kiểm thử lặp lại được, quy trình phase chặt hơn.
 4. **Thao tác stack bằng một lệnh** — chạy / tắt / gỡ môi trường (thêm theo yêu cầu người dùng).
 
@@ -26,7 +26,7 @@ Phase hoàn thành khi **mọi dòng dưới đây đạt**, kiểm chứng tron
 
 | # | Tiêu chí | Cách kiểm chứng |
 |---|---|---|
-| D1 | 17 mục ở mục 2 đã làm xong (mục 7 hoãn — M5); 16 mục lấy từ Backlog đã xóa khỏi `Backlog.md` | Đối chiếu Backlog |
+| D1 | 14 mục ở mục 2 đã làm xong (mục 7 hoãn — M5; mục 8, 9, 11 hoãn — M6); 13 mục lấy từ Backlog đã xóa khỏi `Backlog.md` | Đối chiếu Backlog |
 | D2 | Trận lưu Postgres lỗi được thử lại định kỳ, không cần khởi động lại service | Làm Postgres dev / local không ghi được rồi phục hồi → trận vào lịch sử |
 | D3 | Khóa trận trong bộ nhớ được dọn sau khi trận kết thúc | Unit test + số khóa không tăng sau N trận |
 | D4 | Tải lại trang khi đối thủ offline thấy đúng thông báo; tải lại trang không làm đối thủ thấy chớp *mất kết nối* | Test hai trình duyệt trên dev |
@@ -34,9 +34,9 @@ Phase hoàn thành khi **mọi dòng dưới đây đạt**, kiểm chứng tron
 | D6 | Lỗi gửi Telegram không làm job CI báo đỏ | Workflow của 5 repo source code |
 | D7 | Log file BE và log container có giới hạn dung lượng | Cấu hình trong compose / service; kiểm tra trên dev |
 | D8 | ~~Service chết / lỗi 5xx tăng / ổ đĩa đầy → có cảnh báo Telegram~~ — *hoãn (M5)*, không tính vào Phase 3 | — |
-| D9 | Sao lưu tự động hằng ngày ra ngoài server; **khôi phục thử thành công** lên một stack trống | Bằng chứng khôi phục trong tài liệu kiểm thử |
-| D10 | Có quy trình đổi secret; đã đổi thử một secret trên dev không gián đoạn ngoài dự kiến | `deployment.md` + test dev |
-| D11 | Dựng lại được dev sạch kèm dữ liệu mẫu bằng lệnh có tài liệu | Chạy theo tài liệu (thời điểm do người dùng chọn) |
+| D9 | ~~Sao lưu tự động hằng ngày ra ngoài server; khôi phục thử thành công lên một stack trống~~ — *hoãn (M6)*, không tính vào Phase 3 | — |
+| D10 | ~~Có quy trình đổi secret; đã đổi thử một secret trên dev không gián đoạn ngoài dự kiến~~ — *hoãn (M6)*, không tính vào Phase 3 | — |
+| D11 | ~~Dựng lại được dev sạch kèm dữ liệu mẫu bằng lệnh có tài liệu~~ — *hoãn (M6)*, không tính vào Phase 3 | — |
 | D12 | Có quy trình phát hành nhiều repo (checklist, changelog, bộ version, thứ tự deploy, quy tắc migration) | `deployment.md` / tài liệu mới |
 | D13 | Có tài liệu vận hành nghiệp vụ, mỗi thao tác đã chạy thử trên dev | Tài liệu mới trong `docs/` |
 | D14 | Bộ kiểm thử hồi quy (khoảng 25 ca luồng chính — [Checkpoint 1](Phase%203%20-%20Checkpoint%201.md)) có commit, chạy một lệnh, đạt toàn bộ trên dev | Kết quả chạy trong tài liệu kiểm thử |
@@ -62,10 +62,10 @@ Chi tiết lý do của từng mục: [Backlog](Backlog.md).
 5. Bước gửi Telegram trong workflow: `continue-on-error` + retry (5 repo source code).
 6. Xoay vòng log: file log BE (`/app/tmp`) và log container Docker.
 7. ~~Giám sát và cảnh báo về Telegram: uptime, lỗi 5xx, ổ đĩa / RAM.~~ *(Hoãn 2026-12-23 — M5.)*
-8. Sao lưu định kỳ và thử khôi phục.
-9. Quy trình đổi secret định kỳ / khi lộ.
+8. ~~Sao lưu định kỳ và thử khôi phục.~~ *(Hoãn 2026-12-23 — M6.)*
+9. ~~Quy trình đổi secret định kỳ / khi lộ.~~ *(Hoãn 2026-12-23 — M6.)*
 10. Thêm swap cho server — người dùng làm, Claude soạn hướng dẫn.
-11. Dựng lại dev sạch kèm dữ liệu mẫu (seed). Phần xóa tài khoản test tên rỗng **không làm** (cần API xóa User — mục 4).
+11. ~~Dựng lại dev sạch kèm dữ liệu mẫu (seed). Phần xóa tài khoản test tên rỗng **không làm** (cần API xóa User — mục 4).~~ *(Hoãn 2026-12-23 — M6.)*
 18. *(Thêm 2026-12-22, người dùng yêu cầu)* Script thao tác stack bằng một lệnh, cùng cấp `scripts/setup-stack.sh`, nhận `<env>` như `setup-stack.sh`:
     - `start-stack.sh` — chạy stack: `infrastructure` → `infrastructure/postgres/setup.sh`, `infrastructure/redis/setup.sh` → `service` → `ui` (đúng các bước *Tiếp theo* mà `setup-stack.sh` đang in).
     - `stop-stack.sh` — tắt stack: `ui` → `service` → `infrastructure` (dừng container, giữ nguyên).
@@ -94,7 +94,7 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 | M3 | Nợ kỹ thuật Caro | 1, 2, 3, 4 | Sửa spec 0005 cho mục 3, 4 |
 | M4 | CI, log và script stack | 5, 6, 10, 18 | Các điểm cần chốt ở mục 18 (hỏi khi làm) |
 | M5 | ~~Giám sát và cảnh báo~~ — **hoãn** | 7 | [Checkpoint 2](Phase%203%20-%20Checkpoint%202.md) (không triển khai) |
-| M6 | Dữ liệu: sao lưu, đổi secret, dựng lại dev | 8, 9, 11 | **Checkpoint**: nơi lưu bản sao lưu ngoài server, lịch, số bản giữ |
+| M6 | ~~Dữ liệu: sao lưu, đổi secret, dựng lại dev~~ — **hoãn** | 8, 9, 11 | [Checkpoint 3](Phase%203%20-%20Checkpoint%203.md) (không triển khai) |
 | M7 | Phát hành và vận hành nghiệp vụ | 12, 13 | — (duyệt bằng tài liệu) |
 | — | Kiểm thử trên dev (`Phase 3 - Kiểm thử.md`) → `Phase 3 - Tổng kết.md` | — | — |
 
@@ -152,6 +152,8 @@ Mốc có điểm cần chọn (công cụ, nơi lưu, repo mới) → **Checkpo
 
 **M5 — giám sát và cảnh báo** (2026-12-23, **hoãn**): Claude soạn nháp [Checkpoint 2](Phase%203%20-%20Checkpoint%202.md) (Gatus + script + GitHub Actions; người dùng chưa đọc, chưa duyệt). *(Quyết định 2026-12-23)* Người dùng hoãn: đích là **Grafana giám sát tập trung** cho dev và prod của nhiều dự án; hạ tầng hiện tại hạn chế (2 nhân, RAM 1,9 GB), dự kiến năm sau nâng cấp hạ tầng, mỗi dự án một VM (một VM cho Plexo) — làm giám sát khi đó. Không dựng công cụ tạm. Mục chuyển lại [Backlog](Backlog.md); tiêu chí D8 không tính vào Phase 3.
 
+**M6 — sao lưu, đổi secret, dựng lại dev** (2026-12-23, **hoãn**): Claude soạn nháp [Checkpoint 3](Phase%203%20-%20Checkpoint%203.md) (sao lưu mã hóa ra R2 / B2, thử khôi phục tự động, `rotate-secret.sh`, `reset-stack.sh` + dữ liệu mẫu qua API; người dùng chỉ xem tóm tắt trong chat, chưa đọc file, chưa duyệt). *(Quyết định 2026-12-23)* Người dùng hoãn: đây là phần vận hành hạ tầng nói chung, làm khi mở rộng server (cùng đợt với giám sát — M5). Các mục chuyển lại [Backlog](Backlog.md); tiêu chí D9, D10, D11 không tính vào Phase 3.
+
 ---
 
 ## 4. Ngoài phạm vi Phase 3
@@ -162,3 +164,4 @@ Vẫn nằm trong [Backlog](Backlog.md):
 - **Cải tiến kiến trúc lớn**, chưa cần ở quy mô hiện tại: nhiều instance `plexo-caro-game-service`; sự kiện `user.registered` qua message queue.
 - Game Cờ tỷ phú (sau Phase 3); deploy prod (sau Cờ tỷ phú).
 - Giám sát và cảnh báo (mục 7, hoãn từ M5): làm khi nâng cấp hạ tầng, bằng Grafana tập trung.
+- Sao lưu và thử khôi phục, đổi secret, dựng lại dev kèm dữ liệu mẫu (mục 8, 9, 11, hoãn từ M6): làm khi mở rộng server.

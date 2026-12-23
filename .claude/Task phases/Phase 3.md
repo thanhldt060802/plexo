@@ -3,7 +3,7 @@
 > Đặc tả task cho Claude Code. Đọc kèm `.claude/CLAUDE.md`. Khi hai tài liệu mâu thuẫn, **dừng lại và hỏi**.
 > Phạm vi lấy từ [Backlog](Backlog.md) (rà sau Phase 2, chốt 2026-12-22). Mục làm xong thì xóa khỏi Backlog trong cùng thay đổi.
 
-Trạng thái: **đang làm** — M1 xong, đã duyệt (2026-12-23); M2 (bộ kiểm thử hồi quy) xong (2026-12-23); M3 (nợ kỹ thuật Caro) xong trên local (2026-12-23); M4 (CI, log, script stack) xong trên local (2026-12-23), chờ người dùng xem; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng (2026-12-23); M6 (dữ liệu) **hoãn** tới khi mở rộng server (2026-12-23); M7 (phát hành, vận hành nghiệp vụ) xong, đã duyệt (2026-12-23); tiếp theo kiểm thử trên dev.
+Trạng thái: **hoàn thành** (2026-12-24) — M1, M2, M3, M4, M7 xong; M5 (giám sát) **hoãn** tới khi nâng cấp hạ tầng, M6 (dữ liệu) **hoãn** tới khi mở rộng server (2026-12-23). Kiểm thử trên dev 52 / 52 ✅ — [Kiểm thử](Phase%203%20-%20Ki%E1%BB%83m%20th%E1%BB%AD.md), [Tổng kết](Phase%203%20-%20T%E1%BB%95ng%20k%E1%BA%BFt.md).
 
 ---
 

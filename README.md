@@ -58,14 +58,18 @@ Repo `plexo` public; các repo source code và thư viện private trong organiz
 | Tài liệu | Nội dung |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Kiến trúc chung và mọi quy ước code / hạ tầng |
-| [`docs/specs/`](docs/specs/) | Đặc tả nghiệp vụ đã chốt (tài khoản, phiên, Caro…) |
-| [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, tính năng, API, dữ liệu, cấu hình |
+| [`docs/specs/`](docs/specs/README.md) | Đặc tả nghiệp vụ đã chốt (tài khoản, phiên, Caro…) |
+| [`docs/requirements/`](docs/requirements/README.md) | Yêu cầu gốc (REQ) và đối chiếu với spec, từ Phase 4 |
+| [`docs/contracts/`](docs/contracts/) | API, message WebSocket, mã lỗi hiện hành của từng service |
+| [`docs/repositories/`](docs/repositories/) | Từng repo: mục đích, cấu trúc, dữ liệu, cấu hình, quy ước code |
 | [`docs/development.md`](docs/development.md) | Chạy local |
 | [`docs/deployment.md`](docs/deployment.md) | Dựng môi trường trên server, phát hành, vận hành |
 | [`docs/release.md`](docs/release.md) | Quy trình phát hành nhiều repo: bộ phiên bản, thứ tự deploy, migration an toàn, checklist; ghi chú phát hành ở [`docs/releases/`](docs/releases/README.md) |
 | [`docs/operations.md`](docs/operations.md) | Vận hành nghiệp vụ: thao tác quản trị qua API, xử lý sự cố thường gặp |
 | [`docs/glossary.md`](docs/glossary.md) | Thuật ngữ vi / en và mã dùng trong API / DB |
 | [`tests/regression/`](tests/regression/README.md) | Bộ kiểm thử hồi quy — 25 ca luồng chính, chạy một lệnh trên local / dev |
-| [`.claude/Task phases/Backlog.md`](.claude/Task%20phases/Backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |
-| [`.claude/Task phases/Quyết định.md`](.claude/Task%20phases/Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh.md) | Mục lục các quyết định đã chốt và nơi ghi lý do |
-| [`.claude/`](.claude/) | Hướng dẫn cho AI agent (`CLAUDE.md`) và spec / tổng kết từng phase (`Task phases/`) |
+| [`task-phases/`](task-phases/README.md) | Các phase triển khai (mục lục, trạng thái, vấn đề chưa đóng); Phase 1–3 ở [`task-phases/legacy/`](task-phases/legacy/README.md) |
+| [`task-phases/backlog.md`](task-phases/backlog.md) | Tồn đọng kỹ thuật, cải tiến và việc vận hành chưa làm |
+| [`task-phases/decisions.md`](task-phases/decisions.md) | Mục lục các quyết định đã chốt và nơi ghi lý do |
+| [`access.md`](access.md) | Quyền truy cập theo môi trường (local / dev / prod) |
+| [`AGENTS.md`](AGENTS.md), [`.charter/`](.charter/) | Điểm vào cho AI agent; luật và vai trò từ charter-kit (submodule ghim tag) |

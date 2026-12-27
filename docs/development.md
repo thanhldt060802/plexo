@@ -72,7 +72,7 @@ bash scripts/start-stack.sh local
 | `bash scripts/stop-stack.sh local` | Tắt (giữ container) |
 | `bash scripts/down-stack.sh local` | Gỡ container / network — **dữ liệu giữ nguyên** (`infrastructure/*/data`); xóa dữ liệu: [`deployment.md`](deployment.md) *Thiết lập stack* |
 
-Tắt / gỡ hạ tầng khi BE đang chạy: tắt BE trước, hoặc khởi động lại BE sau khi bật lại — kết nối Postgres cũ trong pool trả lỗi 500 ở lần dùng đầu ([Backlog](../.claude/Task%20phases/Backlog.md)).
+Tắt / gỡ hạ tầng khi BE đang chạy: tắt BE trước, hoặc khởi động lại BE sau khi bật lại — kết nối Postgres cũ trong pool trả lỗi 500 ở lần dùng đầu ([Backlog](../task-phases/backlog.md)).
 
 Tài khoản hạ tầng theo file mẫu trong `infrastructure/`. Thêm repo mới: clone vào `src/` rồi chạy lại; repo BE có database thì thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 

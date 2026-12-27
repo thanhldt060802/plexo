@@ -1,5 +1,5 @@
 // Command report đổi output `go test -json` của bộ hồi quy thành bảng markdown
-// để dán vào `Phase <n> - Kiểm thử.md`:
+// để dán vào `test.md` của phase (task-phases/phase-<NN>/test.md):
 //
 //	go test -json ./... -env dev | go run ./internal/report
 package main

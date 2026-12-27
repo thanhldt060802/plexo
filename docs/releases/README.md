@@ -11,7 +11,7 @@ Mỗi lần phát hành prod một file `<YYYY-MM-DD>-<tên>.md` (ví dụ `2027
 ```markdown
 # Phát hành <YYYY-MM-DD> — <tên>
 
-> Commit repo `plexo`: <sha> (bộ tag trong `service/.env.prod.example`, `ui/.env.prod.example`). Phase: <link Phase <n> - Tổng kết.md>.
+> Commit repo `plexo`: <sha> (bộ tag trong `service/.env.prod.example`, `ui/.env.prod.example`). Phase: <link task-phases/phase-<NN>/summary.md>.
 
 ## Bộ phiên bản
 
@@ -29,7 +29,7 @@ Mỗi lần phát hành prod một file `<YYYY-MM-DD>-<tên>.md` (ví dụ `2027
 
 ## Việc trên server
 
-<lệnh theo `CLAUDE.md` mục 7, hoặc "Không có">
+<lệnh theo D-059 trong `task-phases/decisions.md`, hoặc "Không có">
 
 ## Deploy
 

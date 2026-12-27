@@ -1,13 +1,13 @@
 # Bộ kiểm thử hồi quy
 
-25 ca kiểm **luồng chính đi qua mọi service** — tài khoản, ví, giftcode, một trận Caro đầy đủ có cược, bảo mật — để biết một thay đổi có làm hỏng phần cũ không. Bộ test là client bên ngoài (REST + WebSocket), kiểm đúng contract trong [`docs/specs/`](../../docs/specs/README.md); không import code của repo service.
+25 ca kiểm **luồng chính đi qua mọi service** — tài khoản, ví, giftcode, một trận Caro đầy đủ có cược, bảo mật — để biết một thay đổi có làm hỏng phần cũ không. Bộ test là client bên ngoài (REST + WebSocket), kiểm đúng contract trong [`docs/contracts/`](../../docs/contracts/) (nghiệp vụ ở [`docs/specs/`](../../docs/specs/README.md)); không import code của repo service.
 
-Không thay cho kiểm thử phần vừa đổi: phase nào đổi chỗ nào vẫn test kỹ chỗ đó (cả giao diện) trong `Phase <n> - Kiểm thử.md`. Thiết kế và lý do: [Phase 3 - Checkpoint 1](../../.claude/Task%20phases/Phase%203%20-%20Checkpoint%201.md).
+Không thay cho kiểm thử phần vừa đổi: phase nào đổi chỗ nào vẫn test kỹ chỗ đó (cả giao diện) trong `test.md` của phase (`task-phases/phase-<NN>/test.md`). Thiết kế và lý do: [Phase 3 - Checkpoint 1](../../task-phases/legacy/ph-03/checkpoint-1.md).
 
 ## Khi nào chạy
 
 - Sau mỗi thay đổi BE đã lên dev (hoặc trên local trước khi push).
-- Cuối mỗi phase — kết quả dán vào `Phase <n> - Kiểm thử.md`.
+- Cuối mỗi phase — kết quả dán vào `test.md` của phase.
 - Trước khi phát hành prod (chạy trên dev với đúng các phiên bản sắp phát hành).
 
 ## Chạy
@@ -65,7 +65,7 @@ R16, R22 ghép phòng *Đấu*: nếu trên dev đang có người khác tìm tr
 
 ## Danh sách ca
 
-*Nguồn* = ca trong [`Phase 2 - Kiểm thử.md`](../../.claude/Task%20phases/Phase%202%20-%20Kiểm%20thử.md) được gộp vào.
+*Nguồn* = ca trong [`Phase 2 - Kiểm thử.md`](../../task-phases/legacy/ph-02/test.md) được gộp vào.
 
 | ID | Nhóm | File | Kiểm gì | Nguồn |
 |---|---|---|---|---|

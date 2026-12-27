@@ -2,13 +2,13 @@
 
 **FE (Next.js)** · route `plexo.thanhldt.site/games/caro` (`basePath`) · local `http://localhost:3001/games/caro` (mở qua `localhost:3000/games/caro`)
 
-Quy ước chung: [`architecture.md` → Frontend](../architecture.md#14-frontend-nextjs). Giao thức realtime: [Caro: vào trận](../specs/0004-caro-matchmaking.md#2-kết-nối-realtime), [diễn biến trận đấu](../specs/0005-caro-gameplay.md#5-message).
-
-## Mục đích
+Quy ước chung: [`architecture.md` → Frontend](../architecture.md#14-frontend-nextjs). Giao thức realtime: [Caro: vào trận](../specs/SPEC-0004-caro-matchmaking.md#kết-nối-realtime), [diễn biến trận đấu](../contracts/plexo-caro-game-service.md#spec-0005).
 
 Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem lại trận. Ứng dụng mở rộng của Plexo — đăng nhập qua `plexo-main-ui`, dùng chung cookie phiên (cùng origin).
 
-## Trang và tính năng
+## Cấu trúc
+
+### Trang và tính năng
 
 Đường dẫn đã gồm `basePath` `/games/caro`.
 
@@ -33,9 +33,9 @@ Giao diện game Caro: chơi với bot, chơi online, xem lịch sử và xem l�
 | `wallet` | Số dư Plexo Coin trên rail / top bar, chỉ xem (trang ví ở plexo-main-ui) |
 | `preferences` | Hộp thoại Cài đặt: chủ đề, ngôn ngữ (dùng chung cookie với plexo-main-ui); múi giờ hiển thị tự lấy theo trình duyệt (`TimeZoneSync`, cookie `plexo_tz` — [`architecture.md` mục 8](../architecture.md#8-chung)) |
 
-## Luồng vận hành
+### Luồng vận hành
 
-Nghiệp vụ: [Caro: vào trận](../specs/0004-caro-matchmaking.md), [diễn biến trận đấu](../specs/0005-caro-gameplay.md), [lịch sử và thống kê](../specs/0006-caro-history-and-stats.md).
+Nghiệp vụ: [Caro: vào trận](../specs/SPEC-0004-caro-matchmaking.md), [diễn biến trận đấu](../specs/SPEC-0005-caro-gameplay.md), [lịch sử và thống kê](../specs/SPEC-0006-caro-history-and-stats.md).
 
 
 - **Đăng nhập**: chưa có cookie → `middleware.ts` chuyển sang `{NEXT_PUBLIC_PLEXO_UI_URL}/login?returnTo=/games/caro/...`. Phiên hết hạn khi đang chơi (REST 401 hoặc WebSocket đóng mã `4401`) → chuyển sang đăng nhập.
@@ -44,7 +44,7 @@ Nghiệp vụ: [Caro: vào trận](../specs/0004-caro-matchmaking.md), [diễn b
 - Luật chơi / thời lượng (kích thước bàn, số quân thắng, thời gian mỗi lượt, hạn sẵn sàng, thời gian giữ ghế) lấy từ `session.ready.rules` (`useRoom().rules`), không hard code; thời gian giữ ghế còn lại tính từ `seats[].offline_since`.
 - Link nội bộ dùng `next/link` / router (tự gắn `basePath`); link sang plexo-main-ui dùng thẻ `<a>` (`src/lib/plexo-urls.ts`).
 
-## Cấu hình (`.env`)
+## Biến môi trường
 
 | Biến | Ý nghĩa |
 |---|---|
@@ -54,3 +54,7 @@ Nghiệp vụ: [Caro: vào trận](../specs/0004-caro-matchmaking.md), [diễn b
 | `NEXT_PUBLIC_PLEXO_UI_URL` | Trang đăng nhập / trang chủ Plexo |
 | `CARO_GAME_API_INTERNAL_URL` | URL nội bộ cho Server Component trên server |
 | `SESSION_COOKIE_NAME` | Tên cookie phiên của môi trường (đọc lúc chạy, trong `middleware.ts`) |
+
+## Quy ước code
+
+Theo quy ước chung ở [`architecture.md` mục 14](../architecture.md#14-frontend-nextjs); repo không có quy ước riêng.

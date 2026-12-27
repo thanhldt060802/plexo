@@ -1,0 +1,71 @@
+project = "plexo"
+kit_version = "0.1.2"
+language = "vi"
+central_script = "scripts/setup-stack.sh"
+
+[agent]
+mode   = "personal"         # "personal" | "charter" (DESIGN mục 10.1)
+remote = "origin"           # "origin" (personal) | "charter-origin" (charter)
+
+[docs]
+requirements = "docs/requirements/"
+specs        = "docs/specs/"
+prototypes   = "docs/prototypes/"
+contracts    = "docs/contracts/"
+architecture = "docs/architecture.md"
+repositories = "docs/repositories/"
+development  = "docs/development.md"
+deployment   = "docs/deployment.md"
+release      = "docs/release.md"
+releases     = "docs/releases/"
+operations   = "docs/operations.md"
+glossary     = "docs/glossary.md"
+phases       = "task-phases/"
+backlog      = "task-phases/backlog.md"
+decisions    = "task-phases/decisions.md"
+tests        = "tests/"
+access       = "access.md"
+
+[[repos]]
+name = "plexo-common-go"
+path = "src/plexo-common-go"
+base_branch = "main"
+
+[[repos]]
+name = "plexo-admin-service"
+path = "src/plexo-admin-service"
+base_branch = "develop"
+
+[[repos]]
+name = "plexo-caro-game-service"
+path = "src/plexo-caro-game-service"
+base_branch = "develop"
+
+[[repos]]
+name = "plexo-notification-service"
+path = "src/plexo-notification-service"
+base_branch = "develop"
+
+[[repos]]
+name = "plexo-wallet-service"
+path = "src/plexo-wallet-service"
+base_branch = "develop"
+
+[[repos]]
+name = "plexo-gift-service"
+path = "src/plexo-gift-service"
+base_branch = "develop"
+
+[[repos]]
+name = "plexo-main-ui"
+path = "src/plexo-main-ui"
+base_branch = "develop"
+
+[[repos]]
+name = "plexo-caro-game-ui"
+path = "src/plexo-caro-game-ui"
+base_branch = "develop"
+
+# Đường dẫn ngoài tài liệu trong repo tài liệu (cộng vào quyền mặc định của kit) [GP-4b].
+[owners]
+implementer = ["infrastructure/", "scripts/", "service/", "ui/", "README.md", ".gitignore"]

@@ -4,11 +4,9 @@
 
 Quy ước chung: [`architecture.md` → B](../architecture.md#b-quy-ước) (mục 13 — *Thư viện chung `plexo-common-go`*).
 
-## Mục đích
-
 Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-wallet-service`, `plexo-gift-service` và service sau này), để các service chỉ chứa nghiệp vụ. Không chứa nghiệp vụ của service nào, không import code của service.
 
-## Package
+## Cấu trúc
 
 | Package | Nội dung |
 |---|---|
@@ -31,7 +29,9 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 
 `services/<service>/<tầng>` là thành phần riêng của một service mà service khác cũng cần, soi gương `internal/<tầng>` của service sở hữu — quy tắc ở [`architecture.md`](../architecture.md) mục 13 (*Thư viện chung*).
 
-## Dùng trong service
+## Quy ước code
+
+### Dùng trong service
 
 ```bash
 go get github.com/thanhldt-plexo/plexo-common-go@<tag> && go mod tidy   # kèm các biến GOPRIVATE / GIT_CONFIG_* / GOWORK=off, xem development.md
@@ -46,7 +46,7 @@ import "github.com/thanhldt-plexo/plexo-common-go/httpserver"
 - `.golangci.yml` của service khai báo module này trong `goimports.local-prefixes` (nhóm import riêng).
 - Package trùng tên với package của service hoặc thư viện ngoài thì import với alias `common<tên>` (chữ thường): `commonauth`, `commonconfig`, `commonrepo` (`repository`), `commonredis` (`redis`, trùng `go-redis` và `internal/repository/redis`).
 
-## Phát triển và phát hành
+### Phát triển và phát hành
 
 - Làm việc trên `main` (không có nhánh `develop`, không deploy). CI (`.github/workflows/ci.yaml`) chạy build / vet / lint / test trên push `main`, pull request và tag.
 - Sửa cùng lúc với service ở local: `src/go.work` của workspace `plexo` `use` thư viện và các service — service build bằng bản đang sửa, không cần tag (xem [`development.md`](../development.md)). Trước khi phát hành, chạy kiểm tra của **mọi** service.
@@ -56,7 +56,7 @@ import "github.com/thanhldt-plexo/plexo-common-go/httpserver"
 git tag v0.2.0 && git push origin tag v0.2.0
 ```
 
-## Kiểm tra code
+### Kiểm tra code
 
 ```bash
 go build ./... && go vet ./... && go test ./... && golangci-lint run ./...

@@ -4,42 +4,35 @@
 
 Quy ước chung (tầng, lỗi, thư viện `plexo-common-go`…): [`architecture.md` → B](../architecture.md#b-quy-ước). Tài liệu này chỉ nêu phần riêng của repo.
 
-## Mục đích
-
 Nguồn sự thật duy nhất về **User** của cả hệ sinh thái và **xác thực tập trung**: mọi ứng dụng FE đăng nhập qua đây, mọi service khác verify token qua đây. Đồng thời giữ **resource dùng chung** — danh sách ứng dụng mở rộng (`extension-apps`) hiển thị trên plexo-main-ui.
 
-## Tính năng
+**Tính năng:**
 
 - Đăng ký, đăng nhập (đặt cookie phiên), đăng xuất, verify token → thông tin User đầy đủ.
 - Lấy User theo UUID / nhiều UUID (cho service khác ghép tên người chơi…).
 - Danh sách ứng dụng mở rộng (người dùng: đang hoạt động; quản trị: tất cả); quản trị thêm / sửa / xóa (header `X-Admin-Key`).
 - Seed tài khoản dev khi khởi động (`seed.dev_users`, chỉ dùng local / dev).
 
-## API
+API, event, mã lỗi: [`contracts/plexo-admin-service.md`](../contracts/plexo-admin-service.md) [RP-3b].
 
-Auth ([`architecture.md` mục 12](../architecture.md#12-xác-thực)): `Session` = cookie phiên (tên theo `auth.cookie_name`) hoặc `Authorization: Bearer <token>`; `AdminKey` = header `X-Admin-Key`; `Session / AdminKey` = một trong hai (`SessionOrAdminKeyGuard`; có `X-Admin-Key` sai → 403, không xét phiên).
+## Cấu trúc
 
-| Method | Path | Auth | Mô tả |
-|---|---|---|---|
-| POST | `/admin/v1/auth/register` | — | Đăng ký `{username, display_name, password}` → `201 User`; username / tên hiển thị được bỏ khoảng trắng đầu cuối rồi mới kiểm tra (tên hiển thị rỗng / > 64 ký tự → `422 VALIDATION_FAILED`) |
-| POST | `/admin/v1/auth/login` | — | `{username, password}` → `200 User` + Set-Cookie |
-| POST | `/admin/v1/auth/logout` | Session (không bắt buộc) | Xóa phiên (nếu còn) + cookie → `204`; phiên đã hết hạn / không có token vẫn `204` |
-| GET | `/admin/v1/auth/verify` | Session | Thông tin User của token (gia hạn phiên) |
-| GET | `/admin/v1/users/{uuid}` | Session / AdminKey | Lấy User theo UUID |
-| GET | `/admin/v1/users?uuids=a,b` | Session / AdminKey | Lấy nhiều User (tối đa 100) |
-| GET | `/admin/v1/extension-apps?page&page_size` | Session / AdminKey | Ứng dụng mở rộng theo thứ tự hiển thị (phân trang): người dùng chỉ thấy ứng dụng đang hoạt động, quản trị thấy tất cả |
-| POST | `/admin/v1/extension-apps` | AdminKey | Tạo ứng dụng mở rộng |
-| PATCH | `/admin/v1/extension-apps/{uuid}` | AdminKey | Cập nhật một phần |
-| DELETE | `/admin/v1/extension-apps/{uuid}` | AdminKey | Xóa |
-
-## Luồng vận hành
+### Luồng vận hành
 
 - **Đăng nhập**: kiểm tra mật khẩu (bcrypt) → sinh token 32 byte ngẫu nhiên → lưu phiên trong Redis theo SHA-256 của token → đặt cookie `httpOnly` (`Domain = auth.cookie_domain`, `Secure` theo `auth.cookie_secure`).
 - **Verify**: tra phiên theo hash token → gia hạn TTL (tối đa tới `session_max_age` kể từ lúc đăng nhập) → trả User.
 - **Đăng xuất**: xóa phiên và hash khỏi tập phiên của User; mọi ứng dụng mất phiên ở request tiếp theo.
-- Quy tắc nghiệp vụ (đăng ký, đăng nhập, thời hạn phiên, dùng chung phiên): [Tài khoản và phiên](../specs/0001-account-and-session.md); ứng dụng mở rộng: [Danh sách ứng dụng mở rộng](../specs/0003-extension-apps.md).
+- Quy tắc nghiệp vụ (đăng ký, đăng nhập, thời hạn phiên, dùng chung phiên): [Tài khoản và phiên](../specs/SPEC-0001-account-and-session.md); ứng dụng mở rộng: [Danh sách ứng dụng mở rộng](../specs/SPEC-0003-extension-apps.md).
 
-## Dữ liệu
+```
+internal/model/        user.go, extension_app.go, session.go
+internal/dto/          auth.go, user.go, extension_app.go
+internal/service/      iauth.go + auth.go, iuser.go + user.go, iextension_app.go + extension_app.go, password.go, errors.go
+internal/repository/   iuser.go, iextension_app.go, isession.go · db/ (user, extension_app) · redis/ (session)
+internal/api/v1/       auth.go, user.go, extension_app.go
+```
+
+## Bảng dữ liệu
 
 Postgres `plexo_admin` (user `user_plexo_admin`):
 
@@ -55,7 +48,7 @@ Redis (ACL user dùng chung `user_plexo`, prefix `admin:`):
 | `admin:session:<sha256(token)>` | string (JSON) | `{user_uuid, created_at, user_agent, ip}` | min(`session_idle_ttl`, thời gian còn lại tới `session_max_age`) |
 | `admin:user_sessions:<user_uuid>` | set | Các hash phiên của User | Theo phiên dài nhất |
 
-## Cấu hình chính (`config.json`)
+## Cấu hình
 
 | Khóa | Ý nghĩa |
 |---|---|
@@ -66,12 +59,6 @@ Redis (ACL user dùng chung `user_plexo`, prefix `admin:`):
 | `auth.admin_api_key` | Khóa cho API quản trị |
 | `seed.dev_users` | Tài khoản tạo sẵn (để trống ở prod) |
 
-## Cấu trúc riêng
+## Quy ước code
 
-```
-internal/model/        user.go, extension_app.go, session.go
-internal/dto/          auth.go, user.go, extension_app.go
-internal/service/      iauth.go + auth.go, iuser.go + user.go, iextension_app.go + extension_app.go, password.go, errors.go
-internal/repository/   iuser.go, iextension_app.go, isession.go · db/ (user, extension_app) · redis/ (session)
-internal/api/v1/       auth.go, user.go, extension_app.go
-```
+Theo quy ước chung ở [`architecture.md` mục 13](../architecture.md#13-backend-go); repo không có quy ước riêng.

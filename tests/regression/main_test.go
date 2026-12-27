@@ -1,5 +1,5 @@
 // Bộ kiểm thử hồi quy Plexo — 25 ca luồng chính chạy trên local / dev.
-// Danh sách ca và quy ước: README.md. Thiết kế: .claude/Task phases/Phase 3 - Checkpoint 1.md.
+// Danh sách ca và quy ước: README.md. Thiết kế: task-phases/legacy/ph-03/checkpoint-1.md.
 package regression
 
 import (

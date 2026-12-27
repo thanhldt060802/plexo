@@ -23,8 +23,8 @@ scripts/.secrets
 # Cấu hình Claude Code riêng từng máy
 .claude/settings.local.json
 
-# Ghi chú môi trường test (tài khoản, dữ liệu, key local / dev — chứa mật khẩu / key, không commit)
-.claude/test-env.local.md
+# Giá trị bí mật local (access.local.md: tài khoản, dữ liệu, key local / dev — không commit)
+*.local.md
 
 # Cấu hình bộ hồi quy theo môi trường (chứa admin key, không commit)
 tests/regression/config.*.json

@@ -115,7 +115,7 @@ Repo `plexo` (tài liệu + deploy) **public** ở tài khoản cá nhân `thanh
   4. Ở 5 repo BE: variable `GHAPP_PLEXO_CI_APP_ID` = App ID, secret `GHAPP_PLEXO_CI_PRIVATE_KEY` = toàn bộ nội dung file `.pem`.
   - Workflow lấy token bằng `actions/create-github-app-token` (giới hạn `repositories: plexo-common-go`) cho `go mod download` và truyền vào Docker build qua BuildKit secret `github_token`. Đổi key: tạo key mới trên trang app, cập nhật secret, xóa key cũ.
 - **Repo `plexo-common-go`**: chỉ dùng `main` + tag `v*`, CI kiểm tra code (không build image); secret `TELEGRAM_BOT_TOKEN` + variable `TELEGRAM_BOT_CHAT_ID` cho thông báo commit.
-- **Nhánh**: tạo `develop` từ `main` ở mọi repo source code (repo mới: tạo `develop` ngay khi khởi tạo; chỉ push sau khi server đã có cấu hình của service — `CLAUDE.md` mục 7) sau khi server dev đã sẵn sàng (push `develop` là deploy ngay).
+- **Nhánh**: tạo `develop` từ `main` ở mọi repo source code (repo mới: tạo `develop` ngay khi khởi tạo; chỉ push sau khi server đã có cấu hình của service — thứ tự ở D-059) sau khi server dev đã sẵn sàng (push `develop` là deploy ngay).
 
 ### 4. Self-hosted runner
 

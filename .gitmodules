@@ -1,0 +1,3 @@
+[submodule ".charter"]
+	path = .charter
+	url = https://github.com/thanhldt060802/charter-kit.git

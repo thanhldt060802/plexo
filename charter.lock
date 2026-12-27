@@ -1,0 +1,35 @@
+# Sinh bởi charter-kit — không sửa tay. File do kit sinh, kèm hash và version kit đã sinh.
+kit_version = "0.1.2"
+agents = ["claude"]
+
+[files.".claude/agents/implementer.md"]
+hash = "sha256:1186559f381fcc72f70f67d292a50e0eb958205154eb5ccd414bd5ad6098bc93"
+kit_version = "0.1.2"
+
+[files.".claude/agents/planner.md"]
+hash = "sha256:dcdd26e26a4279fe446b82e4c690f7b62282ab39ca01306d60a7a456fe37fea7"
+kit_version = "0.1.2"
+
+[files.".claude/agents/reviewer.md"]
+hash = "sha256:3ddfcc89c1beb0152e7d8939b0e863f84f417e505f4027f7e95e572411e6d5b5"
+kit_version = "0.1.2"
+
+[files.".claude/agents/spec-writer.md"]
+hash = "sha256:f36019b29a26e17887f126b6070a76fe2d89a7beaacde6fdd2915a40cd7537a1"
+kit_version = "0.1.2"
+
+[files.".claude/agents/tester.md"]
+hash = "sha256:a3075c7273dd017d3802f1dcadbdabfe7126ca76a87de31da957091b3b2d280a"
+kit_version = "0.1.2"
+
+[files.".claude/settings.json"]
+hash = "sha256:42a009f3c3d4b290ae06075893058e29e8f01440e637c8df4090524b10fdaca1"
+kit_version = "0.1.2"
+
+[files."AGENTS.md"]
+hash = "sha256:e387b0a1a0253db12abedbcc76021ca1273a2385a2e11737be108b6b67acf155"
+kit_version = "0.1.2"
+
+[files."CLAUDE.md"]
+hash = "sha256:7be7c7eb18e62eee0f752075e33bf38e02129ef126478542a193bb3f89ece71a"
+kit_version = "0.1.2"

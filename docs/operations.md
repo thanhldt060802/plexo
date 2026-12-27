@@ -31,7 +31,7 @@ Lệnh dưới đây dùng `curl` + `jq`. Lỗi trả theo RFC 9457 (`{status, t
 
 ## 2. Thao tác quản trị
 
-### 2.1. Giftcode ([spec 0008](specs/0008-giftcode.md))
+### 2.1. Giftcode ([spec 0008](specs/SPEC-0008-giftcode.md))
 
 **Tạo code PXC** (một code, ai cũng nhập được một lần; bỏ `max_redemptions` = không giới hạn lượt):
 
@@ -46,7 +46,7 @@ curl -sS -X POST "$API/gift/v1/codes" -H "X-Admin-Key: $GIFT_KEY" -H 'Content-Ty
 }' | jq '.items[] | {uuid, code, max_redemptions, expires_at, is_active}'
 ```
 
-- **Code vé điểm Caro**: phần quà `{"handler": "caro.ticket", "payload": {"minus_100": 2, "plus_50": 1}, …}` — khóa `minus_50`, `minus_100`, `plus_50`, `plus_100`, mỗi khóa 1–100 ([spec 0011](specs/0011-caro-tickets.md#nhận-vé)). Một code có thể gồm nhiều phần quà (tối đa 20).
+- **Code vé điểm Caro**: phần quà `{"handler": "caro.ticket", "payload": {"minus_100": 2, "plus_50": 1}, …}` — khóa `minus_50`, `minus_100`, `plus_50`, `plus_100`, mỗi khóa 1–100 ([spec 0011](specs/SPEC-0011-caro-tickets.md#nhận-vé)). Một code có thể gồm nhiều phần quà (tối đa 20).
 - **Tạo hàng loạt** (mỗi code một người): bỏ `code`, thêm `"quantity": 100, "max_redemptions": 1` → response có 100 code sinh ngẫu nhiên.
 - **Tặng riêng một người**: code tự đặt khó đoán + `"max_redemptions": 1`, gửi code cho người đó.
 - Kiểm tra: `redeemed_count` khi xem code (dưới); người dùng nhập ở `plexo-main-ui` → avatar → *Nhập giftcode*.
@@ -120,7 +120,7 @@ curl -sS "$API/gift/v1/handlers" -H "X-Admin-Key: $GIFT_KEY" | jq '.items[] | {u
 
 - Tên / mô tả / `payload_schema` của handler đã có: chỉ đổi bằng `PATCH` (seed không đụng). Handler tạo tay (ngoài seed) chỉ dùng thử nghiệm.
 
-### 2.4. Mùa xếp hạng Caro ([spec 0010](specs/0010-caro-ranking.md#mùa))
+### 2.4. Mùa xếp hạng Caro ([spec 0010](specs/SPEC-0010-caro-ranking.md#mùa))
 
 ```bash
 curl -sS "$API/caro-game/v1/ranking/seasons" -H "X-Admin-Key: $CARO_KEY" | jq '.items[] | {uuid, name, starts_at, ends_at, status}'
@@ -146,7 +146,7 @@ Kiểm tra: danh sách mùa (`status`), trang *Xếp hạng* trong Caro. Mùa đ
 
 Bảng xếp hạng của mùa (`GET /ranking/seasons/{uuid}`) chỉ cho người dùng đăng nhập — xem trên trang *Xếp hạng* của Caro.
 
-### 2.5. Ứng dụng mở rộng ([spec 0003](specs/0003-extension-apps.md))
+### 2.5. Ứng dụng mở rộng ([spec 0003](specs/SPEC-0003-extension-apps.md))
 
 ```bash
 curl -sS "$API/admin/v1/extension-apps?page_size=100" -H "X-Admin-Key: $ADMIN_KEY" | jq '.items[] | {uuid, code, path, sort_order, is_active}'
@@ -187,7 +187,7 @@ Bắt đầu từ: `/<service>/health` của từng BE ([`deployment.md` → *V�
 | **`plexo-admin-service` chết** — không đăng nhập / đăng ký được, mọi API cần đăng nhập ở các service khác lỗi | Mọi service verify phiên qua admin. WebSocket Caro đang mở **giữ kết nối** khi admin lỗi tạm thời (chỉ đóng khi phiên thật sự hết hạn) | Chạy lại admin; phiên đăng nhập còn nguyên (lưu Redis) |
 | **`plexo-caro-game-service` khởi động lại** (deploy, lỗi) | Trận đang chơi lưu trong Redis → khôi phục khi khởi động (đặt lại đồng hồ lượt), FE tự kết nối lại; phòng chờ giữ ghế một lúc cho người kết nối lại | Thường không cần làm gì. Tránh deploy caro lúc nhiều người đang chơi |
 | **Trận đã kết thúc nhưng chưa vào lịch sử / chưa có điểm** (hộp kết quả *Đang tính điểm…*) | Lưu Postgres lỗi → trận giữ ở Redis, job thử lưu lại mỗi phút và khi khởi động; lưu được thì gửi điểm (`match.rated`) | Tìm lỗi lưu trong log caro (`MatchPersister`), sửa nguyên nhân (thường là Postgres); không cần khởi động lại caro |
-| **Postgres khởi động lại** → một số request lỗi 500 ngay sau đó | Kết nối cũ trong pool của BE bị đóng (`57P01`), mỗi kết nối cũ lỗi ở lần dùng đầu (tồn đọng — [Backlog](../.claude/Task%20phases/Backlog.md)) | Lỗi tự hết sau vài request; lặp lại nhiều thì khởi động lại các BE |
+| **Postgres khởi động lại** → một số request lỗi 500 ngay sau đó | Kết nối cũ trong pool của BE bị đóng (`57P01`), mỗi kết nối cũ lỗi ở lần dùng đầu (tồn đọng — [Backlog](../task-phases/backlog.md)) | Lỗi tự hết sau vài request; lặp lại nhiều thì khởi động lại các BE |
 | **Redis khởi động lại** | Dữ liệu giữ nhờ AOF (phiên, trận đang chơi) | Không cần làm gì |
 | **Lượt nhập giftcode `failed`, `last_error` có 404 / 401 / 403** | Handler sai đường dẫn / khóa (thường sau deploy đổi đường dẫn handler hoặc đổi khóa nội bộ chưa khởi động lại đủ hai bên) | Sửa cấu hình (mục 2.3), khởi động lại service đích + gift, rồi [gọi lại](#gọi-lại-lượt-nhập-lỗi) |
 | **Lượt nhập `failed` sau 24 giờ** | Service đích lỗi kéo dài quá khung tự gọi lại | Sửa service đích → [gọi lại](#gọi-lại-lượt-nhập-lỗi) |

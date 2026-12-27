@@ -90,7 +90,7 @@ Domain `thanhldt.site` dùng chung cho mọi dự án cá nhân: mỗi app / mô
 - **Chưa có phân quyền**: quản trị dùng header `X-Admin-Key` (giá trị trong `config.json` của từng service) — ai được gọi API nào: mục 12.
 - **CSRF / WebSocket hijacking**: `SameSite=Lax` + CORS chỉ cho phép origin cấu hình (kèm credentials); WebSocket kiểm tra header `Origin` trước khi upgrade.
 
-Quy tắc và luồng đăng nhập / đăng xuất liên ứng dụng (kèm sơ đồ): [spec Tài khoản và phiên](specs/0001-account-and-session.md).
+Quy tắc và luồng đăng nhập / đăng xuất liên ứng dụng (kèm sơ đồ): [spec Tài khoản và phiên](specs/SPEC-0001-account-and-session.md).
 
 ## 5. Dữ liệu
 
@@ -110,7 +110,7 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 
 - WebSocket do service game phục vụ (ví dụ `wss://api-plexo.thanhldt.site/caro-game/v1/ws`); một kết nối mỗi tab trình duyệt.
 - Message JSON `{type, id, payload}` (client → server) / `{type, reply_to, payload}` (server → client).
-- Client tự kết nối lại (1s → 10s) rồi đồng bộ trạng thái; đồng hồ lượt chạy phía server. Giao thức Caro: [spec vào trận](specs/0004-caro-matchmaking.md), [spec diễn biến trận](specs/0005-caro-gameplay.md).
+- Client tự kết nối lại (1s → 10s) rồi đồng bộ trạng thái; đồng hồ lượt chạy phía server. Giao thức Caro: [spec vào trận](specs/SPEC-0004-caro-matchmaking.md), [spec diễn biến trận](specs/SPEC-0005-caro-gameplay.md).
 
 ## 7. Giới hạn hiện tại
 
@@ -118,7 +118,7 @@ Mỗi stack một instance Postgres và một instance Redis, dùng chung cho c�
 - Biến `NEXT_PUBLIC_*` của FE được gắn vào bundle lúc build, nên image FE gắn với một môi trường: CI build riêng cho dev (`develop`) và prod (tag `v*`), không dùng lại image dev cho prod.
 - Chưa có phân quyền; API thống kê chỉ yêu cầu đăng nhập.
 
-Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%20phases/Backlog.md).
+Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../task-phases/backlog.md).
 
 ---
 
@@ -126,6 +126,12 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 
 ## 8. Chung
 
+- **Tiêu chuẩn code** (D-058). Chạy được chỉ là một phần; mọi thay đổi, dù là tính năng mới hay sửa lỗi, phải đạt cả bốn điều:
+  - **Kiến trúc mở rộng được:** thêm tính năng, loại dữ liệu hay service mới bằng cách thêm vào theo pattern đã có (ví dụ thêm handler giftcode mới kèm API mới), không sửa chắp vá phần cũ. Trách nhiệm tách rõ giữa các tầng và các service.
+  - **Đồng nhất toàn hệ thống**, nhất là các service Go: cùng cấu trúc tầng, cách đặt tên, xử lý lỗi, logging, cấu hình và test như các service đang có (mục 13), để code mới đọc như cùng một người viết. FE theo **Atomic Design** (mục 14).
+  - **Sửa lỗi đúng gốc, không vá tạm:** không hardcode giá trị, không `setTimeout` chờ cho qua, không bắt lỗi rồi bỏ qua, không thêm nhánh đặc biệt cho một trường hợp, không tắt lint hay kiểm tra kiểu. Tìm nguyên nhân và sửa ở đúng tầng. Cần thay đổi lớn hơn phạm vi thì đề xuất và hỏi.
+  - **Đổi công nghệ hay kiến trúc chỉ khi có yêu cầu đặc thù:** đề xuất và chốt ở spec hoặc checkpoint, ghi quy ước mới vào phần B. Không tự đổi trong lúc code.
+- **Tái sử dụng**, không viết trùng lặp. **Thay đổi tối thiểu**: chỉ sửa những gì cần cho yêu cầu. Thấy chỗ nên refactor thì báo để ghi Backlog.
 - **Cấu hình** không hardcode (host, port, credential, đường dẫn): BE `config/config.json` (không commit) + `config/config.json.example`; FE `.env` (không commit) + `.env.example`; repo `plexo` chỉ commit file `*.example` — file mẫu theo môi trường: `<tầng>/.env.<env>.example`, `service/<repo>/config/config.json.<env>.example`.
 - **Không commit secret** (key, token, mật khẩu, `.env` thật).
 - **Đường dẫn trong tài liệu**: ở `docs/repositories/<repo>.md` và các quy ước BE / FE, đường dẫn file tính từ **gốc repo đó** (ví dụ `src/lib/api-client.ts` của `plexo-main-ui` nằm ở `src/plexo-main-ui/src/lib/api-client.ts` trong workspace). Ở `development.md`, `deployment.md`, đường dẫn tính từ gốc repo `plexo`, nơi `src/` là thư mục chứa các repo source code.
@@ -205,7 +211,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../.claude/Task%2
 
   Handler nhận guard qua constructor (tạo một lần ở `internal/app`), không tự ghép middleware. Lấy thông tin trong handler: `auth.UserFrom(ctx)` / `auth.TokenFrom(ctx)` (không có khi quản trị gọi), `auth.IsAdmin(ctx)`. Trang docs (`<base_path>/docs`) có security scheme `session` (Bearer), `adminKey`, `internalKey` — nhập token / khóa một lần cho mọi API.
 - **API nội bộ giữa các service** (ví dụ gift → wallet, game → wallet): HTTP server thứ hai trong container ở port **8080**, base path `/<service>/internal`, **không có label Traefik** (chỉ gọi trong mạng Docker). Yêu cầu header **`X-Internal-Key`**: bên nhận cấu hình `internal.api_keys` = `{tên bên gọi: khóa}`, mỗi cặp (gọi → nhận) một khóa do `setup-stack.sh` sinh (placeholder `shared.service.internal.<bên gọi>.<bên nhận>.api_key`); `auth.InternalKeyGuard(cfg)` (sai khóa → 403 `AUTH_INVALID_INTERNAL_KEY`), tên bên gọi lấy bằng `auth.CallerFrom(ctx)` và được ghi log.
-  - **Handler giftcode**: mỗi handler `<service>.<loại>` là một API nội bộ `POST /<service>/internal/v1/gift-parts/<loại>` ở service sở hữu quà (hợp đồng chung: [spec 0008](specs/0008-giftcode.md#4-hợp-đồng-handler-mức-luồng)); trao quà kiểu mới → thêm handler + API mới; handler của service Plexo khai báo trong `seed.handlers` của gift (chi tiết: [`plexo-gift-service` → *Tổ chức handler*](repositories/plexo-gift-service.md#tổ-chức-handler-nguyên-tắc)).
+  - **Handler giftcode**: mỗi handler `<service>.<loại>` là một API nội bộ `POST /<service>/internal/v1/gift-parts/<loại>` ở service sở hữu quà (hợp đồng chung: [contract handler](contracts/plexo-gift-service.md#hợp-đồng-handler-mức-luồng)); trao quà kiểu mới → thêm handler + API mới; handler của service Plexo khai báo trong `seed.handlers` của gift (chi tiết: [`plexo-gift-service` → *Tổ chức handler*](repositories/plexo-gift-service.md#tổ-chức-handler-nguyên-tắc)).
 
 ## 13. Backend (Go)
 

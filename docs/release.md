@@ -29,7 +29,7 @@ BE ◀── plexo-main-ui, plexo-caro-game-ui                         (REST / W
 
 | # | Bước | Ghi chú |
 |---|---|---|
-| 1 | Repo `plexo`: cấu hình / hạ tầng (`git pull` → `setup-stack.sh prod` → hai `setup.sh` → `up -d` tầng `infrastructure` nếu đổi) | Chỉ khi file mẫu, compose, placeholder đổi ([`CLAUDE.md` mục 7](../.claude/CLAUDE.md#7-báo-cáo-khi-hoàn-thành)) |
+| 1 | Repo `plexo`: cấu hình / hạ tầng (`git pull` → `setup-stack.sh prod` → hai `setup.sh` → `up -d` tầng `infrastructure` nếu đổi) | Chỉ khi file mẫu, compose, placeholder đổi (thứ tự lệnh: D-059 trong [`decisions.md`](../task-phases/decisions.md)) |
 | 2 | `plexo-admin-service` | Mọi service verify qua admin |
 | 3 | `plexo-wallet-service` | Được caro, gift gọi |
 | 4 | `plexo-caro-game-service` | Gọi wallet; được gift gọi |
@@ -65,17 +65,17 @@ Migration tự chạy khi service khởi động (chỉ `up`); **rollback image 
 
 Mỗi lần phát hành prod một file [`docs/releases/<YYYY-MM-DD>-<tên>.md`](releases/README.md) (mẫu trong README thư mục đó): bộ tag, thay đổi người dùng thấy, thay đổi kỹ thuật / contract, migration, việc trên server, thứ tự deploy thực tế, kết quả kiểm tra, cách rollback. Commit cùng thay đổi tag trong `*.env.prod.example` (mục 1).
 
-Không viết changelog riêng trong từng repo: lịch sử nghiệp vụ đã ở dòng *Lịch sử* của spec, lịch sử quyết định ở [`Quyết định.md`](../.claude/Task%20phases/Quy%E1%BA%BFt%20%C4%91%E1%BB%8Bnh.md); ghi chú phát hành link tới đó.
+Không viết changelog riêng trong từng repo: lịch sử nghiệp vụ đã ở dòng *Lịch sử* của spec, lịch sử quyết định ở [`Quyết định.md`](../task-phases/decisions.md); ghi chú phát hành link tới đó.
 
 ## 5. Checklist
 
 **Trước khi tag**
 
-- [ ] Mọi repo trong bộ đã lên dev (`develop`), CI xanh; kiểm thử trên dev xong (cuối phase: `Phase <n> - Kiểm thử.md`).
+- [ ] Mọi repo trong bộ đã lên dev (`develop`), CI xanh; kiểm thử trên dev xong (cuối phase: `task-phases/phase-<NN>/test.md`).
 - [ ] [Bộ hồi quy](../tests/regression/README.md) 25/25 trên dev với đúng bộ commit sẽ phát hành.
 - [ ] Liệt kê repo đổi và version mới của từng repo (PATCH / MINOR / MAJOR — [`architecture.md` mục 10](architecture.md#10-github-và-cicd)); BE nâng `plexo-common-go` thì tag thư viện trước, BE đã `go get` bản đó.
 - [ ] Review migration mới (mục 3); contract đổi theo kiểu mở rộng / thu hẹp (mục 2).
-- [ ] Việc trên server: file mẫu / placeholder / compose đổi → lệnh theo [`CLAUDE.md` mục 7](../.claude/CLAUDE.md#7-báo-cáo-khi-hoàn-thành); secret `input` mới đã có giá trị cho prod.
+- [ ] Việc trên server: file mẫu / placeholder / compose đổi → lệnh theo D-059 trong [`decisions.md`](../task-phases/decisions.md); secret `input` mới đã có giá trị cho prod.
 - [ ] Soạn ghi chú phát hành (mục 4), sửa tag trong `service/.env.prod.example` / `ui/.env.prod.example`.
 
 **Phát hành**

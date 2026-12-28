@@ -22,7 +22,7 @@ Mọi kiến thức về dự án nằm trong repo `plexo` — **đọc tài li�
 | Phát hành nhiều repo lên prod (bộ phiên bản, thứ tự deploy, migration an toàn, checklist, ghi chú phát hành) | [`docs/release.md`](../../docs/release.md), [`docs/releases/`](../../docs/releases/README.md) |
 | Thao tác quản trị qua API (giftcode, lượt nhập lỗi, mùa, ứng dụng mở rộng), xử lý sự cố nghiệp vụ | [`docs/operations.md`](../../docs/operations.md) |
 | Tồn đọng kỹ thuật, cải tiến, việc vận hành chưa làm (thêm / xóa mục trong cùng thay đổi) | [`Task phases/Backlog.md`](../backlog.md) |
-| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](../../.claude/Task%20phases/) (`Phase <n>.md`, checkpoint, kiểm thử, tổng kết, `Backlog.md`) — khung: [`Mẫu tài liệu phase.md`](phase-template.md) |
+| Task từng phase: yêu cầu, quá trình làm, quyết định / thay đổi trong lúc làm, đầu ra | [`Task phases/`](README.md) (`Phase <n>.md`, checkpoint, kiểm thử, tổng kết, `Backlog.md`) — khung: [`Mẫu tài liệu phase.md`](phase-template.md) |
 | Vì sao hệ thống như hiện nay — mục lục mọi quyết định đã chốt (ngày, nội dung, link tới nơi ghi) | [`Task phases/Quyết định.md`](../decisions.md) |
 | Thuật ngữ vi / en, mã dùng trong API / DB (dùng thống nhất trong spec, UI, i18n) | [`docs/glossary.md`](../../docs/glossary.md) |
 | Bộ kiểm thử hồi quy (25 ca luồng chính, chạy một lệnh trên local / dev) | [`tests/regression/`](../../tests/regression/README.md) |

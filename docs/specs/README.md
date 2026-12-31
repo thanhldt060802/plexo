@@ -14,5 +14,5 @@
 | [SPEC-0009](SPEC-0009-caro-betting.md) | Caro: cược Plexo Coin | Hiện hành | PH-02, PH-03 | 2026-12-28 · D-060 — Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ |
 | [SPEC-0010](SPEC-0010-caro-ranking.md) | Caro: điểm xếp hạng theo mùa | Hiện hành | PH-02 | 2026-12-28 · D-060 — Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ |
 | [SPEC-0011](SPEC-0011-caro-tickets.md) | Caro: vé điểm | Hiện hành | PH-02 | 2026-12-28 · D-060 — Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ |
-| [SPEC-0012](SPEC-0012-caro-game-ui.md) | Caro: giao diện kiểu game | Chờ duyệt | — | 2027-01-01 · REQ-0001 — Bản đầu |
-| [SPEC-0013](SPEC-0013-caro-game-entry.md) | Caro: vào game và khởi tạo người chơi | Chờ duyệt | — | 2027-01-01 · REQ-0002 — Bản đầu |
+| [SPEC-0012](SPEC-0012-caro-game-ui.md) | Caro: giao diện kiểu game | Chờ duyệt | — | 2027-01-01 · REQ-0001 — Sửa theo góp ý duyệt: toàn màn hình bắt buộc, bỏ chủ đề và âm thanh, đăng xuất trong Cài đặt, huy hiệu mùa nhỏ, phân trang và bảng xếp hạng vừa khung |
+| [SPEC-0013](SPEC-0013-caro-game-entry.md) | Caro: vào game và khởi tạo người chơi | Chờ duyệt | — | 2027-01-01 · REQ-0002 — Sửa theo góp ý duyệt: không tự thử lại, màn khởi động chờ cả session.ready, màn chắn toàn màn hình phủ trên |

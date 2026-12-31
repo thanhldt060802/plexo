@@ -109,7 +109,8 @@ Dùng cho cả ba nơi:
 | Thanh vé | Ticket strip | — | Dưới thanh trên ở sảnh | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
 | Bảng phủ | Overlay panel | — | Lịch sử, xem lại, xếp hạng hiện trên nền sảnh | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
 | Thông báo xoay ngang | Rotate prompt | — | UI: *Xoay ngang điện thoại để chơi* / *Rotate your phone to play* | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
-| Toàn màn hình | Fullscreen | — | Nút trong Cài đặt | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Toàn màn hình | Fullscreen | — | Bắt buộc ở mọi màn Caro | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Màn chắn toàn màn hình | Fullscreen gate | — | UI: *Bật toàn màn hình để chơi* / *Go fullscreen to play* | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
 | Về trang chủ Plexo | Back to Plexo | — | Mục trong Cài đặt, thay *Plexo Games* của rail cũ | [0012](specs/SPEC-0012-caro-game-ui.md#cài-đặt) |
 | Khởi tạo người chơi | Player initialization | `player` | Tạo bản ghi Player lần đầu vào game | [0013](specs/SPEC-0013-caro-game-entry.md#thuật-ngữ) |
 | Màn khởi động / Không vào được game | Loading screen / Can't enter the game | — | UI: *Đang vào game…* / *Entering the game…* | [0013](specs/SPEC-0013-caro-game-entry.md#thuật-ngữ) |

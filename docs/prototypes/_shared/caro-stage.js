@@ -8,6 +8,8 @@
  *   data-hover="x,y" = ô đang trỏ, data-preview="X|O" = quân mờ ở ô đang trỏ).
  * - Thông báo xoay ngang: tự hiện khi màn hình dọc trên thiết bị cảm ứng (giống UI thật); trạng thái "rotate" của
  *   prototype ép hiện bằng [data-force-rotate].
+ * - Màn chắn toàn màn hình: chỉ hiện khi trạng thái ép bằng [data-force-fullscreen="desktop|phone|match"]
+ *   (prototype không bắt người xem bật toàn màn hình).
  * Không có logic thật.
  */
 (function () {
@@ -112,6 +114,7 @@
     stage.style.transform = "scale(" + k + ")";
   }
 
+  // Thông báo xoay ngang: đang toàn màn hình nhưng thiết bị cảm ứng cầm dọc (khóa hướng không được).
   function rotateNotice(force) {
     var old = document.querySelector(".rotate-notice");
     if (old) old.remove();
@@ -125,8 +128,35 @@
       '<span class="caro-tilt inline-flex h-24 w-24 items-center justify-center rounded-3xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-300/30"><i data-icon="smartphone" class="h-14 w-14"></i></span>' +
       '<p class="text-xl font-black">Xoay ngang điện thoại để chơi</p>' +
       '<p class="text-sm text-white/70">Cờ Caro chỉ hiển thị ở khung ngang. Xoay thiết bị (và tắt khóa xoay nếu đang bật) để tiếp tục.</p>' +
-      '<button type="button" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold ring-1 ring-white/20"><i data-icon="maximize" class="h-4 w-4"></i>Toàn màn hình</button>' +
-      '<p class="text-xs text-white/50">Nút <b>Toàn màn hình</b> chỉ hiện trên trình duyệt hỗ trợ (chờ chốt — câu hỏi Q2).</p>' +
+      "</div>";
+    document.body.appendChild(d);
+    d.querySelectorAll("[data-icon]").forEach(icon);
+  }
+
+  // Màn chắn toàn màn hình (SPEC-0012 §Toàn màn hình bắt buộc). Prototype chỉ hiện khi trạng thái ép bằng
+  // [data-force-fullscreen="desktop|phone|match"]; UI thật hiện mỗi khi trang không ở chế độ toàn màn hình.
+  function fullscreenGate(kind) {
+    var old = document.querySelector(".fs-gate");
+    if (old) old.remove();
+    if (!kind) return;
+    var d = document.createElement("div");
+    d.className = "fs-gate fixed inset-0 z-[9100] flex items-center justify-center bg-[#07110d]/95 p-8 text-center text-[#f5f1e8]";
+    d.setAttribute("role", "alertdialog");
+    d.setAttribute("aria-label", "Bật toàn màn hình để chơi");
+    var sub = kind === "phone"
+      ? "Cờ Caro chơi ở chế độ toàn màn hình, khung ngang. Bấm nút bên dưới rồi cầm ngang điện thoại."
+      : "Cờ Caro chơi ở chế độ toàn màn hình. Bấm nút bên dưới để tiếp tục.";
+    var note = kind === "match"
+      ? '<p class="rounded-xl bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-100 ring-1 ring-amber-300/30">Bạn vừa thoát toàn màn hình. Trận vẫn tiếp tục và đồng hồ lượt vẫn chạy.</p>'
+      : "";
+    d.innerHTML =
+      '<div class="flex max-w-sm flex-col items-center gap-5">' +
+      '<span class="inline-flex h-24 w-24 items-center justify-center rounded-3xl bg-sky-500/15 text-sky-300 ring-1 ring-sky-300/30"><i data-icon="' + (kind === "phone" ? "smartphone" : "maximize") + '" class="h-14 w-14"></i></span>' +
+      '<p class="text-xl font-black">Bật toàn màn hình để chơi</p>' +
+      '<p class="text-sm text-white/70">' + sub + "</p>" + note +
+      '<button type="button" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-700 px-6 py-3 text-lg font-black shadow-[0_5px_0_#064e3b]"><i data-icon="maximize" class="h-5 w-5"></i>Bật toàn màn hình</button>' +
+      '<a href="../SPEC-0003-extension-apps/home.html" class="text-sm font-bold text-white/60 underline">Về trang chủ Plexo</a>' +
+      '<p class="text-xs text-white/45">iPhone (Safari không có toàn màn hình cho trang web): cách xử lý đang chờ chốt.</p>' +
       "</div>";
     document.body.appendChild(d);
     d.querySelectorAll("[data-icon]").forEach(icon);
@@ -151,6 +181,8 @@
       fit(stage);
     });
     rotateNotice(!!root.querySelector("[data-force-rotate]"));
+    var fs = root.querySelector("[data-force-fullscreen]");
+    fullscreenGate(fs ? fs.getAttribute("data-force-fullscreen") : "");
   }
 
   window.addEventListener("resize", function () { document.querySelectorAll("[data-stage]").forEach(fit); });

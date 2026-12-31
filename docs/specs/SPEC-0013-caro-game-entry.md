@@ -6,7 +6,7 @@
 | **Trạng thái** | Chờ duyệt |
 | **Tạo** | 2027-01-01 · REQ-0002 |
 | **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · REQ-0002 — Bản đầu |
+| **Cập nhật** | 2027-01-01 · REQ-0002 — Sửa theo góp ý duyệt: không tự thử lại, màn khởi động chờ cả session.ready, màn chắn toàn màn hình phủ trên |
 | **Triển khai ở** | — |
 | **Repo** | `plexo-caro-game-ui` (màn khởi động, cổng vào game), `plexo-caro-game-service` (giữ nguyên hành vi đã rà soát, bổ sung test) |
 | **Liên quan** | Prototype: [Màn khởi động](../prototypes/SPEC-0013-caro-game-entry/boot.html) · [SPEC-0004](SPEC-0004-caro-matchmaking.md#thuật-ngữ) (Player) · [SPEC-0012](SPEC-0012-caro-game-ui.md) (khung ngang) · [SPEC-0001](SPEC-0001-account-and-session.md) · Contract: [`plexo-caro-game-service`](../contracts/plexo-caro-game-service.md) |
@@ -46,17 +46,17 @@ Kết luận: phía service đã bảo đảm không có Player thì không thao
 
 ### Cổng vào game
 
-- Mọi route của Caro ([SPEC-0012](SPEC-0012-caro-game-ui.md#nguyên-tắc-chung)) đi qua **màn khởi động**: chỉ khi `GET /me` thành công (Player có, đọc được thống kê và điểm mùa) mới dựng màn đích. Lúc chờ: tên game, thanh tiến trình, *Đang vào game…*. Chưa vào được thì **không** hiện sảnh, thanh trên, màn đích, **không** mở kết nối realtime.
+- Mọi route của Caro ([SPEC-0012](SPEC-0012-caro-game-ui.md#nguyên-tắc-chung)) đi qua **màn khởi động** gồm hai bước: (1) `GET /me` thành công (Player có, đọc được thống kê và điểm mùa); (2) kết nối realtime nhận được `session.ready` (để biết trận dở / phòng chờ, luật chơi — không chớp qua sảnh khi đang có trận dở). Xong cả hai mới dựng màn đích. Lúc chờ: tên game, thanh tiến trình, *Đang vào game…*. Chưa xong thì **không** hiện sảnh, thanh trên, màn đích; `GET /me` chưa thành công thì **không** mở kết nối realtime.
 - `GET /me` trả 401 → chuyển sang đăng nhập với `returnTo` như hiện tại.
 - Lỗi khác (5xx, mạng, quá thời gian chờ) → màn **Không vào được game**:
   - lỗi từ server: *Chưa tải được dữ liệu người chơi của bạn. Vui lòng thử lại sau ít phút.*;
   - không kết nối được máy chủ: *Không kết nối được tới máy chủ. Kiểm tra kết nối mạng và thử lại.* (chữ `errors.NETWORK_ERROR` hiện có);
   - nút **Thử lại**: gọi lại `GET /me` thật sự; trong lúc chờ nút bị vô hiệu, màn hiện *Đang vào game…*; thành công thì vào **đúng màn của đường dẫn ban đầu** (ví dụ link xem lại trận từ ví);
   - nút **Về trang chủ Plexo**.
-  - *Có tự thử lại trước khi hiện màn lỗi không: câu hỏi Q9.*
-- *Màn khởi động có chờ cả kết nối realtime (`session.ready`) trước khi vào màn đích không: câu hỏi Q10.*
+  - Chỉ có hai nút này; **không tự thử lại** — lỗi là hiện màn này ngay, người dùng bấm *Thử lại*.
+- Bước (2): trong lúc chờ hiện *Đang kết nối…*. Kết nối realtime vẫn tự kết nối lại như hiện tại (1 s, 2 s, 4 s… tối đa 10 s). Quá thời gian chờ mà chưa có `session.ready` (con số chốt ở checkpoint) → hiện *Đang kết nối…* + *Không kết nối được tới máy chủ. Kiểm tra kết nối mạng và thử lại.* với hai nút *Thử lại* (kết nối lại ngay) và *Về trang chủ Plexo*; kết nối được lúc nào thì vào màn đích lúc đó. Bước này không phải lỗi khởi tạo: Player đã có từ bước (1).
 - Đã vào game rồi mà một API khác lỗi: báo ngay tại màn đó như hiện tại (trạng thái lỗi của từng màn), không đưa về màn khởi động.
-- Màn khởi động và màn lỗi nằm trong khung ngang; điện thoại cầm dọc vẫn hiện thông báo xoay ngang ([SPEC-0012](SPEC-0012-caro-game-ui.md#khung-ngang)).
+- Màn khởi động và màn lỗi nằm trong khung ngang; chưa toàn màn hình thì màn chắn toàn màn hình phủ lên trên, các bước tải vẫn chạy bên dưới ([SPEC-0012](SPEC-0012-caro-game-ui.md#toàn-màn-hình-bắt-buộc)).
 
 ### Service
 
@@ -78,7 +78,9 @@ sequenceDiagram
   S->>DB: Tạo Player nếu chưa có (một lệnh, bỏ qua khi trùng) + đọc lại
   alt Thành công
     S-->>UI: 200 {user, player, stats, ranking, next_season}
-    UI-->>U: Màn đích (sảnh / phòng chờ / màn chơi…), mở WebSocket
+    UI->>S: Mở WebSocket
+    S-->>UI: session.ready {active_match_uuid, room, rules}
+    UI-->>U: Màn đích (sảnh / phòng chờ / màn chơi…)
   else 401
     S-->>UI: 401
     UI-->>U: Chuyển sang đăng nhập (returnTo)
@@ -101,3 +103,4 @@ sequenceDiagram
 | Ngày | Nguồn | Thay đổi | Duyệt |
 |---|---|---|---|
 | 2027-01-01 | REQ-0002 | Bản đầu | |
+| 2027-01-01 | REQ-0002 | Sửa theo góp ý duyệt: không tự thử lại, màn khởi động chờ cả session.ready, màn chắn toàn màn hình phủ trên | |

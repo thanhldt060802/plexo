@@ -4,7 +4,7 @@
   Trạng thái: Bản nháp — chờ duyệt cùng SPEC-0012 (2027-01-01).
   Spec: ../../specs/SPEC-0012-caro-game-ui.md (bố cục), nghiệp vụ giữ nguyên ở SPEC-0004, 0009, 0010, 0011.
   Khung ngang 16:9 (960×540 logic, tự co giãn), lớp React (DOM) — dùng ../_shared/caro-stage.js.
-  Vị trí thẻ mùa / thống kê / trận gần đây: phương án gợi ý, chờ chốt (câu hỏi Q1).
+  Góp ý duyệt 2027-01-01: huy hiệu mùa thu nhỏ (thống kê, trận gần đây ở bảng Lịch sử — Q1 đã chốt); màn chắn toàn màn hình bắt buộc (Q2).
 -->
 <html lang="vi">
 <head>
@@ -81,23 +81,23 @@
 </template>
 
 <template data-part="season">
-  <a href="ranking.html" class="absolute bottom-5 left-5 z-10 flex w-[250px] items-center gap-3 rounded-2xl bg-black/35 p-3 ring-1 ring-amber-300/25 hover:bg-black/45">
-    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300"><i data-icon="trophy" class="h-6 w-6"></i></span>
-    <span class="min-w-0 leading-tight"><span class="block truncate text-xs font-bold text-amber-200/80">Xếp hạng · Mùa Đông 2026</span><span class="block text-[17px] font-black">342 điểm <span class="text-amber-300">#12</span></span><span class="block text-xs text-white/60">Chuỗi thắng 4 · còn 12 ngày</span></span>
+  <a href="ranking.html" class="absolute bottom-4 left-4 z-10 flex w-[200px] items-center gap-2.5 rounded-xl bg-black/35 p-2 ring-1 ring-amber-300/25 hover:bg-black/45">
+    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400/20 text-amber-300"><i data-icon="trophy" class="h-5 w-5"></i></span>
+    <span class="min-w-0 leading-tight"><span class="block truncate text-[11px] font-bold text-amber-200/80">Xếp hạng · Mùa Đông 2026</span><span class="block text-[15px] font-black">342 điểm <span class="text-amber-300">#12</span></span><span class="block text-[11px] text-white/60">Chuỗi thắng 4 · còn 12 ngày</span></span>
   </a>
 </template>
 
 <template data-part="season-break">
-  <a href="ranking.html" class="absolute bottom-5 left-5 z-10 flex w-[250px] items-center gap-3 rounded-2xl bg-black/35 p-3 ring-1 ring-white/15 hover:bg-black/45">
-    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/60"><i data-icon="trophy" class="h-6 w-6"></i></span>
-    <span class="min-w-0 leading-tight"><span class="block truncate text-xs font-bold text-white/70">Xếp hạng · nghỉ giữa mùa</span><span class="block text-[15px] font-black">Mùa Xuân 2027 bắt đầu sau 3 ngày</span><span class="block text-xs text-white/60">Bấm để xem kết quả mùa trước.</span></span>
+  <a href="ranking.html" class="absolute bottom-4 left-4 z-10 flex w-[200px] items-center gap-2.5 rounded-xl bg-black/35 p-2 ring-1 ring-white/15 hover:bg-black/45">
+    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/60"><i data-icon="trophy" class="h-5 w-5"></i></span>
+    <span class="min-w-0 leading-tight"><span class="block truncate text-[11px] font-bold text-white/70">Xếp hạng · nghỉ giữa mùa</span><span class="block text-[13px] font-black">Mùa Xuân 2027 bắt đầu sau 3 ngày</span><span class="block text-[11px] text-white/60">Bấm để xem kết quả mùa trước.</span></span>
   </a>
 </template>
 
 <template data-part="season-empty">
-  <a href="ranking.html" class="absolute bottom-5 left-5 z-10 flex w-[250px] items-center gap-3 rounded-2xl bg-black/35 p-3 ring-1 ring-white/15 hover:bg-black/45">
-    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/60"><i data-icon="trophy" class="h-6 w-6"></i></span>
-    <span class="min-w-0 leading-tight"><span class="block truncate text-xs font-bold text-white/70">Xếp hạng</span><span class="block text-[15px] font-black">Chưa có thông tin mùa giải mới</span><span class="block text-xs text-white/60">Khi có mùa giải, trận Đấu sẽ cộng / trừ điểm.</span></span>
+  <a href="ranking.html" class="absolute bottom-4 left-4 z-10 flex w-[200px] items-center gap-2.5 rounded-xl bg-black/35 p-2 ring-1 ring-white/15 hover:bg-black/45">
+    <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white/60"><i data-icon="trophy" class="h-5 w-5"></i></span>
+    <span class="min-w-0 leading-tight"><span class="block truncate text-[11px] font-bold text-white/70">Xếp hạng</span><span class="block text-[13px] font-black">Chưa có thông tin mùa giải mới</span><span class="block text-[11px] text-white/60">Khi có mùa giải, trận Đấu sẽ cộng / trừ điểm.</span></span>
   </a>
 </template>
 
@@ -340,7 +340,15 @@
 </div>
 </template>
 
-<template data-state="rotate" data-label="Điện thoại cầm dọc · thông báo xoay ngang (chặn thao tác)">
+<template data-state="fs-gate-desktop" data-label="Chưa toàn màn hình (vừa mở từ Plexo / bấm Esc) · máy tính — màn chắn Bật toàn màn hình">
+<div data-stage data-force-fullscreen="desktop"><div data-include="screen-default"></div></div>
+</template>
+
+<template data-state="fs-gate-phone" data-label="Chưa toàn màn hình · điện thoại (dọc hoặc ngang) — màn chắn Bật toàn màn hình">
+<div data-stage data-force-fullscreen="phone"><div data-include="screen-default"></div></div>
+</template>
+
+<template data-state="rotate" data-label="Đang toàn màn hình nhưng cầm dọc (khóa hướng không được) · thông báo xoay ngang">
 <div data-stage data-force-rotate><div data-include="screen-default"></div></div>
 </template>
 

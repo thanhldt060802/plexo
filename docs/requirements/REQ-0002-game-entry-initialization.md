@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Đã tách spec |
+| **Trạng thái** | Đã phủ đủ |
 | **Tạo** | 2026-12-31 · chủ dự án |
 | **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · REQ-0002 — Bổ sung 2026-12-31: thay bản tóm tắt bằng nguyên văn |
+| **Cập nhật** | 2027-01-01 · REQ-0002 — Đã phủ đủ: SPEC-0013 chốt cách thử lại và chờ session.ready |
 | **Spec** | [SPEC-0013](../specs/SPEC-0013-caro-game-entry.md) |
 | **Liên quan** | [REQ-0001](REQ-0001-caro-game-style-ui.md) · Backlog: message queue khi User đăng ký (kiểm tra ví khi vào game làm cùng mục này, phase sau) |
 
@@ -32,3 +32,4 @@ Ghi chú (spec-writer): đoạn thứ hai trả lời câu hỏi đưa backlog 1
 |---|---|---|---|
 | 2027-01-01 | REQ-0002 | Bản đầu, tách SPEC-0013 | |
 | 2027-01-01 | REQ-0002 | Bổ sung 2026-12-31: thay bản tóm tắt bằng nguyên văn | |
+| 2027-01-01 | REQ-0002 | Đã phủ đủ: SPEC-0013 chốt cách thử lại và chờ session.ready | |

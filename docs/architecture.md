@@ -284,7 +284,7 @@ go build ./... && go vet ./... && go test ./... && golangci-lint run ./...   # t
 **Công nghệ** (không thêm thư viện ngoài danh sách khi chưa hỏi):
 
 - Next.js 15 (App Router, thư mục `src/`, `output: "standalone"`), React 19, TypeScript strict.
-- Tailwind CSS 3 + `tailwind-merge` + `clsx`, icon `lucide-react`, `next-themes` (dark mode).
+- Tailwind CSS 3 + `tailwind-merge` + `clsx`, icon `lucide-react`, `next-themes` (dark mode) — trừ `plexo-caro-game-ui` (chỉ nền tối, xem *Caro: giao diện kiểu game* bên dưới).
 - `@tanstack/react-query` v5; `formik` + `yup`; `next-intl` (`vi`, `en`; locale lưu ở cookie `NEXT_LOCALE`, **không** gắn vào URL, mặc định `vi`).
 - Realtime: API `WebSocket` có sẵn của trình duyệt.
 - **pnpm 12**: version dependency theo khoảng (`^`), tôn trọng `minimumReleaseAge` mặc định (không thêm ngoại lệ); script build của dependency phải được duyệt trong `pnpm-workspace.yaml` (`allowBuilds`). ESLint 9 (flat config) + Prettier (`prettier-plugin-tailwindcss`).
@@ -329,6 +329,15 @@ src/
 - Realtime qua `src/lib/realtime` (`GameSocket` tự kết nối lại + `RealtimeProvider`, một kết nối mỗi tab); logic nghiệp vụ ở hook trong `features/<tính năng>/hooks`.
 - Responsive từ mobile; mọi màn hình có trạng thái loading / empty / error.
 - Màn hình mới / đổi màn hình: prototype HTML trong [`docs/prototypes/`](prototypes/README.md) được chốt trước khi code; prototype dùng đúng class Tailwind, icon lucide và text `vi` như code.
+
+**Caro: giao diện kiểu game** (`plexo-caro-game-ui`, SPEC-0012, D-063; quy ước chốt ở [CP-04-2](../task-phases/phase-04/cp-04-2-caro-ui-foundation.md), D-068 – D-070) — riêng repo này, ngoài các quy ước trên:
+
+- **Khung ngang:** mọi màn vẽ trong một khung logic **960 × 540** (`StageTemplate`), co giãn đều bằng `transform: scale(k)` cho vừa vùng an toàn (`env(safe-area-inset-*)`), `k = min(rộng / 960, cao / 540)` — `useStageScale()` trả `k`. Class Tailwind tính theo px logic (khớp prototype); chỗ tự tính vị trí từ `getBoundingClientRect` phải chia `k`. Tooltip, hộp thoại, bảng phủ nằm **trong** khung (không portal ra `body`) để co giãn cùng khung; chỉ màn chắn toàn màn hình và thông báo xoay ngang phủ cả trang theo px thật. Không cuộn trang; danh sách dài dùng `ScrollArea` (ẩn thanh cuộn, mờ mép 28 px).
+- **Thang chữ:** `tailwind.config.ts` thay hẳn thang `fontSize` mặc định: `xs` 17 · `sm` 18 · `base` 20 · `lg` 22 · `xl` 26 · `2xl` 30 · `3xl` 36 · `4xl` 44 · `5xl` 52 (px logic). Chữ nhỏ nhất 17 px logic để còn ≥ 11 px thật khi cạnh ngắn màn hình 360 px (`k` = 0,667); không dùng `text-[<n>px]` nhỏ hơn 17. Phông Nunito qua `next/font/google` (biến `--font-game`, class `font-game`).
+- **Một giao diện nền tối:** không có `next-themes`, không có chủ đề sáng / tối; màu bản sắc (`stage`, `ink-x`, `ink-o`…) khai báo trong `tailwind.config.ts`.
+- **Toàn màn hình:** Fullscreen API trên `document.documentElement` (không dùng fullscreen của Phaser); dạng ứng dụng (`display-mode: standalone | fullscreen`, `navigator.standalone`) coi như toàn màn hình; không có Fullscreen API (iPhone) → màn chắn hướng dẫn thêm vào Màn hình chính — nhận biết theo khả năng trình duyệt, không đọc User-Agent (`features/stage`).
+- **Cổng vào game phía trình duyệt** (`GameEntry`): `GET /me` qua react-query (`useMeQuery`, không tự thử lại, chờ tối đa 10 s — quá giờ là lỗi mạng) rồi mới mở WebSocket, chờ `session.ready` tối đa 10 s; màn cần dữ liệu người chơi đọc `useMe()`, đọc lại bằng `invalidateQueries(meKeys.me)`. Không có Server Component gọi API.
+- **Phaser** (bàn cờ, từ M6): `phaser@^4.3.0`; mã Phaser chỉ ở `src/features/board/` (ESLint chặn import `phaser` ở chỗ khác); component bọc nạp `import("phaser")` trong `useEffect`, mỗi màn có bàn cờ một `Phaser.Game`, hủy khi rời màn; React giữ trạng thái trận, cảnh chỉ vẽ và báo ô được chọn.
 
 **Kiểm tra code** (trước khi báo xong):
 

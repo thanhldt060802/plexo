@@ -2,7 +2,7 @@
 
 Phát hành một **bộ phiên bản** gồm nhiều repo lên prod: chuẩn bị → tag → deploy theo thứ tự → kiểm tra → ghi lại. Lệnh build / deploy từng repo: [`deployment.md` → *Phát hành*](deployment.md#phát-hành). Quy tắc đánh version: [`architecture.md` mục 10](architecture.md#10-github-và-cicd).
 
-> Chưa có stack prod (prod chỉ lên sau game Cờ tỷ phú). Tài liệu này áp dụng từ lần phát hành prod đầu tiên; ở dev, push `develop` là tự deploy, không cần quy trình này.
+> Chưa có stack prod (prod chỉ lên sau game Lô tô — D-062). Tài liệu này áp dụng từ lần phát hành prod đầu tiên; ở dev, push `develop` là tự deploy, không cần quy trình này.
 
 ---
 

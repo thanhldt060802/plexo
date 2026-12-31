@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<!--
+  Prototype SPEC-0012 · Caro — giao diện game: lịch sử (`/games/caro/history`) và xem lại trận (`/games/caro/history/<match_uuid>`)
+  Trạng thái: Bản nháp — chờ duyệt cùng SPEC-0012 (2027-01-01).
+  Spec: ../../specs/SPEC-0012-caro-game-ui.md (bảng phủ trên sảnh); nghiệp vụ, chữ giữ nguyên SPEC-0006, 0009, 0010, 0011.
+  Thống kê và trận gần đây đặt ở bảng Lịch sử (Q1 đã chốt 2027-01-01). Góp ý duyệt: phân trang nằm gọn trong khung danh sách; xem lại giữa trận vẫn hiện kết quả trận.
+  Bàn cờ ở xem lại trận là GIỮ CHỖ cho canvas Phaser (dùng chung cảnh bàn cờ với màn chơi, chỉ xem).
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caro — lịch sử (giao diện game) · Prototype SPEC-0012</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../_shared/proto.js" data-app="caro-game-ui" data-spec="SPEC-0012-caro-game-ui.md" data-status="Bản nháp · Phase 4"></script>
+<script src="../_shared/caro-theme.js"></script>
+<script src="../_shared/caro-stage.js"></script>
+</head>
+<body>
+
+<template data-part="bg">
+  <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,#2c6b4f_0%,#123526_45%,#07140e_100%)]"></div>
+  <div aria-hidden="true" class="absolute inset-0 bg-black/50"></div>
+</template>
+
+<template data-part="topbar">
+  <header class="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-5">
+    <div class="flex items-center gap-3 rounded-2xl bg-black/30 py-1.5 pl-1.5 pr-4 ring-1 ring-white/10">
+      <span aria-hidden="true" class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-600 text-base font-black text-emerald-950 shadow-[0_3px_0_#064e3b]">AN</span>
+      <span class="leading-tight"><span class="block text-[17px] font-extrabold">An Nguyễn</span><span class="block text-xs text-white/60">@an_nguyen</span></span>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span role="status" aria-label="Số dư: 1.250 PXC" class="mr-1 inline-flex h-11 items-center gap-2 rounded-2xl bg-black/30 px-4 text-lg font-black tabular-nums text-amber-200 ring-1 ring-amber-300/30"><i data-icon="coins" class="h-5 w-5 text-amber-300"></i>1.250<span class="text-xs font-bold text-amber-200/70">PXC</span></span>
+      <a href="history.html" aria-current="page" aria-label="Lịch sử" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/40 ring-2 ring-emerald-300"><i data-icon="history" class="h-5 w-5"></i></a>
+      <a href="ranking.html" aria-label="Xếp hạng" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="trophy" class="h-5 w-5 text-amber-300"></i></a>
+      <a href="settings.html" aria-label="Cài đặt" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="settings" class="h-5 w-5"></i></a>
+    </div>
+  </header>
+</template>
+
+<template data-part="topbar-in-room">
+  <header class="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-5">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 rounded-2xl bg-black/30 py-1.5 pl-1.5 pr-4 ring-1 ring-white/10">
+        <span aria-hidden="true" class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-600 text-base font-black text-emerald-950">AN</span>
+        <span class="leading-tight"><span class="block text-[17px] font-extrabold">An Nguyễn</span><span class="block text-xs text-white/60">@an_nguyen</span></span>
+      </div>
+      <a href="room.html#searching" class="inline-flex h-11 items-center gap-2 rounded-2xl bg-emerald-500/30 px-3 text-sm font-black ring-2 ring-emerald-300/70"><i data-icon="loader" class="h-4 w-4 animate-spin"></i>Đang tìm trận · <span class="tabular-nums">1:05</span><span class="rounded-lg bg-black/25 px-2 py-0.5 text-xs">Về phòng chờ</span></a>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span role="status" class="mr-1 inline-flex h-11 items-center gap-2 rounded-2xl bg-black/30 px-4 text-lg font-black tabular-nums text-amber-200 ring-1 ring-amber-300/30"><i data-icon="coins" class="h-5 w-5 text-amber-300"></i>1.250<span class="text-xs font-bold text-amber-200/70">PXC</span></span>
+      <a href="history.html" aria-current="page" aria-label="Lịch sử" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/40 ring-2 ring-emerald-300"><i data-icon="history" class="h-5 w-5"></i></a>
+      <a href="ranking.html" aria-label="Xếp hạng" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="trophy" class="h-5 w-5 text-amber-300"></i></a>
+      <a href="settings.html" aria-label="Cài đặt" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="settings" class="h-5 w-5"></i></a>
+    </div>
+  </header>
+</template>
+
+<template data-part="panel-head">
+  <div class="mb-3 flex items-center justify-between">
+    <h1 class="flex items-center gap-2 text-2xl font-black"><i data-icon="history" class="h-6 w-6 text-emerald-300"></i>Lịch sử trận đấu</h1>
+    <a href="home.html" aria-label="Đóng" title="Đóng" class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="x" class="h-5 w-5"></i></a>
+  </div>
+</template>
+
+<template data-part="stats">
+  <aside class="w-[220px] shrink-0 space-y-3">
+    <div class="rounded-2xl bg-black/30 p-4 ring-1 ring-white/10">
+      <p class="text-xs font-bold uppercase tracking-wider text-white/45">Thống kê của bạn</p>
+      <div class="mt-2 grid grid-cols-2 gap-2 text-center"><div class="rounded-xl bg-black/25 p-2"><p class="text-2xl font-black tabular-nums">48</p><p class="text-[11px] font-bold text-white/55">Số trận</p></div><div class="rounded-xl bg-black/25 p-2"><p class="text-2xl font-black tabular-nums text-emerald-300">56%</p><p class="text-[11px] font-bold text-white/55">Tỉ lệ thắng</p></div></div>
+      <div class="mt-2 grid grid-cols-3 gap-2 text-center"><div><p class="text-lg font-black text-emerald-300">27</p><p class="text-[11px] text-white/55">Thắng</p></div><div><p class="text-lg font-black text-rose-300">19</p><p class="text-[11px] text-white/55">Thua</p></div><div><p class="text-lg font-black">2</p><p class="text-[11px] text-white/55">Hòa</p></div></div>
+    </div>
+    <p class="px-1 text-xs leading-snug text-white/50">Các trận đã kết thúc của bạn, mới nhất trước. Tính mọi chế độ.</p>
+  </aside>
+</template>
+
+<template data-part="filter">
+  <div class="mb-2 flex items-center justify-between">
+    <div role="tablist" aria-label="Lọc theo chế độ" class="flex gap-1 rounded-xl bg-black/30 p-1 text-sm font-black"><button role="tab" aria-selected="true" class="rounded-lg bg-white/15 px-3 py-1.5">Tất cả</button><button role="tab" aria-selected="false" class="rounded-lg px-3 py-1.5 text-white/60">Online</button><button role="tab" aria-selected="false" class="rounded-lg px-3 py-1.5 text-white/60">Với máy</button></div>
+  </div>
+</template>
+
+<template data-part="rows">
+  <div class="flex h-[318px] flex-col rounded-2xl bg-black/20 ring-1 ring-white/10">
+  <ul class="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2">
+    <li><a href="#replay" class="flex items-center gap-3 rounded-xl bg-black/25 px-3 py-2 ring-1 ring-white/5 hover:bg-black/40"><span class="w-[118px] shrink-0"><span class="block font-black text-emerald-300">Chiến thắng</span><span class="block text-[11px] font-bold text-amber-200">+50 PXC · +22 điểm</span></span><span class="min-w-0 flex-1"><span class="block truncate font-bold">Với Bình Trần · quân X</span><span class="block text-xs text-white/55">Online · Có 5 quân liên tiếp. · 29 nước</span></span><span class="text-right text-xs text-white/50">31/12 20:14</span><i data-icon="chevron-right" class="h-4 w-4 text-white/40"></i></a></li>
+    <li><a href="#replay" class="flex items-center gap-3 rounded-xl bg-black/25 px-3 py-2 ring-1 ring-white/5"><span class="w-[118px] shrink-0"><span class="block font-black text-rose-300">Thất bại</span><span class="block text-[11px] font-bold text-rose-200">−20 PXC · −24 điểm</span></span><span class="min-w-0 flex-1"><span class="block truncate font-bold">Với Cường Lê · quân O</span><span class="block text-xs text-white/55">Online · Bạn đã hết thời gian lượt đi. · 18 nước</span></span><span class="text-right text-xs text-white/50">31/12 19:40</span><i data-icon="chevron-right" class="h-4 w-4 text-white/40"></i></a></li>
+    <li><a href="#replay" class="flex items-center gap-3 rounded-xl bg-black/25 px-3 py-2 ring-1 ring-white/5"><span class="w-[118px] shrink-0"><span class="block font-black text-rose-300">Thất bại (thoát trận)</span></span><span class="min-w-0 flex-1"><span class="block truncate font-bold">Với Dũng Phạm · quân X</span><span class="block text-xs text-white/55">Online · Bạn đã thoát trận. · 7 nước</span></span><span class="text-right text-xs text-white/50">30/12 22:03</span><i data-icon="chevron-right" class="h-4 w-4 text-white/40"></i></a></li>
+    <li><a href="#replay" class="flex items-center gap-3 rounded-xl bg-black/25 px-3 py-2 ring-1 ring-white/5"><span class="w-[118px] shrink-0"><span class="block font-black text-white">Hòa</span><span class="block text-[11px] font-bold text-amber-200">±0 PXC</span></span><span class="min-w-0 flex-1"><span class="block truncate font-bold">Với Em Võ · quân O</span><span class="block text-xs text-white/55">Online · Bàn cờ đã kín. · 225 nước</span></span><span class="text-right text-xs text-white/50">30/12 21:10</span><i data-icon="chevron-right" class="h-4 w-4 text-white/40"></i></a></li>
+    <li><a href="#replay" class="flex items-center gap-3 rounded-xl bg-black/25 px-3 py-2 ring-1 ring-white/5"><span class="w-[118px] shrink-0"><span class="block font-black text-emerald-300">Chiến thắng</span></span><span class="min-w-0 flex-1"><span class="block truncate font-bold">Với máy · quân X</span><span class="block text-xs text-white/55">Với máy · Có 5 quân liên tiếp. · 21 nước</span></span><span class="text-right text-xs text-white/50">30/12 08:55</span><i data-icon="chevron-right" class="h-4 w-4 text-white/40"></i></a></li>
+  </ul>
+  <div class="flex items-center justify-between border-t border-white/10 px-3 py-1.5 text-xs font-bold"><span class="text-white/50">20 trận / trang</span><span class="flex items-center gap-2"><button class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 text-white/35" disabled aria-label="Trước"><i data-icon="chevron-left" class="h-4 w-4"></i></button><span class="tabular-nums text-white/70">Trang 1 / 3</span><button class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/10" aria-label="Sau"><i data-icon="chevron-right" class="h-4 w-4"></i></button></span></div>
+  </div>
+</template>
+
+<!-- ===== Trạng thái ===== -->
+<template data-state="default" data-label="Có trận (thống kê + danh sách, lọc, phân trang)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section role="dialog" aria-label="Lịch sử trận đấu" class="absolute inset-x-5 bottom-3 top-[72px] z-10 rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
+    <div data-include="panel-head"></div>
+    <div class="flex gap-4"><div data-include="stats"></div><div class="min-w-0 flex-1"><div data-include="filter"></div><div data-include="rows"></div></div></div>
+  </section>
+</div>
+</template>
+
+<template data-state="in-room" data-label="Đang ở phòng chờ · lối tắt trạng thái phòng trên thanh trên">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar-in-room"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
+    <div data-include="panel-head"></div>
+    <div class="flex gap-4"><div data-include="stats"></div><div class="min-w-0 flex-1"><div data-include="filter"></div><div data-include="rows"></div></div></div>
+  </section>
+</div>
+</template>
+
+<template data-state="loading" data-label="Đang tải">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
+    <div data-include="panel-head"></div>
+    <div class="flex gap-4"><div class="h-[180px] w-[220px] animate-pulse rounded-2xl bg-white/10"></div><div class="flex-1 space-y-1.5"><div class="h-9 w-64 animate-pulse rounded-xl bg-white/10"></div><div class="h-12 animate-pulse rounded-xl bg-white/10"></div><div class="h-12 animate-pulse rounded-xl bg-white/10"></div><div class="h-12 animate-pulse rounded-xl bg-white/10"></div><div class="h-12 animate-pulse rounded-xl bg-white/10"></div></div></div>
+  </section>
+</div>
+</template>
+
+<template data-state="empty" data-label="Rỗng (chưa có trận; thống kê —)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
+    <div data-include="panel-head"></div>
+    <div class="flex gap-4">
+      <aside class="w-[220px] shrink-0 rounded-2xl bg-black/30 p-4 ring-1 ring-white/10"><p class="text-xs font-bold uppercase tracking-wider text-white/45">Thống kê của bạn</p><div class="mt-2 grid grid-cols-2 gap-2 text-center"><div class="rounded-xl bg-black/25 p-2"><p class="text-2xl font-black">0</p><p class="text-[11px] font-bold text-white/55">Số trận</p></div><div class="rounded-xl bg-black/25 p-2"><p class="text-2xl font-black">—</p><p class="text-[11px] font-bold text-white/55">Tỉ lệ thắng</p></div></div></aside>
+      <div class="flex min-w-0 flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/15 py-16 text-center"><i data-icon="history" class="h-10 w-10 text-white/30"></i><p class="text-lg font-black">Chưa có trận nào</p><p class="text-sm text-white/55">Các trận đã chơi xong sẽ xuất hiện ở đây.</p></div>
+    </div>
+  </section>
+</div>
+</template>
+
+<template data-state="error" data-label="Lỗi tải (Thử lại)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
+    <div data-include="panel-head"></div>
+    <div class="flex flex-col items-center justify-center gap-2 py-20 text-center"><i data-icon="alert" class="h-10 w-10 text-amber-300"></i><p class="text-lg font-black">Đã có lỗi xảy ra</p><p class="text-sm text-white/55">Vui lòng thử lại sau ít phút.</p><button class="mt-2 inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-black"><i data-icon="rotate-cw" class="h-4 w-4"></i>Thử lại</button></div>
+  </section>
+</div>
+</template>
+
+<template data-state="replay" data-label="Xem lại trận · tới cuối (tô chuỗi thắng)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 flex gap-4 rounded-3xl bg-[#11231b]/95 p-4 ring-1 ring-white/15 shadow-2xl">
+    <div class="relative h-[428px] w-[428px] shrink-0"><div data-svg-board="4,8,Xw;5,8,Xw;6,8,Xw;7,8,Xw;8,8,Xwl;7,7,O;6,7,O;8,9,O;5,9,O;9,7,O" class="h-full w-full"></div><span class="absolute bottom-1 right-2 rounded bg-black/50 px-1.5 py-0.5 text-[10px] font-bold text-white/70">Canvas Phaser · giữ chỗ</span></div>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <div class="mb-3 flex items-center justify-between"><a href="#default" class="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-sm font-black ring-1 ring-white/15"><i data-icon="arrow-left" class="h-4 w-4"></i>Lịch sử</a><a href="home.html" aria-label="Đóng" class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="x" class="h-5 w-5"></i></a></div>
+      <p class="text-3xl font-black text-emerald-300">Chiến thắng</p>
+      <p class="text-sm text-white/70">Có 5 quân liên tiếp.</p>
+      <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-2xl bg-black/30 p-3 text-sm">
+        <dt class="text-white/50">Với</dt><dd class="font-bold">Bình Trần · bạn cầm quân X</dd>
+        <dt class="text-white/50">Chế độ</dt><dd class="font-bold">Online · Tự ghép</dd>
+        <dt class="text-white/50">Mức cược</dt><dd class="font-bold">Cược 50 PXC · <span class="text-amber-200">+50 PXC</span></dd>
+        <dt class="text-white/50">Xếp hạng</dt><dd class="font-bold text-emerald-300">+33 điểm <span class="text-white/70">(Mùa Đông 2026 · 375 điểm sau trận · vé Cộng thêm 50%)</span></dd>
+        <dt class="text-white/50">Thời gian</dt><dd class="font-bold">31/12 20:02 – 20:14</dd>
+      </dl>
+      <div class="mt-auto">
+        <p class="mb-2 text-center text-sm font-black tabular-nums">Nước 9 / 9</p>
+        <div class="flex justify-center gap-2">
+          <button aria-label="Về đầu" class="inline-flex h-12 w-14 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)]"><i data-icon="chevrons-left" class="h-6 w-6"></i></button>
+          <button aria-label="Nước trước" class="inline-flex h-12 w-14 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)]"><i data-icon="chevron-left" class="h-6 w-6"></i></button>
+          <button aria-label="Nước sau" disabled class="inline-flex h-12 w-14 cursor-not-allowed items-center justify-center rounded-xl bg-white/5 text-white/30"><i data-icon="chevron-right" class="h-6 w-6"></i></button>
+          <button aria-label="Tới cuối" disabled class="inline-flex h-12 w-14 cursor-not-allowed items-center justify-center rounded-xl bg-white/5 text-white/30"><i data-icon="chevrons-right" class="h-6 w-6"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</template>
+
+<template data-state="replay-mid" data-label="Xem lại trận · giữa trận (nước cuối được tô, vẫn hiện kết quả trận)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 flex gap-4 rounded-3xl bg-[#11231b]/95 p-4 ring-1 ring-white/15 shadow-2xl">
+    <div class="relative h-[428px] w-[428px] shrink-0"><div data-svg-board="5,8,X;6,8,X;7,8,X;7,7,O;6,7,Ol" class="h-full w-full"></div></div>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <div class="mb-3 flex items-center justify-between"><a href="#default" class="inline-flex h-10 items-center gap-2 rounded-xl bg-white/10 px-3 text-sm font-black ring-1 ring-white/15"><i data-icon="arrow-left" class="h-4 w-4"></i>Lịch sử</a><a href="home.html" aria-label="Đóng" class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="x" class="h-5 w-5"></i></a></div>
+      <p class="text-3xl font-black text-emerald-300">Chiến thắng</p><p class="text-sm text-white/70">Có 5 quân liên tiếp.</p>
+      <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-2xl bg-black/30 p-3 text-sm">
+        <dt class="text-white/50">Với</dt><dd class="font-bold">Bình Trần · bạn cầm quân X</dd>
+        <dt class="text-white/50">Chế độ</dt><dd class="font-bold">Online · Tự ghép</dd>
+        <dt class="text-white/50">Mức cược</dt><dd class="font-bold">Cược 50 PXC · <span class="text-amber-200">+50 PXC</span></dd>
+        <dt class="text-white/50">Xếp hạng</dt><dd class="font-bold text-emerald-300">+33 điểm <span class="text-white/70">(Mùa Đông 2026 · 375 điểm sau trận · vé Cộng thêm 50%)</span></dd>
+        <dt class="text-white/50">Thời gian</dt><dd class="font-bold">31/12 20:02 – 20:14</dd>
+      </dl>
+      <div class="mt-auto">
+        <p class="mb-2 text-center text-sm font-black tabular-nums">Nước 5 / 9</p>
+        <div class="flex justify-center gap-2">
+          <button aria-label="Về đầu" class="inline-flex h-12 w-14 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="chevrons-left" class="h-6 w-6"></i></button>
+          <button aria-label="Nước trước" class="inline-flex h-12 w-14 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="chevron-left" class="h-6 w-6"></i></button>
+          <button aria-label="Nước sau" class="inline-flex h-12 w-14 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="chevron-right" class="h-6 w-6"></i></button>
+          <button aria-label="Tới cuối" class="inline-flex h-12 w-14 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="chevrons-right" class="h-6 w-6"></i></button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</template>
+
+<template data-state="replay-not-found" data-label="Xem lại · không tìm thấy trận (MATCH_NOT_FOUND)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div>
+  <section class="absolute inset-x-5 bottom-3 top-[72px] z-10 flex flex-col items-center justify-center gap-2 rounded-3xl bg-[#11231b]/95 p-5 text-center ring-1 ring-white/15 shadow-2xl"><i data-icon="alert" class="h-10 w-10 text-amber-300"></i><p class="text-lg font-black">Không tìm thấy trận đấu.</p><a href="#default" class="mt-2 inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-black"><i data-icon="arrow-left" class="h-4 w-4"></i>Lịch sử</a></section>
+</div>
+</template>
+
+</body>
+</html>

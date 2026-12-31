@@ -35,6 +35,15 @@ Mở thẳng file `.html` bằng trình duyệt (cần mạng để tải Tailwi
 >
 > 0004–0006 là layout riêng của Caro (phương án *Đấu trường*, chốt 2026-12-17 ở mốc M2; bản sắc trong [`_shared/caro-theme.js`](_shared/caro-theme.js)), thêm phòng chờ, thoát trận, nhãn kết quả (M3) và cược (M4) — đã code; khi lệch nhau, UI thật là nguồn sự thật.
 
+### Caro — giao diện kiểu game (Phase 4, `plexo-caro-game-ui` dựng lại)
+
+| Spec | Prototype | Trạng thái màn hình |
+|---|---|---|
+| [0012](../specs/SPEC-0012-caro-game-ui.md) | [Sảnh](SPEC-0012-caro-game-ui/home.html) · [Phòng chờ](SPEC-0012-caro-game-ui/room.html) · [Màn chơi](SPEC-0012-caro-game-ui/play.html) · [Lịch sử, xem lại](SPEC-0012-caro-game-ui/history.html) · [Xếp hạng](SPEC-0012-caro-game-ui/ranking.html) · [Cài đặt](SPEC-0012-caro-game-ui/settings.html) | sảnh: mặc định, nghỉ giữa mùa, chưa có mùa, chưa có vé, hộp *Chơi với bạn bè* (lỗi nhập liệu, lỗi API), đang ở phòng chờ (chưa tìm / đang tìm / chờ đối thủ, tooltip), phòng đóng (3 lý do), ví lỗi, màn chắn toàn màn hình (máy tính / điện thoại / iPhone Safari: hướng dẫn Thêm vào Màn hình chính) · phòng chờ: *Đấu* chưa tìm / đổi cược / chọn vé / số dư không đủ / hết vé / đang tìm (cả lúc nghỉ giữa mùa) / đã ghép / sẵn sàng / đếm ngược / đối thủ mất kết nối / sau trận / tách đôi (2 lý do) / giữ tiền lỗi, phòng tự tạo (chờ, đủ người, mời ra, khách thấy đổi mức cược) · màn chơi: tới lượt, chờ, sắp hết giờ, đối thủ mất kết nối, mình mất kết nối, với máy, khóa điều hướng, xác nhận, kết quả (thắng xếp hạng, đang tính điểm, thua, hòa, đối thủ thoát trận, phòng đóng, với máy), đang kết nối, trận không còn, thoát toàn màn hình giữa trận · lịch sử: có trận, đang ở phòng chờ (lối tắt), đang tải, rỗng, lỗi, xem lại cuối / giữa trận, không tìm thấy · xếp hạng: hiện tại, đang ở phòng chờ (lối tắt), chưa có hạng, nghỉ giữa mùa, chưa có mùa, đang tải, lỗi · cài đặt: mặc định, đang ở phòng chờ (thanh trên + lối tắt), đang đăng xuất, trong trận · mọi màn: thông báo xoay ngang; danh sách cuộn ẩn thanh cuộn, mờ mép khi còn nội dung |
+| [0013](../specs/SPEC-0013-caro-game-entry.md) | [Màn khởi động](SPEC-0013-caro-game-entry/boot.html) | đang vào game, đang kết nối realtime, không kết nối được realtime, màn chắn toàn màn hình phủ trên, không vào được game (lỗi server / lỗi mạng), đang thử lại |
+
+> 0012–0013 là **bản nháp** (chờ duyệt cùng spec). Khung ngang 16:9 và bàn cờ giữ chỗ dùng [`_shared/caro-stage.js`](_shared/caro-stage.js) (nạp sau `proto.js`, `caro-theme.js`); bàn cờ thật vẽ bằng canvas Phaser nên prototype chỉ chốt bố cục và trạng thái. Khi 0012 được triển khai, các prototype Caro 0004–0006, 0010 thành bản ghi giao diện cũ.
+
 ### Ý tưởng để dành
 
 [`_ideas/`](_ideas/): giao diện đã vẽ nhưng chưa dùng, giữ lại cho game sau. Không phải prototype của spec nào.

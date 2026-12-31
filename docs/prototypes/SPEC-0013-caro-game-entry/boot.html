@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--
+  Prototype SPEC-0013 · Caro — vào game: màn khởi động (mọi route của Caro, trước khi hiện sảnh / màn đích)
+  Trạng thái: Bản nháp — chờ duyệt cùng SPEC-0013 (2027-01-01).
+  Spec: ../../specs/SPEC-0013-caro-game-entry.md. Khung ngang theo SPEC-0012 (../_shared/caro-stage.js).
+  Chốt 2027-01-01: lỗi thì chỉ có Thử lại (người dùng bấm) và Về trang chủ Plexo (Q9); màn khởi động chờ cả /me và session.ready (Q10).
+  Màn chắn toàn màn hình (SPEC-0012) phủ lên trên khi trang chưa ở chế độ toàn màn hình.
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caro — vào game · Prototype SPEC-0013</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../_shared/proto.js" data-app="caro-game-ui" data-spec="SPEC-0013-caro-game-entry.md" data-status="Bản nháp · Phase 4"></script>
+<script src="../_shared/caro-theme.js"></script>
+<script src="../_shared/caro-stage.js"></script>
+</head>
+<body>
+
+<template data-part="bg">
+  <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,#2c6b4f_0%,#123526_45%,#07140e_100%)]"></div>
+  <div class="absolute inset-x-0 top-[120px] text-center"><p class="text-[52px] font-black leading-none tracking-wide text-[#f6e7c3] drop-shadow-[0_4px_0_#5b3a1a]"><span class="text-[#9cc3ff]">✕</span> CỜ CARO <span class="text-[#ff8a8a]">◯</span></p></div>
+</template>
+
+<template data-state="loading" data-label="Đang vào game (đọc /me — lần đầu tạo người chơi)">
+<div data-stage>
+  <div data-include="bg"></div>
+  <div role="status" class="absolute inset-x-0 top-[300px] flex flex-col items-center gap-4">
+    <div class="h-3 w-[320px] overflow-hidden rounded-full bg-black/40 ring-1 ring-white/15"><div class="h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300"></div></div>
+    <p class="text-lg font-black">Đang vào game…</p>
+  </div>
+</div>
+</template>
+
+<template data-state="loading-realtime" data-label="Đang kết nối realtime (đã có /me, chờ session.ready)">
+<div data-stage>
+  <div data-include="bg"></div>
+  <div role="status" class="absolute inset-x-0 top-[300px] flex flex-col items-center gap-4">
+    <div class="h-3 w-[320px] overflow-hidden rounded-full bg-black/40 ring-1 ring-white/15"><div class="h-full w-11/12 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300"></div></div>
+    <p class="text-lg font-black">Đang kết nối…</p>
+  </div>
+</div>
+</template>
+
+<template data-state="realtime-failed" data-label="Không kết nối được realtime sau thời gian chờ (vẫn tự kết nối lại phía sau)">
+<div data-stage>
+  <div data-include="bg"></div>
+  <div role="alertdialog" aria-modal="true" class="absolute left-1/2 top-[250px] w-[460px] -translate-x-1/2 rounded-3xl bg-[#14281f] p-6 text-center ring-1 ring-amber-300/40 shadow-2xl">
+    <span class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/20 text-amber-300"><i data-icon="loader" class="h-8 w-8 animate-spin"></i></span>
+    <p class="mt-3 text-2xl font-black">Đang kết nối…</p>
+    <p class="mt-2 text-sm text-white/70">Không kết nối được tới máy chủ. Kiểm tra kết nối mạng và thử lại.</p>
+    <div class="mt-5 flex justify-center gap-2">
+      <a href="../SPEC-0003-extension-apps/home.html" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 font-black ring-1 ring-white/15"><i data-icon="layout-grid" class="h-4 w-4"></i>Về trang chủ Plexo</a>
+      <a href="#loading-realtime" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-700 px-5 py-2.5 font-black shadow-[0_4px_0_#064e3b]"><i data-icon="rotate-cw" class="h-4 w-4"></i>Thử lại</a>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="fs-gate" data-label="Vừa mở từ Plexo · màn chắn toàn màn hình phủ trên màn khởi động">
+<div data-stage data-force-fullscreen="desktop">
+  <div data-include="bg"></div>
+  <div class="absolute inset-x-0 top-[300px] flex flex-col items-center gap-4"><p class="text-lg font-black">Đang vào game…</p></div>
+</div>
+</template>
+
+<template data-state="failed" data-label="Không vào được game (khởi tạo / đọc dữ liệu người chơi lỗi)">
+<div data-stage>
+  <div data-include="bg"></div>
+  <div role="alertdialog" aria-modal="true" aria-labelledby="t" class="absolute left-1/2 top-[250px] w-[460px] -translate-x-1/2 rounded-3xl bg-[#14281f] p-6 text-center ring-1 ring-rose-400/40 shadow-2xl">
+    <span class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-300"><i data-icon="alert" class="h-8 w-8"></i></span>
+    <p id="t" class="mt-3 text-2xl font-black">Không vào được game</p>
+    <p class="mt-2 text-sm text-white/70">Chưa tải được dữ liệu người chơi của bạn. Vui lòng thử lại sau ít phút.</p>
+    <div class="mt-5 flex justify-center gap-2">
+      <a href="../SPEC-0003-extension-apps/home.html" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 font-black ring-1 ring-white/15"><i data-icon="layout-grid" class="h-4 w-4"></i>Về trang chủ Plexo</a>
+      <a href="#retrying" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-700 px-5 py-2.5 font-black shadow-[0_4px_0_#064e3b]"><i data-icon="rotate-cw" class="h-4 w-4"></i>Thử lại</a>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="failed-network" data-label="Không vào được game · không kết nối được máy chủ">
+<div data-stage>
+  <div data-include="bg"></div>
+  <div role="alertdialog" aria-modal="true" class="absolute left-1/2 top-[250px] w-[460px] -translate-x-1/2 rounded-3xl bg-[#14281f] p-6 text-center ring-1 ring-rose-400/40 shadow-2xl">
+    <span class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-300"><i data-icon="wifi-off" class="h-8 w-8"></i></span>
+    <p class="mt-3 text-2xl font-black">Không vào được game</p>
+    <p class="mt-2 text-sm text-white/70">Không kết nối được tới máy chủ. Kiểm tra kết nối mạng và thử lại.</p>
+    <div class="mt-5 flex justify-center gap-2">
+      <a href="../SPEC-0003-extension-apps/home.html" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 font-black ring-1 ring-white/15"><i data-icon="layout-grid" class="h-4 w-4"></i>Về trang chủ Plexo</a>
+      <a href="#retrying" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-700 px-5 py-2.5 font-black shadow-[0_4px_0_#064e3b]"><i data-icon="rotate-cw" class="h-4 w-4"></i>Thử lại</a>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="retrying" data-label="Đang thử lại (nút Thử lại bị vô hiệu)">
+<div data-stage>
+  <div data-include="bg"></div>
+  <div role="alertdialog" aria-modal="true" class="absolute left-1/2 top-[250px] w-[460px] -translate-x-1/2 rounded-3xl bg-[#14281f] p-6 text-center ring-1 ring-white/15 shadow-2xl">
+    <span class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300"><i data-icon="loader" class="h-8 w-8 animate-spin"></i></span>
+    <p class="mt-3 text-2xl font-black">Đang vào game…</p>
+    <div class="mt-5 flex justify-center gap-2">
+      <span class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 font-black ring-1 ring-white/15"><i data-icon="layout-grid" class="h-4 w-4"></i>Về trang chủ Plexo</span>
+      <button disabled class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-white/10 px-5 py-2.5 font-black text-white/40"><i data-icon="loader" class="h-4 w-4 animate-spin"></i>Thử lại</button>
+    </div>
+  </div>
+</div>
+</template>
+
+</body>
+</html>

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Vấn đề** | Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của mùa hiện tại. Điểm phụ thuộc chuỗi thắng / thua với các đối thủ khác nhau và lịch sử đối đầu giữa hai người; mùa giải do admin tạo, mỗi mùa có một bảng xếp hạng. *Tìm trận* ghép người gần điểm nhau trước. Điểm xếp hạng độc lập với Plexo Coin: tiền cược ([0009](SPEC-0009-caro-betting.md)) vẫn tính như cũ. |
-| **Trạng thái** | Chờ duyệt |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2026-12-19 · PH-02 (trước kit) |
-| **Duyệt** | 2026-12-28 · D-060 — chủ dự án duyệt chuyển sang khuôn kit |
+| **Duyệt** | 2027-01-01 · REQ-0003 — chủ dự án duyệt quản trị xem bảng xếp hạng một mùa và điểm hai bên trong chi tiết trận |
 | **Cập nhật** | 2027-01-01 · REQ-0003 — Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog |
 | **Triển khai ở** | PH-02 |
 | **Repo** | `plexo-caro-game-service` (mùa giải + API quản trị mùa, tính điểm khi trận kết thúc, ghép theo điểm, bảng xếp hạng), `plexo-caro-game-ui` (điểm ở sảnh / phòng chờ / hộp kết quả / lịch sử, trang *Xếp hạng*) |
@@ -190,4 +190,4 @@ Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa tr
 | 2026-12-22 | PH-02 | (sau test dev) thẻ mùa ở sảnh luôn hiện (*Chưa có thông tin mùa giải mới*); thời gian còn lại hiện theo ngày / giờ / phút (trước đây làm tròn lên theo ngày: còn 7 phút hiện *còn 1 ngày*), tự chuyển trạng thái khi tới mốc mùa; điểm trên ghế phòng chờ cập nhật sau trận (trước đây giữ điểm lúc bấm tìm). | 2026-12-22 |
 | 2026-12-28 | D-060 | Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ | 2026-12-28 |
 | 2027-01-01 | REQ-0003 | Quản trị xem bảng xếp hạng một mùa và điểm hai bên trong chi tiết trận | |
-| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog | |
+| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog | 2027-01-01 |

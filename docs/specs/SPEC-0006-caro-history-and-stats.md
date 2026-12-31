@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Vấn đề** | Xem lại các trận đã chơi, xem lại từng nước, thống kê thắng / thua của bản thân và số liệu tổng quan của game. |
-| **Trạng thái** | Chờ duyệt |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2026-11-20 · PH-01 (trước kit) |
-| **Duyệt** | 2026-12-28 · D-060 — chủ dự án duyệt chuyển sang khuôn kit |
+| **Duyệt** | 2027-01-01 · REQ-0003 — chủ dự án duyệt quản trị xem chi tiết trận (góc nhìn quản trị, `ratings`) |
 | **Cập nhật** | 2027-01-01 · REQ-0003 — Chốt Q1–Q5: không xem trận đang diễn ra, ratings chỉ cho quản trị, chỉ API; danh sách trận của User để Backlog |
 | **Triển khai ở** | PH-01, PH-02 |
 | **Repo** | `plexo-caro-game-service` (REST), `plexo-caro-game-ui` (sảnh, `/games/caro/history`) |
@@ -90,4 +90,4 @@ Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa tr
 | 2026-12-22 | PH-02 | (kiểm thử toàn hệ thống) bỏ *thanh trượt theo nước* ở màn xem lại cho khớp prototype đã chốt và UI. | 2026-12-22 |
 | 2026-12-28 | D-060 | Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ | 2026-12-28 |
 | 2027-01-01 | REQ-0003 | Quản trị xem chi tiết mọi trận đã kết thúc, format góc nhìn quản trị | |
-| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: không xem trận đang diễn ra, ratings chỉ cho quản trị, chỉ API; danh sách trận của User để Backlog | |
+| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: không xem trận đang diễn ra, ratings chỉ cho quản trị, chỉ API; danh sách trận của User để Backlog | 2027-01-01 |

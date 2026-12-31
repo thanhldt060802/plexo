@@ -4,7 +4,7 @@
 |---|---|
 | **Trạng thái** | Đã phủ đủ |
 | **Tạo** | 2027-01-01 · chủ dự án |
-| **Duyệt** | — |
+| **Duyệt** | 2027-01-01 · REQ-0003 — chủ dự án duyệt đối chiếu cùng SPEC-0006 và SPEC-0010 |
 | **Cập nhật** | 2027-01-01 · REQ-0003 — Bổ sung 2027-01-01: chốt Q1–Q5 theo gợi ý, Đã phủ đủ |
 | **Spec** | [SPEC-0006](../specs/SPEC-0006-caro-history-and-stats.md), [SPEC-0010](../specs/SPEC-0010-caro-ranking.md) |
 | **Liên quan** | Backlog 9 (đưa vào Phase 4, phần B9c), [Phase 2 Checkpoint 2](../../task-phases/legacy/ph-02/checkpoint-2.md#thay-đổi-khi-triển-khai-2026-12-22) |
@@ -40,4 +40,4 @@ Ghi chú (spec-writer): câu trên trả lời 5 câu hỏi khi viết spec, ch�
 | Ngày | Nguồn | Thay đổi | Duyệt |
 |---|---|---|---|
 | 2027-01-01 | REQ-0003 | Bản đầu, sửa SPEC-0006 và SPEC-0010 | |
-| 2027-01-01 | REQ-0003 | Bổ sung 2027-01-01: chốt Q1–Q5 theo gợi ý, Đã phủ đủ | |
+| 2027-01-01 | REQ-0003 | Bổ sung 2027-01-01: chốt Q1–Q5 theo gợi ý, Đã phủ đủ | 2027-01-01 |

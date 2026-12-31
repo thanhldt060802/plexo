@@ -232,11 +232,12 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../task-phases/ba
 **Thư viện chung `plexo-common-go`**
 
 - Repo riêng `thanhldt-plexo/plexo-common-go`, module `github.com/thanhldt-plexo/plexo-common-go`, private. Mọi code hạ tầng dùng chung giữa các BE nằm ở đây, không import code của service. Chi tiết: [`repositories/plexo-common-go.md`](repositories/plexo-common-go.md).
-- Gồm: `apperror` (lỗi RFC 9457), `auth` (token, middleware `RequireSession` / `RequireAdminKey` / `AllowAdminKey` / `RequireInternalKey`, `Guard`, security scheme OpenAPI), `clients/admin` (gọi plexo-admin-service, cũng là `Verifier`), `clients/wallet` (gọi API nội bộ plexo-wallet-service), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redis`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
+- Gồm: `apperror` (lỗi RFC 9457), `auth` (token, middleware `RequireSession` / `RequireAdminKey` / `AllowAdminKey` / `RequireInternalKey`, `Guard`, security scheme OpenAPI), `clients/admin` (gọi plexo-admin-service: `Verify` bằng token — cũng là `Verifier`; `LookupUsers` qua API nội bộ), `clients/wallet` (gọi API nội bộ plexo-wallet-service), `config` (viper), `database` (bun + migration), `httpserver` (Huma, middleware request id / log / recover / CORS, `/health`, `/docs`, `HandleRaw`), `logger`, `pagination`, `redis`, `repository` (`Repository[T]`, `ErrNotFound`, `ErrUniqueViolation`) + `repository/db` (`Base[T]`), `runner`, `ws` (`OriginPatterns`).
 - **Thành phần riêng của một service mà service khác cũng cần** (dto của API nội bộ, mã lỗi để bên gọi xử lý…) đặt ở `services/<service>/<tầng>`, **soi gương `internal/<tầng>` của service sở hữu** — đọc đường dẫn import là biết vị trí gốc:
   ```
   services/wallet/dto/      ↔ plexo-wallet-service/internal/dto/                (Details, HoldBetRequest, Bet…)
   services/wallet/service/  ↔ plexo-wallet-service/internal/service/errors.go   (mã lỗi WALLET_*)
+  services/admin/dto/       ↔ plexo-admin-service/internal/dto/                 (UsersResponse, MaxUserUUIDs — tra nhiều User)
   services/gift/dto/        ↔ plexo-gift-service/internal/dto/                  (HandlerRequest — hợp đồng gọi handler giftcode)
   ```
   - Chỉ một service dùng → giữ trong `internal/` của service đó; khi service thứ hai cần mới chuyển sang `services/<service>/<tầng>` (giữ tên tầng, tên file).
@@ -269,7 +270,7 @@ migrations/            # SQL, bun/migrate
 - **Inject qua constructor** (`NewXxxService(repo …) XxxService`), mọi thứ nối trong `internal/app/app.go`.
 - **Repository generic**: interface nhúng `plexo-common-go/repository.Repository[T]` (Create, GetByUUID, Update, DeleteByUUID, List) rồi thêm hàm đặc thù; triển khai bun nhúng `plexo-common-go/repository/db.Base[T]`. Repository trả `ErrNotFound` / `ErrUniqueViolation`; service đổi sang lỗi nghiệp vụ trong `service/errors.go`.
 - **Test nghiệp vụ** ở `service/*_test.go` với fake repository / fake service (không cần database).
-- Gọi `plexo-admin-service` từ service khác qua `plexo-common-go/clients/admin`, truyền token của User đang đăng nhập.
+- Gọi `plexo-admin-service` từ service khác qua `plexo-common-go/clients/admin`: verify phiên bằng token của User đang đăng nhập (`Verify`); tra thông tin User khác (tên đối thủ, xếp hạng…) bằng `LookupUsers` qua API nội bộ (`X-Internal-Key`), **không** chuyển token của người xem sang service khác (D-067).
 - Endpoint không qua Huma (WebSocket) đăng ký bằng `httpserver.Server.HandleRaw`; kiểm tra `Origin` bằng `plexo-common-go/ws.OriginPatterns`.
 
 **Kiểm tra code** (trước khi báo xong):

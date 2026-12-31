@@ -3,17 +3,17 @@
 | | |
 |---|---|
 | **Vấn đề** | Trận ở **phòng tự ghép** cộng / trừ **điểm xếp hạng** của mùa hiện tại. Điểm phụ thuộc chuỗi thắng / thua với các đối thủ khác nhau và lịch sử đối đầu giữa hai người; mùa giải do admin tạo, mỗi mùa có một bảng xếp hạng. *Tìm trận* ghép người gần điểm nhau trước. Điểm xếp hạng độc lập với Plexo Coin: tiền cược ([0009](SPEC-0009-caro-betting.md)) vẫn tính như cũ. |
-| **Trạng thái** | Hiện hành |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2026-12-19 · PH-02 (trước kit) |
-| **Duyệt** | 2026-12-28 · D-060 — chủ dự án duyệt chuyển sang khuôn kit |
-| **Cập nhật** | 2026-12-28 · D-060 — Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ |
+| **Duyệt** | 2027-01-01 · REQ-0003 — chủ dự án duyệt quản trị xem bảng xếp hạng một mùa và điểm hai bên trong chi tiết trận |
+| **Cập nhật** | 2027-01-01 · REQ-0003 — Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog |
 | **Triển khai ở** | PH-02 |
 | **Repo** | `plexo-caro-game-service` (mùa giải + API quản trị mùa, tính điểm khi trận kết thúc, ghép theo điểm, bảng xếp hạng), `plexo-caro-game-ui` (điểm ở sảnh / phòng chờ / hộp kết quả / lịch sử, trang *Xếp hạng*) |
 | **Liên quan** | Giao diện: Prototype: [Bảng xếp hạng](../prototypes/SPEC-0010-caro-ranking/leaderboard.html) · điểm trên [Sảnh](../prototypes/SPEC-0004-caro-matchmaking/lobby.html), [Phòng chờ](../prototypes/SPEC-0004-caro-matchmaking/room.html), [Màn chơi](../prototypes/SPEC-0005-caro-gameplay/play.html), [Lịch sử](../prototypes/SPEC-0006-caro-history-and-stats/history.html) · Chi tiết kỹ thuật: [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) · Contract: [`plexo-caro-game-service`](../contracts/plexo-caro-game-service.md) |
 
 ## Bối cảnh
 
-Điều kiện: Đã đăng nhập ([Tài khoản và phiên](SPEC-0001-account-and-session.md))
+Điều kiện: Đã đăng nhập ([Tài khoản và phiên](SPEC-0001-account-and-session.md)); API quản trị mùa, danh sách mùa và bảng xếp hạng một mùa: quản trị (`X-Admin-Key`) gọi được ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md) cho bảng xếp hạng)
 
 ## Thuật ngữ
 
@@ -119,6 +119,13 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
 - Danh sách mùa để chọn lấy **từ các mùa admin đã tạo**, chỉ gồm mùa **đã bắt đầu** (đang diễn ra và đã kết thúc), mới nhất trước; mùa sắp tới chưa có bảng (chỉ hiện ở dòng đếm ngược). Mùa đã qua giữ nguyên kết quả cuối (trận bắt đầu cuối mùa và kết thúc sau đó vẫn được tính vào mùa cũ).
 - Không có thưởng cuối mùa (ngoài phạm vi Phase 2; dự kiến phát quà theo mùa qua gift-service — chưa có spec).
 
+### Quản trị xem bảng xếp hạng và điểm trong trận
+
+- Quản trị gọi `GET /ranking/seasons/{uuid}` bằng `X-Admin-Key` (không cần phiên): cùng bảng như người dùng — top 100, cùng quy tắc xếp hạng; mùa không có hoặc chưa bắt đầu → `SEASON_NOT_FOUND`. Quản trị không có hạng nên `me` luôn `null`. Có header `X-Admin-Key` nhưng sai → `AUTH_INVALID_ADMIN_KEY`.
+- Tên người chơi trên bảng lấy tại thời điểm xem như với người dùng.
+- Chi tiết trận xếp hạng khi quản trị xem ([0006](SPEC-0006-caro-history-and-stats.md#quản-trị-xem-chi-tiết-trận)): thấy điểm của **cả hai bên** (`ratings {x, o}`, mỗi bên cùng nội dung `rating` mà người đó thấy: mùa, số điểm được / mất, điểm sau trận, chuỗi, các phần, vé). Người chơi vẫn chỉ thấy điểm của mình.
+- Chưa có giao diện quản trị: gọi API trực tiếp (trang tài liệu API có ô nhập khóa); không có prototype.
+
 ### Hiển thị trong Caro
 
 - **Rail / tab bar**: mục mới *Xếp hạng* → trang `/games/caro/ranking` (cùng quy tắc vô hiệu khi đang trong trận như các mục khác).
@@ -154,10 +161,22 @@ sequenceDiagram
 
 Đã triển khai; contract hiện hành ở [`plexo-caro-game-service` → SPEC-0010](../contracts/plexo-caro-game-service.md#spec-0010) [RS-6c]: `session.ready`, `room.state`, `match.ended`, `GET /me`, `GET /ranking/seasons`, `GET /ranking/seasons/{uuid}`, `GET /matches`, `POST`, `PATCH /{uuid}`, `DELETE /{uuid}`, `SEASON_NOT_FOUND`, `SEASON_OVERLAP`, `SEASON_STARTED`, `SEASON_ENDED`, `SEASON_START_IN_PAST`, `SEASON_END_IN_PAST`, `SEASON_INVALID_RANGE`, `SEASON_NAME_INVALID`, `AUTH_INVALID_ADMIN_KEY`.
 
+Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa triển khai):
+
+| Endpoint | Đổi | Dùng ở |
+|---|---|---|
+| `GET /caro-game/v1/ranking/seasons/{uuid}` | Auth `Session` → **`Session / AdminKey`**. Quản trị: cùng `season`, `top` như người dùng; `me` = `null` | SPEC-0010 |
+| `GET /caro-game/v1/matches/{uuid}` | Thêm `ratings {x, o}` cho quản trị — chi tiết ở [SPEC-0006 → Contract đề xuất](SPEC-0006-caro-history-and-stats.md#contract-đề-xuất) | SPEC-0006, SPEC-0010 |
+
+| Lỗi | Đổi |
+|---|---|
+| `AUTH_INVALID_ADMIN_KEY` (403) | Thêm cho `GET /ranking/seasons/{uuid}`: có header `X-Admin-Key` nhưng sai |
+
 ## Ngoài phạm vi
 
 - Thưởng cuối mùa (dự kiến phát quà qua gift-service, chưa có spec), hạng / bậc (đồng, bạc…), điểm cho phòng tự tạo.
-- Giao diện quản trị mùa (hiện gọi API quản trị trực tiếp).
+- Giao diện quản trị mùa và bảng xếp hạng (hiện gọi API quản trị trực tiếp).
+- Quản trị xem đủ bảng xếp hạng ngoài top 100 (phân trang), tra hạng của một User — để Backlog.
 - Cập nhật bảng xếp hạng realtime (trang tải lại khi mở / đổi mùa).
 
 ## Lịch sử
@@ -170,3 +189,5 @@ sequenceDiagram
 | 2026-12-22 | PH-02 | (sau test dev) API mùa theo tài nguyên — quản trị dùng chung `/ranking/seasons` (bỏ `/ranking/admin/seasons`); `GET /ranking/seasons` trả mọi mùa kể cả sắp tới cho người dùng và quản trị; format mùa `status` thay `current` ([Phase 2 Checkpoint 2](../../task-phases/legacy/ph-02/checkpoint-2.md)). | 2026-12-22 |
 | 2026-12-22 | PH-02 | (sau test dev) thẻ mùa ở sảnh luôn hiện (*Chưa có thông tin mùa giải mới*); thời gian còn lại hiện theo ngày / giờ / phút (trước đây làm tròn lên theo ngày: còn 7 phút hiện *còn 1 ngày*), tự chuyển trạng thái khi tới mốc mùa; điểm trên ghế phòng chờ cập nhật sau trận (trước đây giữ điểm lúc bấm tìm). | 2026-12-22 |
 | 2026-12-28 | D-060 | Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ | 2026-12-28 |
+| 2027-01-01 | REQ-0003 | Quản trị xem bảng xếp hạng một mùa và điểm hai bên trong chi tiết trận | |
+| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog | 2027-01-01 |

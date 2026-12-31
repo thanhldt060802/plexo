@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Chờ PR |
+| **Trạng thái** | Đã merge |
 | **Spec / DoD** | [Mốc M1](phase.md#mốc) — Backlog B5, B9a · D1 (phần thư viện), D2 (tag) |
 | **Nhánh** | `phase-04/m1-common-go-db-and-user-client` (repo `plexo`, `plexo-common-go`) |
 | **PR** | [plexo-common-go#1](https://github.com/thanhldt-plexo/plexo-common-go/pull/1), [plexo#6](https://github.com/thanhldt060802/plexo/pull/6) (merge sau #1) |
 | **Checkpoint** | [CP-04-1](cp-04-1-admin-internal-user-lookup.md) — Đã duyệt 2027-01-01 (B9a) |
 | **Vấn đề** | — |
-| **Cập nhật** | 2027-01-01 · PH-04/M1 — Chờ PR: plexo-common-go#1, plexo#6 |
+| **Cập nhật** | 2027-01-01 · PH-04/M1 — Đã merge; tag `plexo-common-go` `v0.2.0` (`fb6d381`) |
 
 <!-- File mốc là nhật ký: không chép kế hoạch, link về mốc trong phase.md. Mỗi vai trò chỉ ghi thêm vào mục của mình [WF-10a], [DC-5a].
      Trạng thái [WF-2f]: Chưa làm → Đang làm ⇄ Chờ làm rõ → Chờ PR → Đã merge → Đã kiểm trên dev | Hoãn.
@@ -44,6 +44,8 @@
 | Sau tag | Các BE `go get …@v0.x.y && go mod tidy` (`GOWORK=off`), kiểm khi tắt `go.work` — thuộc M2 (admin, wallet, gift), M3 (caro) | M2, M3 |
 
 Thư viện không deploy nên mốc này không có tầng 2 trên dev cho riêng nó [WF-3c]; D1 trên dev kiểm ở M2 / M3 sau khi BE nâng tag.
+
+**Đã phát hành** (2027-01-01): plexo-common-go#1 merge vào `main` ở commit `fb6d3819178f5c6cc013503afd8a8e029057ef3e`; CI `main` xanh; tag **`v0.2.0`** gắn đúng commit đó; [CI của tag](https://github.com/thanhldt-plexo/plexo-common-go/actions/runs/53030778108) xanh. Trạng thái `Đã kiểm trên dev` do `tester` đặt [WF-10b], sau khi các BE dùng `v0.2.0` (M2, M3) lên dev.
 
 **Tài liệu đã cập nhật:** [`docs/repositories/plexo-common-go.md`](../../docs/repositories/plexo-common-go.md) (dòng `database`, `clients/admin`, thêm `services/admin/dto`), [`docs/architecture.md`](../../docs/architecture.md#13-backend-go) §13 (danh sách package, `services/admin/dto`, quy ước gọi admin-service), [`docs/operations.md`](../../docs/operations.md#3-sự-cố-thường-gặp) (dòng *Postgres khởi động lại*), D-066, D-067 trong [`decisions.md`](../decisions.md). Contract admin-service (endpoint nội bộ) thuộc M2.
 
@@ -121,3 +123,4 @@ Nhận xét không chặn:
 | 2027-01-01 | PH-04/M1 | CP-04-1 đã duyệt; B9a xong ở local, mốc sẵn sàng review |
 | 2027-01-01 | PH-04/M1 | Sửa theo review lần 1: 401 của API nội bộ trả `*apperror.Problem` (`LookupUsers`) |
 | 2027-01-01 | PH-04/M1 | Chờ PR: plexo-common-go#1, plexo#6 |
+| 2027-01-01 | PH-04/M1 | Đã merge; tag `plexo-common-go` `v0.2.0` (`fb6d381`) |

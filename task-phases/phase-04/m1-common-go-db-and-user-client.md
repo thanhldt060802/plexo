@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Đang làm |
+| **Trạng thái** | Chờ PR |
 | **Spec / DoD** | [Mốc M1](phase.md#mốc) — Backlog B5, B9a · D1 (phần thư viện), D2 (tag) |
 | **Nhánh** | `phase-04/m1-common-go-db-and-user-client` (repo `plexo`, `plexo-common-go`) |
-| **PR** | — |
+| **PR** | [plexo-common-go#1](https://github.com/thanhldt-plexo/plexo-common-go/pull/1), [plexo#6](https://github.com/thanhldt060802/plexo/pull/6) (merge sau #1) |
 | **Checkpoint** | [CP-04-1](cp-04-1-admin-internal-user-lookup.md) — Đã duyệt 2027-01-01 (B9a) |
 | **Vấn đề** | — |
-| **Cập nhật** | 2027-01-01 · PH-04/M1 — Sửa theo review lần 1: 401 của API nội bộ trả `*apperror.Problem` (`LookupUsers`) |
+| **Cập nhật** | 2027-01-01 · PH-04/M1 — Chờ PR: plexo-common-go#1, plexo#6 |
 
 <!-- File mốc là nhật ký: không chép kế hoạch, link về mốc trong phase.md. Mỗi vai trò chỉ ghi thêm vào mục của mình [WF-10a], [DC-5a].
      Trạng thái [WF-2f]: Chưa làm → Đang làm ⇄ Chờ làm rõ → Chờ PR → Đã merge → Đã kiểm trên dev | Hoãn.
@@ -120,3 +120,4 @@ Nhận xét không chặn:
 | 2027-01-01 | PH-04/M1 | B5 xong ở local; B9a chờ duyệt CP-04-1 |
 | 2027-01-01 | PH-04/M1 | CP-04-1 đã duyệt; B9a xong ở local, mốc sẵn sàng review |
 | 2027-01-01 | PH-04/M1 | Sửa theo review lần 1: 401 của API nội bộ trả `*apperror.Problem` (`LookupUsers`) |
+| 2027-01-01 | PH-04/M1 | Chờ PR: plexo-common-go#1, plexo#6 |

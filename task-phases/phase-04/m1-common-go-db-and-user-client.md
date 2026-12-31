@@ -66,6 +66,39 @@ Tầng 1, máy local, 2027-01-01, nhánh `phase-04/m1-common-go-db-and-user-clie
 
 Chưa chạy: gọi `LookupUsers` vào admin-service thật (API nội bộ chưa có — M2, kiểm E2E ở M2 / M3); kiểm D1 với các BE thật đang chạy (dừng / bật Postgres, gọi API) thuộc M2 / M3 sau khi nâng tag.
 
+## Kết quả review
+
+**Lần 1 — 2027-01-01** · `plexo-common-go` `main..phase-04/m1-common-go-db-and-user-client` (`f17a679`, `952c612`) · repo `plexo` `main..phase-04/m1-common-go-db-and-user-client` (`6ed5903`, `2be2e38`).
+
+Đối chiếu:
+
+- **Nội dung:** diff khớp mốc M1 ([`phase.md`](phase.md#mốc), B5, B9a; D1 phần thư viện, D2 tag sau merge) và CP-04-1 đã duyệt (1A · 2a · 3a · 4a · 5a): `services/admin/dto` (`MaxUserUUIDs`, `UsersResponse`), `Config.InternalBaseURL` / `APIKey`, `LookupUsers` (rỗng → `nil, nil`; thiếu `internal_base_url` → `ErrUnavailable`; `X-Internal-Key`, không gửi `Authorization`), bỏ `GetUsers`. Không làm ngoài phạm vi (API nội bộ admin-service, cấu hình, contract để M2). Sửa CP-04-1 ở `2be2e38` là làm rõ câu chữ cùng lúc ghi duyệt, thiết kế không đổi [DC-5a].
+- **`checkConnReuse` / `connCheck`:** `database/sql` gọi `ResetSession` chỉ khi lấy lại kết nối đã dùng, giữ khóa riêng của kết nối — không có goroutine khác đọc / ghi socket lúc kiểm, không race. `raw.Read` với callback trả `true` không chờ netpoller; `syscall.Read` không chặn vì fd của Go ở chế độ non-blocking; nhánh `n == 0 && err == nil` → EOF, `n > 0` → dữ liệu chờ, `EAGAIN` → sống (`database/conncheck_unix.go:30`). Byte đọc nhầm chỉ mất khi kết nối đằng nào cũng bị bỏ. Kết nối rỗi của Postgres không nhận dữ liệu không mời trừ FATAL / `NotificationResponse` (LISTEN) — không BE nào dùng LISTEN (`grep` `src/plexo-*-service`), nên không có rủi ro đánh dấu nhầm kết nối tốt. Bộ đệm `pgdriver` trống sau `ReadyForQuery`, nên đọc thẳng socket không bỏ sót. Với TLS (`database/conncheck.go:27`) kiểm trên `NetConn()` như `go-sql-driver/mysql` (`rawConn`); mọi config mẫu đang `ssl_mode: disable`. `database/sql` thử tối đa 2 kết nối cũ rồi mở mới (`maxBadConnRetries`), nên dù nhiều kết nối rỗi cùng chết request vẫn không lỗi. Đúng D-066.
+- **`LookupUsers`:** nhánh 4xx có `code` → `*apperror.Problem` (giữ `Status`), mạng / 5xx / lỗi decode → `ErrUnavailable` có log — giống hệt `clients/wallet` (`clients/wallet/client.go:121-132`). `Verify` giữ hành vi cũ (`withProblem = false`). Một điểm lệch nhỏ, xem bên dưới.
+- **Quyền:** mỗi commit chỉ đổi file của `implementer` [WF-10a], [GP-4b]: code `src/`, checkpoint, `doc:architecture`, `doc:repositories`, `doc:operations`, các mục của implementer trong file mốc, dòng D-066 / D-067 của tài liệu nguồn (file mốc, CP) trong `doc:decisions`; `task-phases/README.md` do `charter index` sinh. Không chạm `.charter/` [AS-5a].
+- **Kiểm thử local:** *Kiểm thử local* có đủ ca DoD phần thư viện (D1: test tự động + Postgres thật `docker restart` / dừng – bật; B9a: test client đủ nhánh lỗi) [WF-3b]; ca D1 với BE thật và E2E `LookupUsers` ghi rõ để M2 / M3, đúng phạm vi.
+- **Tài liệu** [DC-1a]: `architecture.md` §13 (package, `services/admin/dto`, quy ước gọi admin-service), `repositories/plexo-common-go.md` (`database`, `clients/admin`, `services/admin/dto`), `operations.md` (*Postgres khởi động lại*) đã cập nhật đúng hành vi mới. Dòng *Cập nhật* khớp dòng cuối *Lịch sử* ở file mốc và CP-04-1 [DC-4b]. Không có secret [AS-2a] (`charter check` sạch).
+- **`plexo-caro-game-service` không build qua `src/go.work`:** chấp nhận được — là hệ quả của 5a chủ dự án đã duyệt (D-067); CI và build theo `go.mod` (`GOWORK=off`, ghim `v0.1.4`) vẫn đạt; caro chuyển sang `LookupUsers` cùng lúc nâng tag ở M3, cùng phase. Ngoại lệ với câu "thư viện thay đổi thì chạy lại kiểm tra của mọi service trước khi phát hành" (`architecture.md` §13) đã ghi ở *Triển khai* và *Kiểm thử local*. Không cần sửa `development.md` (tạm thời, hết ở M3). Đề xuất `orchestrator` ghi điểm này trong mô tả PR `plexo-common-go` và nhắc implementer M2 / M3: chạy kiểm caro bằng `GOWORK=off` cho tới khi M3 đổi code.
+
+Kiểm lại (máy local, 2027-01-01):
+
+| Lệnh | Kết quả |
+|---|---|
+| `GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...` trong `src/plexo-common-go` | ✅ mọi package `ok`, lint `0 issues` |
+| `GOOS=windows go build ./...`, `GOOS=darwin go vet ./database` | ✅ |
+| `go test -race -count=10 -run 'TestPoolDrops\|TestConnCheck' ./database/` | ✅ ổn định |
+| Bản sao tạm bỏ `WithResetSessionFunc` → `TestPoolDropsConnTerminatedByServer` | ❌ `query 0 after restart: pgdriver: Exec: unexpected message` — test bắt đúng lỗi |
+| `go build ./... && go vet ./... && go test ./...` qua `src/go.work`: admin, wallet, gift, notification | ✅ |
+| Như trên: caro | ❌ đúng dự kiến (`*admin.Client` thiếu `GetUsers`, `internal/app/app.go:89`, `:96`); `GOWORK=off go build ./...` ✅ |
+| `charter index`, `charter check` | ✅ sạch |
+
+Nhận xét không chặn:
+
+1. **Thấp** — `clients/admin/client.go:110`: `do` đổi mọi 401 thành `auth.ErrUnauthenticated` kể cả khi `withProblem = true` (`LookupUsers`), lệch câu chữ CP-04-1 *Thiết kế chi tiết* ("4xx có `code` → `*apperror.Problem`") và chú thích `LookupUsers` (`client.go:66-68`). API nội bộ trả 403 khi sai khóa nên bình thường không gặp; nhưng nếu `internal_base_url` cấu hình nhầm sang API công khai (`/admin/v1`, cần phiên → 401) thì caro nhận `ErrUnauthenticated` và có thể coi như người xem mất phiên (ví dụ `plexo-caro-game-service/internal/api/v1/realtime.go:307`) thay vì `ErrUnavailable` / lỗi cấu hình. Đề xuất: chỉ áp nhánh 401 → `ErrUnauthenticated` khi `!withProblem`, thêm ca test 401 cho `LookupUsers`. Có thể sửa trong mốc này trước PR hoặc ở M3 khi caro bắt đầu dùng — `orchestrator` quyết.
+2. **Thông tin** — kiểm trên `tls.Conn.NetConn()` có thể bỏ nhầm kết nối TLS còn sống nếu server gửi bản ghi TLS lúc kết nối đang rỗi (ví dụ KeyUpdate); chỉ tốn một lần mở kết nối mới, không gây lỗi request. Hiện mọi môi trường `ssl_mode: disable`; không cần làm gì.
+
+**Kết luận: sạch** — có thể mở PR (`plexo-common-go` vào `main`, repo `plexo`). Tag `v0.2.0` là việc sau merge, chưa tạo — đúng [`release.md` §6](../../docs/release.md#6-phát-hành-plexo-common-go).
+
 ## Lịch sử
 
 <!-- Mỗi lần đổi trạng thái một dòng; dòng Cập nhật ở bảng đầu ghi giống dòng cuối. -->

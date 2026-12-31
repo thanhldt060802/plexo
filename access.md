@@ -7,7 +7,7 @@
 
 <!-- Mỗi ô: Được / Phải hỏi / Cấm. Hành động không có trong ma trận thì mặc định Phải hỏi [AS-1]. -->
 
-Chưa có prod cho người dùng thật: chỉ deploy prod sau khi có game Cờ tỷ phú (D-025). Trên server, Postgres cổng 5432 là **prod**.
+Chưa có prod cho người dùng thật: chỉ deploy prod sau khi có game Lô tô (D-062). Trên server, Postgres cổng 5432 là **prod**.
 
 | Hành động | local | dev | prod |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Chưa có prod cho người dùng thật: chỉ deploy prod sau khi có game C�
 | SSH server | — | Được, chỉ đọc, chỉ trong phạm vi Plexo dev (`/srv/plexo/dev`, container, log dev) | Cấm |
 | `setup-stack.sh`, `infrastructure/*/setup.sh`, `git pull` trên server | — | Phải hỏi (chủ dự án chạy) | Cấm |
 | Dừng / khởi động container | Được | Phải hỏi | Cấm |
-| Deploy | — | Qua CI/CD: merge PR vào `develop` | Cấm (D-025) |
+| Deploy | — | Qua CI/CD: merge PR vào `develop` | Cấm (D-062) |
 | Xóa resource, `docker system prune`, drop / reset database, đổi user / quyền hạ tầng | Được trong phạm vi Plexo | Phải hỏi | Cấm |
 | DNS, Cloudflare Tunnel, firewall, runner GitHub | — | Phải hỏi | Cấm |
 | Tạo repo / service mới [RP-2a] | Phải hỏi | Phải hỏi | Phải hỏi |

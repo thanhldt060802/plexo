@@ -4,11 +4,11 @@
 |---|---|
 | **Mục tiêu** | Chốt thiết kế API nội bộ tra User (đường dẫn, trường, giới hạn số UUID, cặp khóa), DTO dùng chung và hàm client `clients/admin` — kèm số phiên bản tag `plexo-common-go` |
 | **Cho mốc** | PH-04/M1 (thư viện); dùng ở PH-04/M2 (admin-service), PH-04/M3 (caro) |
-| **Trạng thái** | Chờ duyệt |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2027-01-01 · PH-04/M1 |
-| **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · CP-04-1 — Chờ duyệt: đề xuất 1A · 2a · 3a · 4a · 5a (tag `v0.2.0`) |
-| **Quyết định sinh ra** | — |
+| **Duyệt** | 2027-01-01 · CP-04-1 — chủ dự án duyệt 1A · 2a · 3a · 4a · 5a |
+| **Cập nhật** | 2027-01-01 · CP-04-1 — Đã duyệt 1A · 2a · 3a · 4a · 5a (tag `v0.2.0`); làm rõ câu chữ "server nội bộ" |
+| **Quyết định sinh ra** | D-067 |
 
 <!-- Chỉ dùng để chọn phương án kỹ thuật cho một mốc khi nghiệp vụ không đổi [WF-11a].
      Trạng thái: Nháp → Chờ duyệt → Đã duyệt | Từ chối | Hoãn (kèm lý do) | Thay bởi CP-<…>.
@@ -17,8 +17,8 @@
 ## Bối cảnh
 
 - `plexo-caro-game-service` lấy tên User (đối thủ, lịch sử, xếp hạng, phòng chờ) bằng `admin.Client.GetUsers(ctx, token, uuids)` → `GET /admin/v1/users?uuids=…` với **token phiên của người xem** (`internal/service/history.go`, `ranking.go`). Quản trị gọi bằng `X-Admin-Key` không có token nên không tra được tên (Backlog B9, [`phase.md`](phase.md#phạm-vi) B9a / B9b; cần cho M4 — D-065).
-- Pattern sẵn có cho API nội bộ (D-017, [`architecture.md` §12](../../docs/architecture.md#12-xác-thực)): HTTP server thứ hai port 8080, base `/<service>/internal`, không label Traefik, `auth.InternalKeyGuard` (`X-Internal-Key`, thiếu / sai → 403 `AUTH_INVALID_INTERNAL_KEY`), khóa theo cặp `shared.service.internal.<gọi>.<nhận>.api_key`. Client mẫu: `clients/wallet` (`Config{base_url, api_key, timeout}`, lỗi 4xx có `code` → `*apperror.Problem`, còn lại → `ErrUnavailable`).
-- `plexo-admin-service` **chưa có** server nội bộ; endpoint công khai `GET /admin/v1/users?uuids=a,b` (Session / AdminKey, 1 – 100 UUID, trả `{items: [User]}`, UUID không tồn tại bị bỏ qua) dùng `service.GetMany`.
+- Pattern sẵn có cho API nội bộ (D-017, [`architecture.md` §12](../../docs/architecture.md#12-xác-thực)): **HTTP server thứ hai trong cùng tiến trình / container của service** (port 8080; không phải service hay container mới — như `plexo-wallet-service`, `plexo-caro-game-service` đang có), base `/<service>/internal`, không label Traefik, `auth.InternalKeyGuard` (`X-Internal-Key`, thiếu / sai → 403 `AUTH_INVALID_INTERNAL_KEY`), khóa theo cặp `shared.service.internal.<gọi>.<nhận>.api_key`. Client mẫu: `clients/wallet` (`Config{base_url, api_key, timeout}`, lỗi 4xx có `code` → `*apperror.Problem`, còn lại → `ErrUnavailable`).
+- `plexo-admin-service` **chưa có** HTTP server nội bộ (port 8080) trong tiến trình của nó; endpoint công khai `GET /admin/v1/users?uuids=a,b` (Session / AdminKey, 1 – 100 UUID, trả `{items: [User]}`, UUID không tồn tại bị bỏ qua) dùng `service.GetMany`.
 - Kiểu `auth.User` (`uuid`, `username`, `display_name`, `created_at`, `updated_at`) đã ở `plexo-common-go/auth`, là body của API công khai.
 
 Nghiệp vụ không đổi: caro vẫn hiện đúng tên như hiện tại, chỉ đổi cách lấy.
@@ -30,7 +30,7 @@ Nghiệp vụ không đổi: caro vẫn hiện đúng tên như hiện tại, ch
 | | A. `GET /admin/internal/v1/users?uuids=a,b` | B. `POST /admin/internal/v1/users/lookup` body `{user_uuids: [...]}` |
 |---|---|---|
 | Giống gì | Cùng đường dẫn / tham số với API công khai (một tài nguyên một đường dẫn — D-036), chỉ khác server và guard | Giống `POST /wallet/internal/v1/balances` (đọc nhiều User bằng body) |
-| admin-service | Dùng lại `dto.ListUsersInput` / `ListUsersOutput`, `service.GetMany` — chỉ đăng ký thêm trên server nội bộ | Thêm input mới; đường dẫn kiểu động từ (`/lookup`) lệch REST |
+| admin-service | Dùng lại `dto.ListUsersInput` / `ListUsersOutput`, `service.GetMany` — chỉ đăng ký thêm trên HTTP server nội bộ (port 8080) của chính admin-service | Thêm input mới; đường dẫn kiểu động từ (`/lookup`) lệch REST |
 | Giới hạn | 100 UUID ≈ 3,7 KB URL — dưới giới hạn mặc định của Go `net/http` (1 MB header) | Không giới hạn bởi URL |
 
 **2. Giới hạn số UUID mỗi lần gọi**
@@ -57,7 +57,7 @@ Nghiệp vụ không đổi: caro vẫn hiện đúng tên như hiện tại, ch
 
 **1A · 2a · 3a · 4a · 5a**:
 
-- 1A, 3a: một tài nguyên một đường dẫn, một format (D-036, [`architecture.md` §12](../../docs/architecture.md#12-xác-thực)); admin-service chỉ gắn handler sẵn có lên server nội bộ, không thêm nghiệp vụ.
+- 1A, 3a: một tài nguyên một đường dẫn, một format (D-036, [`architecture.md` §12](../../docs/architecture.md#12-xác-thực)); admin-service chỉ gắn handler sẵn có lên HTTP server nội bộ (port 8080) chạy trong cùng tiến trình, không thêm service / container / nghiệp vụ.
 - 2a: đủ cho mọi chỗ dùng hiện có; thêm chia lô khi có nhu cầu thật (không làm trước).
 - 4a: giống `clients/wallet` — một service một `Config`, một `Client`.
 - 5a: không để lại code chết (D-058); bên dùng duy nhất đổi trong cùng phase ở M3.
@@ -68,7 +68,7 @@ Nghiệp vụ không đổi: caro vẫn hiện đúng tên như hiện tại, ch
 
 | | |
 |---|---|
-| Server | `internal_http`: port 8080 trong container (local **8102**, theo 8103 caro / 8104 wallet), base path `/admin/internal`, không label Traefik |
+| Server | HTTP server thứ hai **trong cùng tiến trình `plexo-admin-service`** (không phải service mới; khai báo `internal_http` như wallet / caro, chạy song song server công khai bằng `runner`): port 8080 trong container (local **8102**, theo 8103 caro / 8104 wallet), base path `/admin/internal`, không label Traefik |
 | Endpoint | `GET /admin/internal/v1/users?uuids=<uuid>,<uuid>…` · `auth.InternalKeyGuard(cfg.Internal)` |
 | Tham số | `uuids`: 1 – 100 UUID, phân tách bằng dấu phẩy; sai định dạng / ngoài 1 – 100 → 422 `VALIDATION_FAILED` (như API công khai) |
 | Trả về | 200 `{"items": [User]}` — `User` = `auth.User`; UUID không tồn tại bị bỏ qua |
@@ -92,12 +92,14 @@ Nghiệp vụ không đổi: caro vẫn hiện đúng tên như hiện tại, ch
 | Repo / tài liệu | Mốc | Thay đổi |
 |---|---|---|
 | `plexo-common-go` | M1 | `services/admin/dto`, `clients/admin` (`Config`, `LookupUsers`, bỏ `GetUsers`), tag `v0.2.0`; `docs/repositories/plexo-common-go.md` |
-| `plexo-admin-service` | M2 | Server nội bộ + endpoint, config `internal_http`, `internal`; nâng `v0.2.0`; `docs/contracts/plexo-admin-service.md`, `docs/repositories/plexo-admin-service.md` |
+| `plexo-admin-service` | M2 | HTTP server nội bộ (port 8080, cùng tiến trình) + endpoint, config `internal_http`, `internal`; nâng `v0.2.0`; `docs/contracts/plexo-admin-service.md`, `docs/repositories/plexo-admin-service.md` |
 | `plexo-wallet-service`, `plexo-gift-service` | M2 | Nâng `v0.2.0`, không sửa code |
 | `plexo-caro-game-service` | M3 | `UserDirectory.LookupUsers` thay `GetUsers(token, …)`; bỏ truyền token xuống service; config; nâng `v0.2.0` |
 | Repo `plexo` | M2 | `scripts/placeholders.reqvar`, `service/plexo-admin-service/config/*.example` (`internal_http`, `internal`), `service/plexo-caro-game-service/config/*.example` (`services.admin.*`), compose (không mở port 8080 ra ngoài); `docs/deployment.md`, `docs/development.md` (port 8102), `docs/architecture.md` (mũi tên caro → admin nội bộ) |
 
 ## Kết quả duyệt
+
+2027-01-01, chủ dự án duyệt trong chat: ý 2, 3, 5 đồng ý ngay; ý 1, 4 hỏi lại vì hiểu "server nội bộ mới" là service mới — sau khi làm rõ đó là HTTP server thứ hai (port 8080) trong cùng tiến trình `plexo-admin-service`, theo khuôn API nội bộ như wallet / caro, không có label Traefik → duyệt 1A và 4a. Chốt **1A · 2a · 3a · 4a · 5a**, tag `plexo-common-go` **`v0.2.0`** (D-067). Câu chữ ở *Bối cảnh*, *Phương án*, *Thiết kế chi tiết*, *Ảnh hưởng* đã sửa cho rõ điểm này (thiết kế không đổi).
 
 ## Điều chỉnh sau duyệt
 
@@ -107,3 +109,4 @@ Nghiệp vụ không đổi: caro vẫn hiện đúng tên như hiện tại, ch
 |---|---|---|---|
 | 2027-01-01 | CP-04-1 | Bản đầu | |
 | 2027-01-01 | CP-04-1 | Chờ duyệt: đề xuất 1A · 2a · 3a · 4a · 5a (tag `v0.2.0`) | |
+| 2027-01-01 | CP-04-1 | Đã duyệt 1A · 2a · 3a · 4a · 5a (tag `v0.2.0`); làm rõ câu chữ "server nội bộ" | 2027-01-01 |

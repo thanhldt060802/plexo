@@ -12,7 +12,7 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 |---|---|
 | `apperror` | Lỗi chuẩn RFC 9457 (`application/problem+json`) kèm `code` |
 | `auth` | Lấy token từ cookie / `Authorization: Bearer`; middleware `RequireSession(cfg, verifier)`, `RequireAdminKey(cfg)`, `AllowAdminKey(cfg)`, `RequireInternalKey(cfg)` (API nội bộ, `X-Internal-Key`); `Guard` (`SessionGuard`, `AdminKeyGuard`, `SessionOrAdminKeyGuard`, `InternalKeyGuard` — chuỗi middleware + security OpenAPI, `guard.Protect(op)`; [`architecture.md` mục 12](../architecture.md#12-xác-thực)); `SecuritySchemes()` (httpserver gắn vào OpenAPI); `UserFrom(ctx)` / `TokenFrom(ctx)` / `IsAdmin(ctx)` / `CallerFrom(ctx)` |
-| `clients/admin` | Client gọi `plexo-admin-service` bằng token của User (verify, lấy User); cũng là `auth.Verifier` của service khác |
+| `clients/admin` | Client gọi `plexo-admin-service`: `Verify` bằng token của User (API công khai `base_url`; cũng là `auth.Verifier` của service khác); `LookupUsers` tra nhiều User qua API nội bộ (`internal_base_url` — port 8080 của admin-service, `api_key` = khóa bên gọi → admin, 1 – 100 UUID; CP-04-1, D-067). Lỗi 4xx có `code` của API nội bộ → `*apperror.Problem`, mạng / 5xx → `ErrUnavailable` |
 | `clients/wallet` | Client gọi API nội bộ `plexo-wallet-service` từ service game (đọc số dư `Balances`, giữ / chia / hủy cược, `InsufficientUsers`) |
 | `config` | Đọc `config.json` bằng viper |
 | `database` | Kết nối Postgres bằng bun (ghép DSN từ từng trường, escape mật khẩu) + chạy migration. Pool kiểm kết nối rỗi trước khi dùng lại (`ResetSession`: đọc thử không chặn trên socket — `conncheck_unix.go`): kết nối đã bị Postgres đóng (`57P01`, EOF, lỗi socket) → `driver.ErrBadConn`, `database/sql` bỏ và lấy kết nối khác (D-066) |
@@ -23,6 +23,7 @@ Code hạ tầng dùng chung cho mọi repo BE (`plexo-admin-service`, `plexo-ca
 | `repository`, `repository/db` | `Repository[T]` generic, `ErrNotFound`, `ErrUniqueViolation`; triển khai bun `Base[T]` |
 | `runner` | Chạy song song các thành phần dài hạn (HTTP server, worker…), dừng theo context |
 | `ws` | `OriginPatterns` kiểm tra `Origin` cho WebSocket |
+| `services/admin/dto` | ↔ `plexo-admin-service/internal/dto`: `UsersResponse` (`{items: [User]}` của tra nhiều User, công khai và nội bộ), `MaxUserUUIDs` (100) |
 | `services/gift/dto` | ↔ `plexo-gift-service/internal/dto`: hợp đồng gọi handler giftcode `HandlerRequest` / `HandlerResponse` (spec 0008) |
 | `services/wallet/dto` | ↔ `plexo-wallet-service/internal/dto`: chi tiết giao dịch `Details` / `Field` / `Item` / `Text`, `BalancesRequest` / `BalancesResponse`, `HoldBetRequest`, `SettleBetRequest`, `Bet` + trạng thái ván |
 | `services/wallet/service` | ↔ `plexo-wallet-service/internal/service/errors.go`: mã lỗi `WALLET_*` |

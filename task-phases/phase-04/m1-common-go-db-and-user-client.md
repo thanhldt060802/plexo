@@ -8,7 +8,7 @@
 | **PR** | — |
 | **Checkpoint** | [CP-04-1](cp-04-1-admin-internal-user-lookup.md) — Đã duyệt 2027-01-01 (B9a) |
 | **Vấn đề** | — |
-| **Cập nhật** | 2027-01-01 · PH-04/M1 — CP-04-1 đã duyệt; B9a xong ở local, mốc sẵn sàng review |
+| **Cập nhật** | 2027-01-01 · PH-04/M1 — Sửa theo review lần 1: 401 của API nội bộ trả `*apperror.Problem` (`LookupUsers`) |
 
 <!-- File mốc là nhật ký: không chép kế hoạch, link về mốc trong phase.md. Mỗi vai trò chỉ ghi thêm vào mục của mình [WF-10a], [DC-5a].
      Trạng thái [WF-2f]: Chưa làm → Đang làm ⇄ Chờ làm rõ → Chờ PR → Đã merge → Đã kiểm trên dev | Hoãn.
@@ -30,6 +30,7 @@
 
 - `services/admin/dto/user.go`: `MaxUserUUIDs = 100`, `UsersResponse{Items []auth.User}`.
 - `clients/admin/client.go`: `Config` thêm `internal_base_url`, `api_key`; `LookupUsers(ctx, uuids)` gọi `GET {internal_base_url}/users?uuids=…` kèm `X-Internal-Key`, không gửi token; rỗng → `nil, nil`; 4xx có `code` → `*apperror.Problem` (như `clients/wallet`); mạng / 5xx / thiếu `internal_base_url` → `ErrUnavailable`. Bỏ `GetUsers(ctx, token, uuids)`. `Verify` giữ nguyên hành vi (lỗi khác 401 vẫn → `ErrUnavailable`); phần gửi / đọc request tách thành `newRequest` / `do` dùng chung cho hai hàm.
+- Sửa sau review lần 1: `do` từng đổi mọi 401 thành `auth.ErrUnauthenticated` cả với `LookupUsers`. Như vậy lệch CP-04-1 ("4xx có `code` → `*apperror.Problem`"), và nếu `internal_base_url` trỏ nhầm sang API công khai thì caro có thể coi như người xem mất phiên. Nay 401 → `ErrUnauthenticated` chỉ áp cho API theo token (`Verify`); API nội bộ trả 401 có `code` → `*apperror.Problem`, không có `code` → `ErrUnavailable`.
 - Hệ quả của 5a: khi `src/go.work` dùng bản đang sửa, `plexo-caro-game-service` không build (`*admin.Client` thiếu `GetUsers`) cho tới khi M3 chuyển sang `LookupUsers`; build theo `go.mod` (`GOWORK=off`, `v0.1.4`) vẫn đạt. admin / wallet / gift / notification không dùng `GetUsers`.
 - `docs/architecture.md` §13 (quy ước gọi admin-service: tra User qua API nội bộ, không chuyển token người xem) ghi theo D-067; caro theo quy ước này từ M3.
 
@@ -61,7 +62,8 @@ Tầng 1, máy local, 2027-01-01, nhánh `phase-04/m1-common-go-db-and-user-clie
 | Postgres thật — dừng rồi bật | `docker stop`, truy vấn khi đang tắt, `docker start`, 20 truy vấn đồng thời | Khi đang tắt: `connection refused` (đúng — không có server). Sau khi bật: ✅ 0 lỗi |
 | BE build bằng bản đang sửa (sau B5) | `go build ./... && go vet ./... && go test ./...` trong `plexo-admin-service`, `plexo-wallet-service`, `plexo-gift-service`, `plexo-caro-game-service`, `plexo-notification-service` (qua `src/go.work`) | ✅ |
 | Test client tra User nội bộ (B9a) | `TestClient` (`clients/admin`): `Verify` đúng / sai token; `LookupUsers` gửi `X-Internal-Key`, không gửi `Authorization`, ghép `uuids`, bỏ UUID không tồn tại; rỗng → không gọi; 422 `VALIDATION_FAILED` và 403 `AUTH_INVALID_INTERNAL_KEY` → `*apperror.Problem` đúng `code` / `status`; thiếu `internal_base_url`, 5xx, không kết nối được → `ErrUnavailable` | ✅ |
-| Chạy lại toàn bộ thư viện sau B9a (gồm B5) | `GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...`; `GOOS=windows go build ./...` | ✅ mọi package `ok` (kể cả `database`), lint `0 issues` |
+| Sửa sau review lần 1: 401 của `LookupUsers` | `TestClient` thêm hai ca: `internal_base_url` trỏ nhầm sang API công khai, trả 401 `AUTH_UNAUTHENTICATED` → `*apperror.Problem` 401, không phải `auth.ErrUnauthenticated`; 401 không body → `ErrUnavailable`. Trả code `do` về như cũ thì `TestClient` lỗi | ✅ |
+| Chạy lại toàn bộ thư viện sau B9a (gồm B5; chạy lại sau khi sửa theo review) | `GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...`; `GOOS=windows go build ./...` | ✅ mọi package `ok` (kể cả `database`), lint `0 issues` |
 | BE build bằng bản đang sửa (sau B9a) | Như trên, qua `src/go.work` | ✅ admin, wallet, gift, notification. caro ❌ đúng dự kiến (thiếu `GetUsers` — 5a, sửa ở M3); caro `GOWORK=off go build ./...` ✅ |
 
 Chưa chạy: gọi `LookupUsers` vào admin-service thật (API nội bộ chưa có — M2, kiểm E2E ở M2 / M3); kiểm D1 với các BE thật đang chạy (dừng / bật Postgres, gọi API) thuộc M2 / M3 sau khi nâng tag.
@@ -108,3 +110,4 @@ Nhận xét không chặn:
 | 2027-01-01 | PH-04/M1 | Bắt đầu mốc |
 | 2027-01-01 | PH-04/M1 | B5 xong ở local; B9a chờ duyệt CP-04-1 |
 | 2027-01-01 | PH-04/M1 | CP-04-1 đã duyệt; B9a xong ở local, mốc sẵn sàng review |
+| 2027-01-01 | PH-04/M1 | Sửa theo review lần 1: 401 của API nội bộ trả `*apperror.Problem` (`LookupUsers`) |

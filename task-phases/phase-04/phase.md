@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Mục tiêu** | Caro chuyển sang giao diện kiểu game (khung ngang 16:9, toàn màn hình, bàn cờ Phaser) với cổng vào game chặt; sửa ba nợ kỹ thuật BE (pool Postgres, ping WebSocket, tra User nội bộ) và cho quản trị xem xếp hạng / chi tiết trận |
-| **Spec** | SPEC-0012, SPEC-0013 |
-| **Trạng thái** | Chờ duyệt |
+| **Spec** | SPEC-0012, SPEC-0013, SPEC-0006, SPEC-0010 |
+| **Trạng thái** | Đang làm |
 | **Tạo** | 2027-01-01 · REQ-0001, REQ-0002 / Backlog |
-| **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · PH-04 — Bản đầu |
+| **Duyệt** | 2027-01-01 · PH-04 — chủ dự án duyệt kế hoạch Phase 4 (cùng SPEC-0006 / SPEC-0010 bản REQ-0003) |
+| **Cập nhật** | 2027-01-01 · PH-04 — Chủ dự án duyệt; B9c theo SPEC-0006 / SPEC-0010 bản REQ-0003 (D-065), M4 cần merge PR #4; phase → Đang làm |
 | **Kết quả** | — |
 
 <!-- Trạng thái [WF-2a]: Nháp → Chờ duyệt → Đang làm → Kiểm thử → Hoàn thành | Hủy.
@@ -55,7 +55,7 @@ Kiểm ở tầng 3 (`test.md`) trên dev, trừ chỗ ghi rõ local.
 - **B9 — Quản trị xem bảng xếp hạng / chi tiết trận Caro** — `plexo-admin-service`, `plexo-caro-game-service`, `plexo-common-go`. Nguồn: PH-02 ([checkpoint 2](../legacy/ph-02/checkpoint-2.md), mục *Thay đổi khi triển khai*). Caro tra tên User bằng cách dùng lại token phiên của người xem (`GET /admin/v1/users`), quản trị không có token; chi tiết trận đang theo góc nhìn "của mình". Gồm:
   - (a) API nội bộ tra User ở `plexo-admin-service` (`X-Internal-Key`) + hàm client trong `plexo-common-go/clients/admin`;
   - (b) Caro tra tên qua API nội bộ, bỏ việc mượn token người chơi giữa các service;
-  - (c) `GET /ranking/seasons/{uuid}` và `GET /matches/{uuid}` nhận `X-Admin-Key` (`SessionOrAdminKeyGuard`, D-036) + format góc nhìn quản trị. Phần này đổi hành vi so với [SPEC-0006](../../docs/specs/SPEC-0006-caro-history-and-stats.md) (*chỉ người tham gia xem được* chi tiết trận) và [SPEC-0010](../../docs/specs/SPEC-0010-caro-ranking.md), nên cần `spec-writer` cập nhật hai spec này (*Contract đề xuất*) và chủ dự án duyệt trước khi M4 bắt đầu [WF-6b].
+  - (c) `GET /ranking/seasons/{uuid}` và `GET /matches/{uuid}` nhận `X-Admin-Key` (`SessionOrAdminKeyGuard`, D-036) + format góc nhìn quản trị. Phần này đổi hành vi so với bản cũ của [SPEC-0006](../../docs/specs/SPEC-0006-caro-history-and-stats.md) (*chỉ người tham gia xem được* chi tiết trận) và [SPEC-0010](../../docs/specs/SPEC-0010-caro-ranking.md); `spec-writer` đã sửa hai spec (kèm *Contract đề xuất*) theo REQ-0003, D-065, chủ dự án duyệt 2027-01-01 (PR #4). M4 làm theo hai spec bản này [WF-6b].
 
 **Ràng buộc áp dụng:** D-006 (local chạy từng thành phần), D-045 (hồi quy thu gọn), D-052 / D-053 (giám sát, sao lưu vẫn hoãn), D-054 (chỉ áp dụng khi phát hành prod — phase này không lên prod), D-057, D-058 (tiêu chuẩn code; đổi công nghệ UI đã chốt ở SPEC-0012), D-059 (M2, M3 thêm khóa nội bộ caro → admin: ghi việc trên server đúng thứ tự trước khi merge code service), D-062 (chưa deploy prod).
 
@@ -68,7 +68,7 @@ Kiểm ở tầng 3 (`test.md`) trên dev, trừ chỗ ghi rõ local.
 | M1 | `plexo-common-go`: `database` coi kết nối đã chết (`57P01`, lỗi mạng) là hỏng để pool bỏ và thử kết nối khác, có test; `clients/admin` thêm hàm tra User qua API nội bộ (+ DTO dùng chung, theo pattern `clients/wallet`); phát hành tag mới theo `doc:release` | — (Backlog B5, B9a) | D1 (phần thư viện: test tự động), D2 (tag); thiết kế API nội bộ tra User (đường dẫn, trường, giới hạn số UUID, cặp khóa) chốt ở checkpoint nếu cần [WF-11a] | m1-common-go-db-and-user-client.md |
 | M2 | `plexo-admin-service`: API nội bộ tra User (`X-Internal-Key`, cặp khóa caro → admin), nâng common-go; `plexo-wallet-service`, `plexo-gift-service` nâng common-go; contract admin-service; cấu hình / secret khóa nội bộ mới ở `plexo` (D-059) | — (Backlog B5, B9a) | D1 (admin, wallet, gift trên local), D2, D4 (phía admin-service), D13 (contract admin, deployment) | m2-admin-internal-user-api.md |
 | M3 | `plexo-caro-game-service`: sửa `keepAlive` (B6); tra tên User qua API nội bộ, bỏ chuyển token người xem (B9b); test SPEC-0013 §Service; nâng common-go | SPEC-0013 §Service · Backlog B6, B9b | D1 (caro), D2, D3, D4 (phía caro), D6 | m3-caro-service-realtime-and-user-lookup.md |
-| M4 | `plexo-caro-game-service`: `GET /ranking/seasons/{uuid}`, `GET /matches/{uuid}` nhận `X-Admin-Key` + format góc nhìn quản trị; contract caro; thao tác quản trị trong `docs/operations.md`; ca hồi quy liên quan (báo `tester`) | SPEC-0006, SPEC-0010 (bản cập nhật quyền quản trị — chưa có, xem *Phạm vi* B9c) · Backlog B9c | D5, D13 (contract caro, operations) | m4-caro-admin-view.md |
+| M4 | `plexo-caro-game-service`: `GET /ranking/seasons/{uuid}`, `GET /matches/{uuid}` nhận `X-Admin-Key` + format góc nhìn quản trị; contract caro; thao tác quản trị trong `docs/operations.md`; ca hồi quy liên quan (báo `tester`) | SPEC-0006, SPEC-0010 (bản REQ-0003: quyền xem của quản trị, *Contract đề xuất*) · Backlog B9c | D5, D13 (contract caro, operations) | m4-caro-admin-view.md |
 | M5 | `plexo-caro-game-ui` nền mới: dựng lại source (checkpoint đầu chốt: phiên bản Phaser, cách gắn Phaser vào React, phần dùng lại từ source cũ, cỡ chữ logic, thời gian chờ `session.ready`); khung ngang 16:9, cuộn ẩn + mờ mép; màn chắn toàn màn hình (gồm nhận biết iPhone Safari / dạng ứng dụng), khóa hướng, thông báo xoay ngang; màn khởi động + *Không vào được game*; thanh trên, thanh vé, sảnh (thẻ phòng chờ, hộp *Chơi với bạn bè*, thông báo phòng đóng, huy hiệu mùa); Cài đặt; điều hướng tự động và route | SPEC-0012 §Khung ngang, §Toàn màn hình bắt buộc, §Thanh trên, §Sảnh, §Cài đặt, §Hiệu ứng · SPEC-0013 §Cổng vào game | D7, D8, D10 (thanh trên, thanh vé, sảnh, Cài đặt), D12 (route đã có màn), D13 (architecture §14, repo doc — phần nền) | m5-caro-ui-shell-and-entry.md |
 | M6 | `plexo-caro-game-ui`: cảnh bàn cờ Phaser dùng chung; phòng chờ (ghế, cược, vé, hộp thoại, đếm ngược 3 giây); màn chơi (thẻ người chơi, đồng hồ lượt, danh sách nước, *Đầu hàng* / *Thoát trận*, hộp kết quả, trạng thái kết nối) | SPEC-0012 §Phòng chờ, §Màn chơi, §Phần vẽ bằng Phaser và phần vẽ bằng DOM | D10 (phòng chờ, màn chơi), D11 (phần chơi), D12 (`/room`, `/play/<uuid>`), D13 (quy ước Phaser) | m6-caro-ui-room-and-play.md |
 | M7 | `plexo-caro-game-ui`: bảng phủ Lịch sử (thống kê, lọc, phân trang), Xem lại trận (cảnh bàn cờ chỉ xem), Xếp hạng (chọn mùa, hạng của bạn, top 100 vừa khung, dòng của mình ghim dưới) | SPEC-0012 §Bảng phủ | D10 (Lịch sử, Xem lại, Xếp hạng), D11 (xem lại), D12 (`/history`, `/history/<uuid>`, `/ranking`, link từ ví) | m7-caro-ui-panels.md |
@@ -77,7 +77,7 @@ Kiểm ở tầng 3 (`test.md`) trên dev, trừ chỗ ghi rõ local.
 **Thứ tự / phụ thuộc** (thư viện → service → giao diện / tài liệu [WF-8a]):
 
 - **Trước M1:** PR #3 (REQ-0001, SPEC-0012, SPEC-0013 trên nhánh `req-0001-caro-game-ui`) đã merge — các mốc trỏ tới spec ở bản đã duyệt.
-- **M1 → M2 → M3 → M4** (nhánh BE). M2, M3 cần tag common-go của M1. M3 gọi API nội bộ của M2: M2 merge và lên dev trước M3; việc trên server cho khóa nội bộ mới theo D-059 làm trước khi merge M2. M4 cần M3 (cùng phần tra tên) và bản cập nhật SPEC-0006 / SPEC-0010 đã duyệt; spec chưa duyệt thì M4 chờ, không chặn các mốc khác.
+- **M1 → M2 → M3 → M4** (nhánh BE). M2, M3 cần tag common-go của M1. M3 gọi API nội bộ của M2: M2 merge và lên dev trước M3; việc trên server cho khóa nội bộ mới theo D-059 làm trước khi merge M2. M4 cần M3 (cùng phần tra tên) và **merge PR #4** (REQ-0003, SPEC-0006 / SPEC-0010 bản đã duyệt) trước khi M4 bắt đầu; PR #4 chưa merge thì M4 chờ, không chặn các mốc khác.
 - **M5 → M6 → M7** (nhánh UI), chỉ dùng API / event hiện hành nên chạy song song với nhánh BE. M6 cần khung, màn khởi động, thanh trên của M5; M7 cần cảnh bàn cờ của M6. **M8** cần M5 (màn chắn nhận biết dạng ứng dụng), làm song song với M6 / M7.
 - Kiểm trên dev ca *trận dở* / realtime của D7 nên làm sau khi M3 lên dev (B6 đã sửa).
 - Mỗi mốc UI merge và kiểm trên dev riêng [WF-9c]. Source cũ bị thay ở M5, nên giữa M5 và M7 Caro trên dev chỉ có các màn đã dựng lại (chưa có người dùng thật — D-062); bộ hồi quy gọi API nên không bị ảnh hưởng.
@@ -89,6 +89,7 @@ Kiểm ở tầng 3 (`test.md`) trên dev, trừ chỗ ghi rõ local.
 - Ví Plexo Coin tạo qua message queue và kiểm tra ví khi vào game ([Backlog](../backlog.md), *Cải tiến kiến trúc*); SPEC-0012, SPEC-0013 *Ngoài phạm vi*.
 - Âm thanh cho Caro ([Backlog](../backlog.md)); ảnh / hoạt cảnh nhân vật, bố cục dọc, chủ đề sáng / tối, điều khiển bàn phím và trình đọc màn hình cho bàn cờ (SPEC-0012 *Ngoài phạm vi*).
 - Đổi API / event cho giao diện mới; giao diện `plexo-main-ui`.
+- Quản trị xem bảng xếp hạng ngoài top 100, tra hạng một User, xem danh sách trận của một User (SPEC-0006 / SPEC-0010 *Ngoài phạm vi*, [Backlog](../backlog.md)).
 - Phân quyền / quản lý API key, chạy nhiều instance `plexo-caro-game-service`, giám sát, sao lưu, đổi secret, dọn dữ liệu test, các việc *[Trước prod]* — vẫn ở [Backlog](../backlog.md).
 
 ## Lịch sử
@@ -96,3 +97,4 @@ Kiểm ở tầng 3 (`test.md`) trên dev, trừ chỗ ghi rõ local.
 | Ngày | Nguồn | Thay đổi | Duyệt |
 |---|---|---|---|
 | 2027-01-01 | PH-04 | Bản đầu | |
+| 2027-01-01 | PH-04 | Chủ dự án duyệt; B9c theo SPEC-0006 / SPEC-0010 bản REQ-0003 (D-065), M4 cần merge PR #4; phase → Đang làm | 2027-01-01 |

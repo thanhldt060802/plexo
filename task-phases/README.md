@@ -3,7 +3,7 @@
 
 | Phase | Tên | Trạng thái |
 |---|---|---|
-| [PH-04](phase-04/phase.md) | Caro kiểu game và trả nợ kỹ thuật | Chờ duyệt |
+| [PH-04](phase-04/phase.md) | Caro kiểu game và trả nợ kỹ thuật | Đang làm |
 
 ## PH-04 — Caro kiểu game và trả nợ kỹ thuật
 

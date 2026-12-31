@@ -6,7 +6,7 @@
 | **Trạng thái** | Chờ duyệt |
 | **Tạo** | 2026-12-19 · PH-02 (trước kit) |
 | **Duyệt** | 2026-12-28 · D-060 — chủ dự án duyệt chuyển sang khuôn kit |
-| **Cập nhật** | 2027-01-01 · REQ-0003 — Quản trị xem bảng xếp hạng một mùa và điểm hai bên trong chi tiết trận |
+| **Cập nhật** | 2027-01-01 · REQ-0003 — Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog |
 | **Triển khai ở** | PH-02 |
 | **Repo** | `plexo-caro-game-service` (mùa giải + API quản trị mùa, tính điểm khi trận kết thúc, ghép theo điểm, bảng xếp hạng), `plexo-caro-game-ui` (điểm ở sảnh / phòng chờ / hộp kết quả / lịch sử, trang *Xếp hạng*) |
 | **Liên quan** | Giao diện: Prototype: [Bảng xếp hạng](../prototypes/SPEC-0010-caro-ranking/leaderboard.html) · điểm trên [Sảnh](../prototypes/SPEC-0004-caro-matchmaking/lobby.html), [Phòng chờ](../prototypes/SPEC-0004-caro-matchmaking/room.html), [Màn chơi](../prototypes/SPEC-0005-caro-gameplay/play.html), [Lịch sử](../prototypes/SPEC-0006-caro-history-and-stats/history.html) · Chi tiết kỹ thuật: [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) · Contract: [`plexo-caro-game-service`](../contracts/plexo-caro-game-service.md) |
@@ -121,10 +121,10 @@ phần chuỗi = 0,1 × (k − 3)   nếu chuỗi của mình VỪA TĂNG lên k
 
 ### Quản trị xem bảng xếp hạng và điểm trong trận
 
-- Quản trị gọi `GET /ranking/seasons/{uuid}` bằng `X-Admin-Key` (không cần phiên): cùng bảng như người dùng — top 100, cùng quy tắc xếp hạng; mùa không có hoặc chưa bắt đầu → `SEASON_NOT_FOUND` *(Q3)*. Quản trị không có hạng nên `me` luôn `null`. Có header `X-Admin-Key` nhưng sai → `AUTH_INVALID_ADMIN_KEY`.
+- Quản trị gọi `GET /ranking/seasons/{uuid}` bằng `X-Admin-Key` (không cần phiên): cùng bảng như người dùng — top 100, cùng quy tắc xếp hạng; mùa không có hoặc chưa bắt đầu → `SEASON_NOT_FOUND`. Quản trị không có hạng nên `me` luôn `null`. Có header `X-Admin-Key` nhưng sai → `AUTH_INVALID_ADMIN_KEY`.
 - Tên người chơi trên bảng lấy tại thời điểm xem như với người dùng.
 - Chi tiết trận xếp hạng khi quản trị xem ([0006](SPEC-0006-caro-history-and-stats.md#quản-trị-xem-chi-tiết-trận)): thấy điểm của **cả hai bên** (`ratings {x, o}`, mỗi bên cùng nội dung `rating` mà người đó thấy: mùa, số điểm được / mất, điểm sau trận, chuỗi, các phần, vé). Người chơi vẫn chỉ thấy điểm của mình.
-- Chưa có giao diện quản trị *(Q5)*.
+- Chưa có giao diện quản trị: gọi API trực tiếp (trang tài liệu API có ô nhập khóa); không có prototype.
 
 ### Hiển thị trong Caro
 
@@ -176,7 +176,7 @@ Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa tr
 
 - Thưởng cuối mùa (dự kiến phát quà qua gift-service, chưa có spec), hạng / bậc (đồng, bạc…), điểm cho phòng tự tạo.
 - Giao diện quản trị mùa và bảng xếp hạng (hiện gọi API quản trị trực tiếp).
-- Quản trị xem đủ bảng xếp hạng ngoài top 100 / phân trang, tra hạng của một User *(Q3)*.
+- Quản trị xem đủ bảng xếp hạng ngoài top 100 (phân trang), tra hạng của một User — để Backlog.
 - Cập nhật bảng xếp hạng realtime (trang tải lại khi mở / đổi mùa).
 
 ## Lịch sử
@@ -190,3 +190,4 @@ Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa tr
 | 2026-12-22 | PH-02 | (sau test dev) thẻ mùa ở sảnh luôn hiện (*Chưa có thông tin mùa giải mới*); thời gian còn lại hiện theo ngày / giờ / phút (trước đây làm tròn lên theo ngày: còn 7 phút hiện *còn 1 ngày*), tự chuyển trạng thái khi tới mốc mùa; điểm trên ghế phòng chờ cập nhật sau trận (trước đây giữ điểm lúc bấm tìm). | 2026-12-22 |
 | 2026-12-28 | D-060 | Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ | 2026-12-28 |
 | 2027-01-01 | REQ-0003 | Quản trị xem bảng xếp hạng một mùa và điểm hai bên trong chi tiết trận | |
+| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: bảng quản trị như người dùng (top 100), chỉ API; xem đủ bảng / tra hạng User để Backlog | |

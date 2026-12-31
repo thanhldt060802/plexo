@@ -6,7 +6,7 @@
 | **Trạng thái** | Chờ duyệt |
 | **Tạo** | 2026-11-20 · PH-01 (trước kit) |
 | **Duyệt** | 2026-12-28 · D-060 — chủ dự án duyệt chuyển sang khuôn kit |
-| **Cập nhật** | 2027-01-01 · REQ-0003 — Quản trị xem chi tiết mọi trận đã kết thúc, format góc nhìn quản trị |
+| **Cập nhật** | 2027-01-01 · REQ-0003 — Chốt Q1–Q5: không xem trận đang diễn ra, ratings chỉ cho quản trị, chỉ API; danh sách trận của User để Backlog |
 | **Triển khai ở** | PH-01, PH-02 |
 | **Repo** | `plexo-caro-game-service` (REST), `plexo-caro-game-ui` (sảnh, `/games/caro/history`) |
 | **Liên quan** | Giao diện: Prototype: [Lịch sử](../prototypes/SPEC-0006-caro-history-and-stats/history.html), [Xem lại trận](../prototypes/SPEC-0006-caro-history-and-stats/replay.html), thống kê ở [Sảnh](../prototypes/SPEC-0004-caro-matchmaking/lobby.html) · Chi tiết kỹ thuật: [`plexo-caro-game-service`](../repositories/plexo-caro-game-service.md), [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) · Contract: [`plexo-caro-game-service`](../contracts/plexo-caro-game-service.md) |
@@ -32,13 +32,13 @@
 
 ### Quản trị xem chi tiết trận
 
-- Quản trị gọi `GET /matches/{uuid}` bằng `X-Admin-Key` (không cần phiên), xem được **mọi trận đã kết thúc**, cả online lẫn với máy. Trận không tồn tại hoặc chưa kết thúc → `MATCH_NOT_FOUND`, như với người dùng *(Q1)*. Có header `X-Admin-Key` nhưng sai → `AUTH_INVALID_ADMIN_KEY`.
-- **Góc nhìn quản trị** — cùng một format với người dùng (một tài nguyên, một format), các trường "của mình" không có nghĩa thì để `null` *(Q2)*:
+- Quản trị gọi `GET /matches/{uuid}` bằng `X-Admin-Key` (không cần phiên), xem được **mọi trận đã kết thúc**, cả online lẫn với máy. Trận không tồn tại hoặc chưa kết thúc → `MATCH_NOT_FOUND`, như với người dùng; quản trị không xem trận đang diễn ra (số trận đang chơi có ở [thống kê tổng quan](#thống-kê-tổng-quan-chưa-có-giao-diện)). Có header `X-Admin-Key` nhưng sai → `AUTH_INVALID_ADMIN_KEY`.
+- **Góc nhìn quản trị** — cùng một format với người dùng (một tài nguyên, một format), các trường "của mình" không có nghĩa thì để `null`:
   - `my_symbol`, `outcome`, `rating` → `null`;
   - kết quả đọc theo quân: `result` (`x_win` / `o_win` / `draw`), `end_reason`, `players.x` / `players.o` như hiện tại;
   - thêm `ratings {x, o}`: điểm xếp hạng của **từng quân** (cùng nội dung `rating` mà người đó thấy — [0010](SPEC-0010-caro-ranking.md#điểm-của-một-trận)); `null` nếu không phải trận xếp hạng. Người dùng gọi thì `ratings` là `null` — người chơi vẫn chỉ thấy điểm của mình như hiện tại.
 - Người dùng gọi: không đổi gì.
-- Chưa có giao diện quản trị: gọi API trực tiếp (trang tài liệu API có ô nhập khóa) *(Q5)*.
+- Chưa có giao diện quản trị: gọi API trực tiếp (trang tài liệu API có ô nhập khóa); không có prototype.
 
 ### Thống kê cá nhân
 
@@ -73,7 +73,8 @@ Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa tr
 
 - Giao diện thống kê tổng quan, bảng xếp hạng, điểm / Elo.
 - Xem lịch sử của người khác, chia sẻ trận.
-- Quản trị xem danh sách trận / lịch sử của một User (`GET /matches` chỉ cho người dùng) *(Q4)*; quản trị xem trận đang diễn ra.
+- Quản trị xem danh sách trận / lịch sử trận của một User (`GET /matches` vẫn chỉ cho người dùng) — để Backlog.
+- Quản trị xem trận đang diễn ra.
 - Giao diện quản trị.
 - Phân quyền cho API thống kê và quản trị.
 
@@ -89,3 +90,4 @@ Phần đổi ([REQ-0003](../requirements/REQ-0003-caro-admin-view.md), chưa tr
 | 2026-12-22 | PH-02 | (kiểm thử toàn hệ thống) bỏ *thanh trượt theo nước* ở màn xem lại cho khớp prototype đã chốt và UI. | 2026-12-22 |
 | 2026-12-28 | D-060 | Chuyển sang khuôn charter-kit; contract hiện hành tách sang docs/contracts/ | 2026-12-28 |
 | 2027-01-01 | REQ-0003 | Quản trị xem chi tiết mọi trận đã kết thúc, format góc nhìn quản trị | |
+| 2027-01-01 | REQ-0003 | Chốt Q1–Q5: không xem trận đang diễn ra, ratings chỉ cho quản trị, chỉ API; danh sách trận của User để Backlog | |

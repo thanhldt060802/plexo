@@ -7,7 +7,7 @@
 | **Trạng thái** | Chờ duyệt |
 | **Tạo** | 2027-01-01 · REQ-0001, REQ-0002 / Backlog |
 | **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · PH-04 — bản đầu |
+| **Cập nhật** | 2027-01-01 · PH-04 — Bản đầu |
 | **Kết quả** | — |
 
 <!-- Trạng thái [WF-2a]: Nháp → Chờ duyệt → Đang làm → Kiểm thử → Hoàn thành | Hủy.
@@ -65,7 +65,7 @@ Kiểm ở tầng 3 (`test.md`) trên dev, trừ chỗ ghi rõ local.
 
 | Mốc | Nội dung | Spec / mục | DoD của mốc | File |
 |---|---|---|---|---|
-| M1 | `plexo-common-go`: `database` coi kết nối đã chết (`57P01`, lỗi mạng) là hỏng để pool bỏ và thử kết nối khác, có test; `clients/admin` thêm hàm tra User qua API nội bộ (+ DTO dùng chung, theo pattern `clients/wallet`); phát hành tag mới theo [`release.md`](../../docs/release.md) | — (Backlog B5, B9a) | D1 (phần thư viện: test tự động), D2 (tag); thiết kế API nội bộ tra User (đường dẫn, trường, giới hạn số UUID, cặp khóa) chốt ở checkpoint nếu cần [WF-11a] | m1-common-go-db-and-user-client.md |
+| M1 | `plexo-common-go`: `database` coi kết nối đã chết (`57P01`, lỗi mạng) là hỏng để pool bỏ và thử kết nối khác, có test; `clients/admin` thêm hàm tra User qua API nội bộ (+ DTO dùng chung, theo pattern `clients/wallet`); phát hành tag mới theo `doc:release` | — (Backlog B5, B9a) | D1 (phần thư viện: test tự động), D2 (tag); thiết kế API nội bộ tra User (đường dẫn, trường, giới hạn số UUID, cặp khóa) chốt ở checkpoint nếu cần [WF-11a] | m1-common-go-db-and-user-client.md |
 | M2 | `plexo-admin-service`: API nội bộ tra User (`X-Internal-Key`, cặp khóa caro → admin), nâng common-go; `plexo-wallet-service`, `plexo-gift-service` nâng common-go; contract admin-service; cấu hình / secret khóa nội bộ mới ở `plexo` (D-059) | — (Backlog B5, B9a) | D1 (admin, wallet, gift trên local), D2, D4 (phía admin-service), D13 (contract admin, deployment) | m2-admin-internal-user-api.md |
 | M3 | `plexo-caro-game-service`: sửa `keepAlive` (B6); tra tên User qua API nội bộ, bỏ chuyển token người xem (B9b); test SPEC-0013 §Service; nâng common-go | SPEC-0013 §Service · Backlog B6, B9b | D1 (caro), D2, D3, D4 (phía caro), D6 | m3-caro-service-realtime-and-user-lookup.md |
 | M4 | `plexo-caro-game-service`: `GET /ranking/seasons/{uuid}`, `GET /matches/{uuid}` nhận `X-Admin-Key` + format góc nhìn quản trị; contract caro; thao tác quản trị trong `docs/operations.md`; ca hồi quy liên quan (báo `tester`) | SPEC-0006, SPEC-0010 (bản cập nhật quyền quản trị — chưa có, xem *Phạm vi* B9c) · Backlog B9c | D5, D13 (contract caro, operations) | m4-caro-admin-view.md |

@@ -4,7 +4,7 @@
 |---|---|
 | **Trạng thái** | Đã phủ đủ |
 | **Tạo** | 2026-12-31 · chủ dự án |
-| **Duyệt** | — |
+| **Duyệt** | 2027-01-01 · REQ-0001 — chủ dự án duyệt đối chiếu cùng SPEC-0012 |
 | **Cập nhật** | 2027-01-01 · REQ-0001 — Đã phủ đủ: chốt iPhone, không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase |
 | **Spec** | [SPEC-0012](../specs/SPEC-0012-caro-game-ui.md) |
 | **Liên quan** | [REQ-0002](REQ-0002-game-entry-initialization.md) (màn khởi động của giao diện mới) |
@@ -68,4 +68,4 @@ Ghi chú (spec-writer): ba đoạn trên lần lượt trả lời Q7 (bàn phí
 |---|---|---|---|
 | 2027-01-01 | REQ-0001 | Bản đầu, tách SPEC-0012 | |
 | 2027-01-01 | REQ-0001 | Bổ sung 2027-01-01: toàn màn hình bắt buộc, bỏ chủ đề, huy hiệu mùa nhỏ | |
-| 2027-01-01 | REQ-0001 | Đã phủ đủ: chốt iPhone, không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase | |
+| 2027-01-01 | REQ-0001 | Đã phủ đủ: chốt iPhone, không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase | 2027-01-01 |

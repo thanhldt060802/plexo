@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Vấn đề** | Dữ liệu game của một User (người chơi Caro) được tạo lần đầu khi vào game. Spec này bảo đảm: khởi tạo không để lại dữ liệu dở, và **khởi tạo / đọc dữ liệu người chơi thất bại thì không vào được game** — người dùng thấy màn *Không vào được game* và thử lại được. |
-| **Trạng thái** | Chờ duyệt |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2027-01-01 · REQ-0002 |
-| **Duyệt** | — |
+| **Duyệt** | 2027-01-01 · REQ-0002 — chủ dự án duyệt cổng vào game (chỉ vào khi /me và session.ready thành công) và prototype |
 | **Cập nhật** | 2027-01-01 · REQ-0002 — Sửa theo góp ý duyệt: không tự thử lại, màn khởi động chờ cả session.ready, màn chắn toàn màn hình phủ trên |
 | **Triển khai ở** | — |
 | **Repo** | `plexo-caro-game-ui` (màn khởi động, cổng vào game), `plexo-caro-game-service` (giữ nguyên hành vi đã rà soát, bổ sung test) |
@@ -103,4 +103,4 @@ sequenceDiagram
 | Ngày | Nguồn | Thay đổi | Duyệt |
 |---|---|---|---|
 | 2027-01-01 | REQ-0002 | Bản đầu | |
-| 2027-01-01 | REQ-0002 | Sửa theo góp ý duyệt: không tự thử lại, màn khởi động chờ cả session.ready, màn chắn toàn màn hình phủ trên | |
+| 2027-01-01 | REQ-0002 | Sửa theo góp ý duyệt: không tự thử lại, màn khởi động chờ cả session.ready, màn chắn toàn màn hình phủ trên | 2027-01-01 |

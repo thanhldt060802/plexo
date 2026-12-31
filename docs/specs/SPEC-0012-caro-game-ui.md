@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | **Vấn đề** | Làm lại giao diện `plexo-caro-game-ui` cho ra chất **trò chơi** thay vì bố cục website ba cột hiện nay (phương án *Đấu trường*, D-023). Mọi màn nằm trong một **khung ngang 16:9**: sảnh là màn hình game có thanh trên, thanh vé và các chế độ chơi; lịch sử, xếp hạng, cài đặt mở thành bảng phủ; bàn cờ vẽ bằng engine game. **Giữ nguyên mọi tính năng và nghiệp vụ hiện có.** |
-| **Trạng thái** | Chờ duyệt |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2027-01-01 · REQ-0001 |
-| **Duyệt** | — |
+| **Duyệt** | 2027-01-01 · REQ-0001 — chủ dự án duyệt giao diện Caro kiểu game (giữ Next.js) và prototype |
 | **Cập nhật** | 2027-01-01 · REQ-0001 — Sửa theo góp ý duyệt: ẩn thanh cuộn kèm mờ mép, lối tắt trạng thái phòng phủ cả Cài đặt |
 | **Triển khai ở** | — |
 | **Repo** | `plexo-caro-game-ui` |
@@ -207,4 +207,4 @@ flowchart LR
 | 2027-01-01 | REQ-0001 | Bản đầu | |
 | 2027-01-01 | REQ-0001 | Sửa theo góp ý duyệt: toàn màn hình bắt buộc, bỏ chủ đề và âm thanh, đăng xuất trong Cài đặt, huy hiệu mùa nhỏ, phân trang và bảng xếp hạng vừa khung | |
 | 2027-01-01 | REQ-0001 | Chốt iPhone (Thêm vào Màn hình chính), không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase | |
-| 2027-01-01 | REQ-0001 | Sửa theo góp ý duyệt: ẩn thanh cuộn kèm mờ mép, lối tắt trạng thái phòng phủ cả Cài đặt | |
+| 2027-01-01 | REQ-0001 | Sửa theo góp ý duyệt: ẩn thanh cuộn kèm mờ mép, lối tắt trạng thái phòng phủ cả Cài đặt | 2027-01-01 |

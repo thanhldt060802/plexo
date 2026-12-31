@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<!--
+  Prototype SPEC-0012 · Caro — giao diện game: sảnh (màn chính, `/games/caro`)
+  Trạng thái: Bản nháp — chờ duyệt cùng SPEC-0012 (2027-01-01).
+  Spec: ../../specs/SPEC-0012-caro-game-ui.md (bố cục), nghiệp vụ giữ nguyên ở SPEC-0004, 0009, 0010, 0011.
+  Khung ngang 16:9 (960×540 logic, tự co giãn), lớp React (DOM) — dùng ../_shared/caro-stage.js.
+  Vị trí thẻ mùa / thống kê / trận gần đây: phương án gợi ý, chờ chốt (câu hỏi Q1).
+-->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caro — sảnh (giao diện game) · Prototype SPEC-0012</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="../_shared/proto.js" data-app="caro-game-ui" data-spec="SPEC-0012-caro-game-ui.md" data-status="Bản nháp · Phase 4"></script>
+<script src="../_shared/caro-theme.js"></script>
+<script src="../_shared/caro-stage.js"></script>
+</head>
+<body>
+
+<!-- ===== Phần dùng chung ===== -->
+<template data-part="bg">
+  <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,#2c6b4f_0%,#123526_45%,#07140e_100%)]"></div>
+  <div aria-hidden="true" class="absolute inset-0 opacity-[.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:36px_36px]"></div>
+</template>
+
+<template data-part="topbar">
+  <header class="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-5">
+    <div class="flex items-center gap-3 rounded-2xl bg-black/30 py-1.5 pl-1.5 pr-4 ring-1 ring-white/10">
+      <span aria-hidden="true" class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-600 text-base font-black text-emerald-950 shadow-[0_3px_0_#064e3b]">AN</span>
+      <span class="leading-tight"><span class="block text-[17px] font-extrabold">An Nguyễn</span><span class="block text-xs text-white/60">@an_nguyen</span></span>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span role="status" aria-label="Số dư: 1.250 PXC" title="Ví Plexo Coin" class="mr-1 inline-flex h-11 items-center gap-2 rounded-2xl bg-black/30 px-4 text-lg font-black tabular-nums text-amber-200 ring-1 ring-amber-300/30"><i data-icon="coins" class="h-5 w-5 text-amber-300"></i>1.250<span class="text-xs font-bold text-amber-200/70">PXC</span></span>
+      <a href="history.html" aria-label="Lịch sử" title="Lịch sử" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)] hover:bg-white/20"><i data-icon="history" class="h-5 w-5"></i></a>
+      <a href="ranking.html" aria-label="Xếp hạng" title="Xếp hạng" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)] hover:bg-white/20"><i data-icon="trophy" class="h-5 w-5 text-amber-300"></i></a>
+      <a href="settings.html" aria-label="Cài đặt" title="Cài đặt" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)] hover:bg-white/20"><i data-icon="settings" class="h-5 w-5"></i></a>
+    </div>
+  </header>
+</template>
+
+<template data-part="topbar-no-wallet">
+  <header class="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-5">
+    <div class="flex items-center gap-3 rounded-2xl bg-black/30 py-1.5 pl-1.5 pr-4 ring-1 ring-white/10">
+      <span aria-hidden="true" class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-600 text-base font-black text-emerald-950 shadow-[0_3px_0_#064e3b]">AN</span>
+      <span class="leading-tight"><span class="block text-[17px] font-extrabold">An Nguyễn</span><span class="block text-xs text-white/60">@an_nguyen</span></span>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="history.html" aria-label="Lịch sử" title="Lịch sử" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)]"><i data-icon="history" class="h-5 w-5"></i></a>
+      <a href="ranking.html" aria-label="Xếp hạng" title="Xếp hạng" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)]"><i data-icon="trophy" class="h-5 w-5 text-amber-300"></i></a>
+      <a href="settings.html" aria-label="Cài đặt" title="Cài đặt" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 shadow-[0_3px_0_rgba(0,0,0,.4)]"><i data-icon="settings" class="h-5 w-5"></i></a>
+    </div>
+  </header>
+</template>
+
+<template data-part="tickets">
+  <div title="Chọn vé trong phòng Đấu. Vé chỉ bị dùng khi có tác dụng." class="absolute left-5 top-[68px] z-10 flex h-8 items-center gap-1.5 rounded-xl bg-black/25 px-2.5 text-[13px] font-bold ring-1 ring-white/10">
+    <i data-icon="ticket" class="h-4 w-4 text-emerald-300"></i><span class="mr-1 text-white/70">Vé điểm</span>
+    <span class="rounded-lg bg-sky-400/15 px-2 py-0.5 text-sky-200">−50% ×2</span>
+    <span class="rounded-lg bg-sky-400/15 px-2 py-0.5 text-sky-200">−100% ×1</span>
+    <span class="rounded-lg bg-white/5 px-2 py-0.5 text-white/35">+50% ×0</span>
+    <span class="rounded-lg bg-amber-400/15 px-2 py-0.5 text-amber-200">+100% ×3</span>
+  </div>
+</template>
+
+<template data-part="tickets-empty">
+  <div title="Chọn vé trong phòng Đấu. Vé chỉ bị dùng khi có tác dụng." class="absolute left-5 top-[68px] z-10 flex h-8 items-center gap-1.5 rounded-xl bg-black/25 px-2.5 text-[13px] font-bold ring-1 ring-white/10">
+    <i data-icon="ticket" class="h-4 w-4 text-emerald-300"></i><span class="mr-1 text-white/70">Vé điểm</span>
+    <span class="rounded-lg bg-white/5 px-2 py-0.5 text-white/35">−50% ×0</span>
+    <span class="rounded-lg bg-white/5 px-2 py-0.5 text-white/35">−100% ×0</span>
+    <span class="rounded-lg bg-white/5 px-2 py-0.5 text-white/35">+50% ×0</span>
+    <span class="rounded-lg bg-white/5 px-2 py-0.5 text-white/35">+100% ×0</span>
+  </div>
+</template>
+
+<template data-part="logo">
+  <div class="absolute inset-x-0 top-[112px] z-10 text-center">
+    <p class="text-[44px] font-black leading-none tracking-wide text-[#f6e7c3] drop-shadow-[0_4px_0_#5b3a1a]"><span class="text-[#9cc3ff]">✕</span> CỜ CARO <span class="text-[#ff8a8a]">◯</span></p>
+    <p class="mt-2 text-sm font-semibold text-white/60">Chọn chế độ chơi để bắt đầu.</p>
+  </div>
+</template>
+
+<template data-part="season">
+  <a href="ranking.html" class="absolute bottom-5 left-5 z-10 flex w-[250px] items-center gap-3 rounded-2xl bg-black/35 p-3 ring-1 ring-amber-300/25 hover:bg-black/45">
+    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300"><i data-icon="trophy" class="h-6 w-6"></i></span>
+    <span class="min-w-0 leading-tight"><span class="block truncate text-xs font-bold text-amber-200/80">Xếp hạng · Mùa Đông 2026</span><span class="block text-[17px] font-black">342 điểm <span class="text-amber-300">#12</span></span><span class="block text-xs text-white/60">Chuỗi thắng 4 · còn 12 ngày</span></span>
+  </a>
+</template>
+
+<template data-part="season-break">
+  <a href="ranking.html" class="absolute bottom-5 left-5 z-10 flex w-[250px] items-center gap-3 rounded-2xl bg-black/35 p-3 ring-1 ring-white/15 hover:bg-black/45">
+    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/60"><i data-icon="trophy" class="h-6 w-6"></i></span>
+    <span class="min-w-0 leading-tight"><span class="block truncate text-xs font-bold text-white/70">Xếp hạng · nghỉ giữa mùa</span><span class="block text-[15px] font-black">Mùa Xuân 2027 bắt đầu sau 3 ngày</span><span class="block text-xs text-white/60">Bấm để xem kết quả mùa trước.</span></span>
+  </a>
+</template>
+
+<template data-part="season-empty">
+  <a href="ranking.html" class="absolute bottom-5 left-5 z-10 flex w-[250px] items-center gap-3 rounded-2xl bg-black/35 p-3 ring-1 ring-white/15 hover:bg-black/45">
+    <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/60"><i data-icon="trophy" class="h-6 w-6"></i></span>
+    <span class="min-w-0 leading-tight"><span class="block truncate text-xs font-bold text-white/70">Xếp hạng</span><span class="block text-[15px] font-black">Chưa có thông tin mùa giải mới</span><span class="block text-xs text-white/60">Khi có mùa giải, trận Đấu sẽ cộng / trừ điểm.</span></span>
+  </a>
+</template>
+
+<template data-part="mode-duel">
+  <a href="room.html" class="group relative flex h-[250px] w-[300px] flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-700 p-5 text-center shadow-[0_8px_0_#064e3b,0_18px_30px_rgba(0,0,0,.45)] ring-2 ring-emerald-200/40 hover:-translate-y-0.5">
+    <span class="inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-950/30"><i data-icon="swords" class="h-11 w-11 text-white"></i></span>
+    <span class="text-[34px] font-black leading-none text-white drop-shadow-[0_3px_0_#065f46]">ĐẤU</span>
+    <span class="text-[13px] font-semibold leading-snug text-emerald-50/90">Ghép ngẫu nhiên với người chơi khác · tính điểm xếp hạng mùa và cược</span>
+  </a>
+</template>
+
+<template data-part="mode-duel-break">
+  <a href="room.html" class="group relative flex h-[250px] w-[300px] flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-700 p-5 text-center shadow-[0_8px_0_#064e3b,0_18px_30px_rgba(0,0,0,.45)] ring-2 ring-emerald-200/40">
+    <span class="inline-flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-950/30"><i data-icon="swords" class="h-11 w-11 text-white"></i></span>
+    <span class="text-[34px] font-black leading-none text-white drop-shadow-[0_3px_0_#065f46]">ĐẤU</span>
+    <span class="text-[13px] font-semibold leading-snug text-emerald-50/90">Ghép ngẫu nhiên với người chơi khác · chỉ tính cược (chưa có mùa giải đang diễn ra)</span>
+  </a>
+</template>
+
+<template data-part="mode-side">
+  <div class="flex flex-col gap-4">
+    <a href="play.html#bot-turn" class="flex h-[117px] w-[270px] items-center gap-4 rounded-3xl bg-gradient-to-b from-sky-400 to-sky-700 px-5 shadow-[0_7px_0_#0c4a6e,0_14px_24px_rgba(0,0,0,.4)] ring-2 ring-sky-200/40">
+      <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sky-950/30"><i data-icon="bot" class="h-8 w-8"></i></span>
+      <span class="leading-tight"><span class="block text-xl font-black">Chơi với máy</span><span class="mt-1 block text-xs font-semibold text-sky-50/85">Luyện tập với bot. Bạn cầm quân X và đi trước.</span></span>
+    </a>
+    <a href="#friends" class="flex h-[117px] w-[270px] items-center gap-4 rounded-3xl bg-gradient-to-b from-amber-400 to-orange-600 px-5 shadow-[0_7px_0_#7c2d12,0_14px_24px_rgba(0,0,0,.4)] ring-2 ring-amber-100/40">
+      <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-950/30"><i data-icon="users" class="h-8 w-8"></i></span>
+      <span class="leading-tight"><span class="block text-xl font-black">Chơi với bạn bè</span><span class="mt-1 block text-xs font-semibold text-orange-50/90">Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã phòng.</span></span>
+    </a>
+  </div>
+</template>
+
+<template data-part="mode-side-locked">
+  <div class="flex flex-col gap-4">
+    <button type="button" disabled aria-disabled="true" title="Bạn đang ở phòng chờ — rời phòng để chọn cách chơi khác" class="flex h-[117px] w-[270px] cursor-not-allowed items-center gap-4 rounded-3xl bg-white/10 px-5 text-left text-white/45 ring-1 ring-white/10 grayscale">
+      <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-black/20"><i data-icon="bot" class="h-8 w-8"></i></span>
+      <span class="leading-tight"><span class="block text-xl font-black">Chơi với máy</span><span class="mt-1 block text-xs font-semibold">Luyện tập với bot. Bạn cầm quân X và đi trước.</span></span>
+    </button>
+    <button type="button" disabled aria-disabled="true" title="Bạn đang ở phòng chờ — rời phòng để chọn cách chơi khác" class="flex h-[117px] w-[270px] cursor-not-allowed items-center gap-4 rounded-3xl bg-white/10 px-5 text-left text-white/45 ring-1 ring-white/10 grayscale">
+      <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-black/20"><i data-icon="users" class="h-8 w-8"></i></span>
+      <span class="leading-tight"><span class="block text-xl font-black">Chơi với bạn bè</span><span class="mt-1 block text-xs font-semibold">Tạo phòng và gửi mã cho bạn bè, hoặc nhập mã phòng.</span></span>
+    </button>
+  </div>
+</template>
+
+<template data-part="screen-default">
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5"><div data-include="mode-duel"></div><div data-include="mode-side"></div></main>
+  <div data-include="season"></div>
+</template>
+
+<template data-part="friends-head">
+  <div class="mb-4 flex items-center justify-between"><h2 class="flex items-center gap-2 text-xl font-black"><i data-icon="users" class="h-6 w-6 text-amber-300"></i>Chơi với bạn bè</h2><a href="#default" aria-label="Đóng" class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="x" class="h-5 w-5"></i></a></div>
+  <a href="room.html#custom-waiting" class="mb-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-600 text-lg font-black shadow-[0_5px_0_#7c2d12]"><i data-icon="plus" class="h-5 w-5"></i>Tạo phòng</a>
+  <div class="mb-2 flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-white/45"><span class="h-px flex-1 bg-white/15"></span>hoặc nhập mã phòng<span class="h-px flex-1 bg-white/15"></span></div>
+</template>
+
+<!-- ===== Trạng thái ===== -->
+<template data-state="default" data-label="Mặc định (mùa đang diễn ra, có vé)">
+<div data-stage><div data-include="screen-default"></div></div>
+</template>
+
+<template data-state="break" data-label="Nghỉ giữa mùa · Đấu chỉ tính cược, huy hiệu mùa đếm ngược">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5"><div data-include="mode-duel-break"></div><div data-include="mode-side"></div></main>
+  <div data-include="season-break"></div>
+</div>
+</template>
+
+<template data-state="no-season" data-label="Chưa có thông tin mùa giải mới">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5"><div data-include="mode-duel-break"></div><div data-include="mode-side"></div></main>
+  <div data-include="season-empty"></div>
+</div>
+</template>
+
+<template data-state="tickets-empty" data-label="Chưa có vé (thanh vé vẫn đủ 4 loại, ×0 mờ)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets-empty"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5"><div data-include="mode-duel"></div><div data-include="mode-side"></div></main>
+  <div data-include="season"></div>
+</div>
+</template>
+
+<template data-state="friends" data-label="Chơi với bạn bè · hộp chọn Tạo phòng / Nhập mã">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/60">
+    <div role="dialog" aria-modal="true" aria-label="Chơi với bạn bè" class="w-[400px] rounded-3xl bg-[#14281f] p-6 ring-1 ring-white/15 shadow-2xl">
+      <div data-include="friends-head"></div>
+      <form class="flex gap-2"><label class="sr-only" for="code">Mã phòng</label><input id="code" placeholder="VD: K7QX2M" class="h-12 min-w-0 flex-1 rounded-xl bg-black/30 px-4 text-lg font-bold uppercase tracking-[.25em] ring-1 ring-white/15 placeholder:tracking-normal placeholder:text-white/35 focus:outline-none focus:ring-2 focus:ring-amber-300"><button type="submit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-white/15 px-4 font-black ring-1 ring-white/20"><i data-icon="log-in" class="h-5 w-5"></i>Vào phòng</button></form>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="friends-format" data-label="Chơi với bạn bè · lỗi nhập liệu (mã 6 ký tự)">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/60">
+    <div role="dialog" aria-modal="true" aria-label="Chơi với bạn bè" class="w-[400px] rounded-3xl bg-[#14281f] p-6 ring-1 ring-white/15 shadow-2xl">
+      <div data-include="friends-head"></div>
+      <form class="flex gap-2"><input value="K7Q" aria-invalid="true" class="h-12 min-w-0 flex-1 rounded-xl bg-black/30 px-4 text-lg font-bold uppercase tracking-[.25em] ring-2 ring-rose-400 focus:outline-none"><button type="submit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-white/15 px-4 font-black ring-1 ring-white/20"><i data-icon="log-in" class="h-5 w-5"></i>Vào phòng</button></form>
+      <p class="mt-2 text-sm font-semibold text-rose-300">Mã phòng gồm 6 ký tự chữ hoặc số</p>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="friends-not-found" data-label="Vào phòng · mã sai / phòng đã hủy (ROOM_NOT_FOUND)">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/60">
+    <div role="dialog" aria-modal="true" aria-label="Chơi với bạn bè" class="w-[400px] rounded-3xl bg-[#14281f] p-6 ring-1 ring-white/15 shadow-2xl">
+      <div data-include="friends-head"></div>
+      <form class="flex gap-2"><input value="K7QX2M" class="h-12 min-w-0 flex-1 rounded-xl bg-black/30 px-4 text-lg font-bold uppercase tracking-[.25em] ring-1 ring-white/15 focus:outline-none"><button type="submit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-white/15 px-4 font-black ring-1 ring-white/20"><i data-icon="log-in" class="h-5 w-5"></i>Vào phòng</button></form>
+      <p role="alert" class="mt-3 flex items-start gap-2 rounded-xl bg-rose-500/15 p-3 text-sm font-semibold text-rose-200 ring-1 ring-rose-400/30"><i data-icon="alert" class="mt-0.5 h-4 w-4 shrink-0"></i>Không tìm thấy phòng hoặc phòng đã bị hủy.</p>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="friends-banned" data-label="Vào phòng · đã bị kick (ROOM_BANNED) — tương tự: ROOM_FULL, ROOM_SELF_JOIN">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/60">
+    <div role="dialog" aria-modal="true" aria-label="Chơi với bạn bè" class="w-[400px] rounded-3xl bg-[#14281f] p-6 ring-1 ring-white/15 shadow-2xl">
+      <div data-include="friends-head"></div>
+      <form class="flex gap-2"><input value="K7QX2M" class="h-12 min-w-0 flex-1 rounded-xl bg-black/30 px-4 text-lg font-bold uppercase tracking-[.25em] ring-1 ring-white/15 focus:outline-none"><button type="submit" class="inline-flex h-12 items-center gap-2 rounded-xl bg-white/15 px-4 font-black ring-1 ring-white/20"><i data-icon="log-in" class="h-5 w-5"></i>Vào phòng</button></form>
+      <p role="alert" class="mt-3 flex items-start gap-2 rounded-xl bg-rose-500/15 p-3 text-sm font-semibold text-rose-200 ring-1 ring-rose-400/30"><i data-icon="alert" class="mt-0.5 h-4 w-4 shrink-0"></i>Bạn đã bị chủ phòng mời ra khỏi phòng này nên không vào lại được.</p>
+      <p class="mt-2 text-xs text-white/45">Cùng chỗ hiển thị: <i>Phòng đã đủ 2 người.</i> · <i>Đây là phòng của bạn, hãy gửi mã cho người khác.</i></p>
+    </div>
+  </div>
+</div>
+</template>
+
+<template data-state="in-room-idle" data-label="Đang ở phòng Đấu · chưa tìm (thẻ phòng chờ thay nút Đấu, chế độ khác bị vô hiệu)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5">
+    <a href="room.html" class="flex h-[250px] w-[300px] flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-b from-emerald-500/90 to-emerald-800 p-5 text-center shadow-[0_8px_0_#064e3b] ring-2 ring-emerald-200/40">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-950/30"><i data-icon="hourglass" class="h-9 w-9"></i></span>
+      <span class="text-sm font-bold uppercase tracking-wider text-emerald-100/80">Bạn đang ở phòng chờ</span>
+      <span class="text-2xl font-black">Đấu · Chưa tìm trận</span>
+      <span class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-black">Về phòng chờ <i data-icon="chevron-right" class="h-5 w-5"></i></span>
+      <span class="text-xs text-emerald-50/75">Rời phòng chờ để chọn cách chơi khác.</span>
+    </a>
+    <div data-include="mode-side-locked"></div>
+  </main>
+  <div data-include="season"></div>
+</div>
+</template>
+
+<template data-state="in-room-searching" data-label="Đang ở phòng Đấu · đang tìm trận (m:ss)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5">
+    <a href="room.html#searching" class="flex h-[250px] w-[300px] flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-b from-emerald-500/90 to-emerald-800 p-5 text-center shadow-[0_8px_0_#064e3b] ring-2 ring-emerald-200/40">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-950/30"><i data-icon="loader" class="h-9 w-9 animate-spin"></i></span>
+      <span class="text-sm font-bold uppercase tracking-wider text-emerald-100/80">Bạn đang ở phòng chờ</span>
+      <span class="text-2xl font-black">Đang tìm trận · <span class="tabular-nums">0:42</span></span>
+      <span class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-black">Về phòng chờ <i data-icon="chevron-right" class="h-5 w-5"></i></span>
+      <span class="text-xs text-emerald-50/75">Rời phòng chờ để chọn cách chơi khác.</span>
+    </a>
+    <div data-include="mode-side-locked"></div>
+  </main>
+  <div data-include="season"></div>
+</div>
+</template>
+
+<template data-state="in-room-waiting" data-label="Đang ở phòng tự tạo · chờ đối thủ (kèm mã) — đủ người: Phòng chờ · 2/2">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5">
+    <a href="room.html#custom-waiting" class="flex h-[250px] w-[300px] flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-b from-amber-500/90 to-orange-700 p-5 text-center shadow-[0_8px_0_#7c2d12] ring-2 ring-amber-100/40">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-950/30"><i data-icon="hourglass" class="h-9 w-9"></i></span>
+      <span class="text-sm font-bold uppercase tracking-wider text-orange-50/80">Bạn đang ở phòng chờ</span>
+      <span class="text-2xl font-black">Chờ đối thủ · <span class="tracking-widest">K7M2QX</span></span>
+      <span class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-black">Về phòng chờ <i data-icon="chevron-right" class="h-5 w-5"></i></span>
+      <span class="text-xs text-orange-50/80">Rời phòng chờ để chọn cách chơi khác.</span>
+    </a>
+    <div data-include="mode-side-locked"></div>
+  </main>
+  <div data-include="season"></div>
+</div>
+</template>
+
+<template data-state="in-room-tooltip" data-label="Đang ở phòng chờ · trỏ / chạm nút bị vô hiệu (tooltip)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5">
+    <a href="room.html" class="flex h-[250px] w-[300px] flex-col items-center justify-center gap-3 rounded-3xl bg-gradient-to-b from-emerald-500/90 to-emerald-800 p-5 text-center shadow-[0_8px_0_#064e3b] ring-2 ring-emerald-200/40">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-950/30"><i data-icon="hourglass" class="h-9 w-9"></i></span>
+      <span class="text-sm font-bold uppercase tracking-wider text-emerald-100/80">Bạn đang ở phòng chờ</span>
+      <span class="text-2xl font-black">Đấu · Chưa tìm trận</span>
+      <span class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 font-black">Về phòng chờ <i data-icon="chevron-right" class="h-5 w-5"></i></span>
+    </a>
+    <div class="relative"><div data-include="mode-side-locked"></div>
+      <span role="tooltip" class="absolute -top-11 left-1/2 w-max -translate-x-1/2 rounded-xl bg-black/90 px-3 py-2 text-xs font-semibold shadow-lg ring-1 ring-white/15">Bạn đang ở phòng chờ — rời phòng để chọn cách chơi khác</span>
+    </div>
+  </main>
+  <div data-include="season"></div>
+</div>
+</template>
+
+<template data-state="closed-kicked" data-label="Phòng đóng · bị chủ phòng mời ra (thông báo nổi) — tương tự host_left, disconnected">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div role="status" class="absolute left-1/2 top-[72px] z-30 flex w-[520px] -translate-x-1/2 items-center gap-3 rounded-2xl bg-rose-600/95 px-4 py-3 text-sm font-bold shadow-xl ring-1 ring-rose-200/40">
+    <i data-icon="alert" class="h-5 w-5 shrink-0"></i><span class="flex-1">Bạn đã bị chủ phòng mời ra khỏi phòng.</span><button type="button" aria-label="Đóng" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-black/20"><i data-icon="x" class="h-4 w-4"></i></button>
+  </div>
+</div>
+</template>
+
+<template data-state="closed-host_left" data-label="Phòng đóng · chủ phòng đã rời">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div role="status" class="absolute left-1/2 top-[72px] z-30 flex w-[520px] -translate-x-1/2 items-center gap-3 rounded-2xl bg-rose-600/95 px-4 py-3 text-sm font-bold shadow-xl ring-1 ring-rose-200/40">
+    <i data-icon="alert" class="h-5 w-5 shrink-0"></i><span class="flex-1">Chủ phòng đã rời, phòng đã bị hủy.</span><button type="button" aria-label="Đóng" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-black/20"><i data-icon="x" class="h-4 w-4"></i></button>
+  </div>
+</div>
+</template>
+
+<template data-state="closed-disconnected" data-label="Phòng đóng · mất kết nối quá 30 giây">
+<div data-stage>
+  <div data-include="screen-default"></div>
+  <div role="status" class="absolute left-1/2 top-[72px] z-30 flex w-[520px] -translate-x-1/2 items-center gap-3 rounded-2xl bg-rose-600/95 px-4 py-3 text-sm font-bold shadow-xl ring-1 ring-rose-200/40">
+    <i data-icon="wifi-off" class="h-5 w-5 shrink-0"></i><span class="flex-1">Bạn đã rời phòng chờ vì mất kết nối quá 30 giây.</span><button type="button" aria-label="Đóng" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-black/20"><i data-icon="x" class="h-4 w-4"></i></button>
+  </div>
+</div>
+</template>
+
+<template data-state="wallet-error" data-label="Không đọc được số dư (ẩn ô PXC như hiện tại)">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar-no-wallet"></div><div data-include="tickets"></div><div data-include="logo"></div>
+  <main class="absolute inset-x-0 top-[200px] z-10 flex justify-center gap-5"><div data-include="mode-duel"></div><div data-include="mode-side"></div></main>
+  <div data-include="season"></div>
+</div>
+</template>
+
+<template data-state="rotate" data-label="Điện thoại cầm dọc · thông báo xoay ngang (chặn thao tác)">
+<div data-stage data-force-rotate><div data-include="screen-default"></div></div>
+</template>
+
+</body>
+</html>

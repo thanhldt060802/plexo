@@ -99,3 +99,17 @@ Dùng cho cả ba nơi:
 | Chuỗi thắng / chuỗi thua | Win streak / loss streak | `win_streak`, `loss_streak` | | [0010](specs/SPEC-0010-caro-ranking.md) |
 | Vé điểm | Point ticket | `ticket` | | [0011](specs/SPEC-0011-caro-tickets.md#thuật-ngữ) |
 | Loại vé: Giảm trừ 50% / Giảm trừ 100% / Cộng thêm 50% / Cộng thêm 100% | Loss −50% / Loss −100% / Win +50% / Win +100% | `minus_50` / `minus_100` / `plus_50` / `plus_100` | | [0011](specs/SPEC-0011-caro-tickets.md#thuật-ngữ) |
+
+## Caro — giao diện game và vào game
+
+| Tiếng Việt | English | Mã | Ghi chú | Spec |
+|---|---|---|---|---|
+| Khung ngang | Landscape stage | — | Khung 16:9 chứa mọi màn, co giãn vừa màn hình | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Thanh trên | Top bar | — | Người chơi, số dư PXC, icon Lịch sử / Xếp hạng / Cài đặt | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Thanh vé | Ticket strip | — | Dưới thanh trên ở sảnh | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Bảng phủ | Overlay panel | — | Lịch sử, xem lại, xếp hạng hiện trên nền sảnh | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Thông báo xoay ngang | Rotate prompt | — | UI: *Xoay ngang điện thoại để chơi* / *Rotate your phone to play* | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Toàn màn hình | Fullscreen | — | Nút trong Cài đặt | [0012](specs/SPEC-0012-caro-game-ui.md#thuật-ngữ) |
+| Về trang chủ Plexo | Back to Plexo | — | Mục trong Cài đặt, thay *Plexo Games* của rail cũ | [0012](specs/SPEC-0012-caro-game-ui.md#cài-đặt) |
+| Khởi tạo người chơi | Player initialization | `player` | Tạo bản ghi Player lần đầu vào game | [0013](specs/SPEC-0013-caro-game-entry.md#thuật-ngữ) |
+| Màn khởi động / Không vào được game | Loading screen / Can't enter the game | — | UI: *Đang vào game…* / *Entering the game…* | [0013](specs/SPEC-0013-caro-game-entry.md#thuật-ngữ) |

@@ -1,0 +1,40 @@
+# REQ-0001 — Làm lại giao diện Caro theo kiểu game
+
+| | |
+|---|---|
+| **Trạng thái** | Đã tách spec |
+| **Tạo** | 2026-12-31 · chủ dự án |
+| **Duyệt** | — |
+| **Cập nhật** | 2027-01-01 · REQ-0001 — Bản đầu, tách SPEC-0012 |
+| **Spec** | [SPEC-0012](../specs/SPEC-0012-caro-game-ui.md) |
+| **Liên quan** | [REQ-0002](REQ-0002-game-entry-initialization.md) (màn khởi động của giao diện mới) |
+
+## Nguyên văn yêu cầu
+
+"Tôi chốt, Phase 4 này ta sẽ làm lại UI của game Caro, bạn quyết định giúp tôi về framework/công nghệ tối ưu để dùng làm game 2D cho Caro vì theo tôi nghĩ game Caro chỉ cần giao diện vừa đủ đơn giản là được, tôi sẽ mô tả bằng lời về hiện trạng là bố cục game Caro có trang chủ hiện tại cột bên trái là menu, cột bên phải là thông tin mùa, số vé, thống kê trận đấu và ở giữa là phần hiển thị ứng với menu thì giờ có thể xây bố cục lại sao cho mang bản sắc của "trò chơi" không phải bố cục "website" thông thường như hiện tại, ví dụ ở màn hình chính của game sẽ có icon click vào xem lịch sử, icon xem xếp hạng, icon setting (mục quay lại trang chủ Plexo cũng nên đưa vào setting), hiện các chế độ chơi như hiện tại, thanh trên cùng hiện avatar + tên, số dư PXC, thêm thanh nhỏ bên dưới hiện các số lượng các vé, click vào chế độ chơi ví dụ "Đấu" sẽ mở một giao diện phòng chờ để chọn PXC và vé dùng, ... nói chung tất cả tính năng như hiện tại nhưng chỉ là thay mới giao diện cho nó mang bản sắc của "game" hơn với có một điều quan trọng là do bố cục được thay đổi dùng công nghệ game thật nên đối với người chơi trên web sẽ luôn là bố cục giao diện màn hình ngang còn đối với người chơi trên điện thoại thì khi click vào game sẽ tự động xoay ngang và bật chế độ toàn màn hình (chắc ăn hơn nên hiện thông báo yêu cầu người dùng xoay điện thoại mới cho chơi và kèm một nút bật toàn màn hình ở setting), chấp nhận đập source nextjs caro-game-ui cũ để build source caro-game-ui mới nhưng có vẻ là dùng các framework đặc thù cho game 2D/3D thì không thể vẽ prototype được nhỉ?"
+
+## Đối chiếu
+
+| Ý trong yêu cầu | Spec / mục | Trạng thái |
+|---|---|---|
+| Làm lại UI game Caro ở Phase 4 | SPEC-0012 (toàn bộ); đưa vào Phase 4: `planner` | Đã tách spec |
+| Chọn framework / công nghệ tối ưu cho game 2D | SPEC-0012 §Bối cảnh — Công nghệ (Phaser 4 cho bàn cờ + React DOM, giữ Next.js) | Đã tách spec |
+| Giao diện vừa đủ đơn giản | SPEC-0012 §Nguyên tắc chung | Đã tách spec |
+| Bố cục mang bản sắc trò chơi, không phải website (bỏ menu trái / cột phải) | SPEC-0012 §Khung ngang, §Sảnh, §Chỗ đặt các phần hiện có | Đã tách spec |
+| Màn chính có icon Lịch sử, Xếp hạng, Cài đặt | SPEC-0012 §Thanh trên, §Bảng phủ | Đã tách spec |
+| Mục quay lại trang chủ Plexo đưa vào Cài đặt | SPEC-0012 §Cài đặt | Đã tách spec |
+| Hiện các chế độ chơi như hiện tại | SPEC-0012 §Sảnh | Đã tách spec |
+| Thanh trên cùng: avatar + tên, số dư PXC | SPEC-0012 §Thanh trên | Đã tách spec |
+| Thanh nhỏ bên dưới hiện số lượng các vé | SPEC-0012 §Thanh trên (Thanh vé) | Đã tách spec |
+| Bấm *Đấu* mở phòng chờ để chọn PXC và vé | SPEC-0012 §Phòng chờ (nghiệp vụ: SPEC-0004, 0009, 0011) | Đã tách spec |
+| Tất cả tính năng như hiện tại, chỉ thay giao diện | SPEC-0012 §Nguyên tắc chung, §Chỗ đặt các phần hiện có — chỗ đặt thẻ mùa, thống kê, trận gần đây chờ chốt | Chờ làm rõ (Q1) |
+| Web luôn là bố cục màn hình ngang | SPEC-0012 §Khung ngang | Đã tách spec |
+| Điện thoại: tự xoay ngang + bật toàn màn hình; hiện thông báo yêu cầu xoay mới cho chơi; nút bật toàn màn hình ở Cài đặt | SPEC-0012 §Khung ngang, §Toàn màn hình, §Cài đặt — trình duyệt không cho tự xoay khi mở game; nút toàn màn hình trên thông báo xoay chờ chốt | Chờ làm rõ (Q2) |
+| Chấp nhận đập source Next.js cũ, dựng source mới | SPEC-0012 §Bối cảnh | Đã tách spec |
+| Framework game có vẽ prototype được không | Có: prototype HTML khung ngang, bàn cờ SVG giữ chỗ cho canvas Phaser — `docs/prototypes/SPEC-0012-caro-game-ui/` | Đã tách spec |
+
+## Lịch sử
+
+| Ngày | Nguồn | Thay đổi | Duyệt |
+|---|---|---|---|
+| 2027-01-01 | REQ-0001 | Bản đầu, tách SPEC-0012 | |

@@ -4,11 +4,11 @@
 |---|---|
 | **Mục tiêu** | Chốt các lựa chọn kỹ thuật SPEC-0012 / SPEC-0013 để ngỏ cho `implementer`: phiên bản Phaser, cách gắn Phaser vào React / Next, cách co giãn khung ngang, cỡ chữ logic, toàn màn hình / khóa hướng / nhận biết dạng ứng dụng, cách chạy cổng vào game và thời gian chờ, chiến lược dựng lại source, cấu trúc thư mục, bỏ `next-themes`, phông chữ |
 | **Cho mốc** | PH-04/M5 (nền); dùng tiếp ở PH-04/M6, M7, M8 |
-| **Trạng thái** | Chờ duyệt |
+| **Trạng thái** | Đã duyệt |
 | **Tạo** | 2027-01-01 · PH-04/M5 |
-| **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · CP-04-2 — Bản đầu |
-| **Quyết định sinh ra** | — |
+| **Duyệt** | 2027-01-01 · CP-04-2 — chủ dự án duyệt theo đề xuất 1a · 2a · 3a · 4a · 5a · 6a · 7a · 8a + 8a' · 9 · 10a · 11a |
+| **Cập nhật** | 2027-01-01 · CP-04-2 — Đã duyệt 1a · 2a · 3a · 4a · 5a · 6a · 7a · 8a + 8a' · 9 · 10a · 11a |
+| **Quyết định sinh ra** | D-068, D-069, D-070 |
 
 <!-- Chỉ dùng để chọn phương án kỹ thuật cho một mốc khi nghiệp vụ không đổi [WF-11a].
      Trạng thái: Nháp → Chờ duyệt → Đã duyệt | Từ chối | Hoãn (kèm lý do) | Thay bởi CP-<…>.
@@ -171,8 +171,13 @@ Theo đề xuất; điều chỉnh theo kết quả duyệt.
 
 ## Kết quả duyệt
 
+2027-01-01, chủ dự án duyệt trong chat ("CP-04-2 tôi duyệt") khi được hỏi duyệt theo đề xuất hay đổi ở cỡ chữ (4), màn tạm trên dev (8a') hoặc thời gian chờ (7) → chốt đúng đề xuất **1a · 2a · 3a · 4a · 5a · 6a · 7a · 8a + 8a' · 9 · 10a · 11a**: Phaser `^4.3.0`, chữ nhỏ nhất 17 px logic, màn tạm cho `/room`, `/play/<uuid>`, `/history`, `/history/<uuid>`, `/ranking` tới khi M6 / M7 xong, `session.ready` và `GET /me` chờ tối đa 10 giây, quá giờ hiện chữ lỗi mạng (D-068, D-069, D-070).
+
+## Điều chỉnh sau duyệt
+
 ## Lịch sử
 
 | Ngày | Nguồn | Thay đổi | Duyệt |
 |---|---|---|---|
 | 2027-01-01 | CP-04-2 | Bản đầu | |
+| 2027-01-01 | CP-04-2 | Đã duyệt 1a · 2a · 3a · 4a · 5a · 6a · 7a · 8a + 8a' · 9 · 10a · 11a | 2027-01-01 |

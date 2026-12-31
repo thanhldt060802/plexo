@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Đang phân tích |
+| **Trạng thái** | Đã phủ đủ |
 | **Tạo** | 2026-12-31 · chủ dự án |
 | **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · REQ-0001 — Bổ sung 2027-01-01: toàn màn hình bắt buộc, bỏ chủ đề, huy hiệu mùa nhỏ |
+| **Cập nhật** | 2027-01-01 · REQ-0001 — Đã phủ đủ: chốt iPhone, không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase |
 | **Spec** | [SPEC-0012](../specs/SPEC-0012-caro-game-ui.md) |
 | **Liên quan** | [REQ-0002](REQ-0002-game-entry-initialization.md) (màn khởi động của giao diện mới) |
 
@@ -25,6 +25,14 @@
 
 Ghi chú (spec-writer): bốn đoạn trên lần lượt trả lời câu hỏi Q1 (thẻ mùa, thống kê, trận gần đây), Q2 (nút toàn màn hình trên thông báo xoay), Q3 (máy tính bảng, cửa sổ dọc), Q4 (chủ đề sáng / tối) khi duyệt SPEC-0012. Q5 (không làm âm thanh) và Q6 (Đăng xuất trong Cài đặt) được trả lời "Đồng ý." với phương án gợi ý.
 
+"Bỏ đi bạn :)), suy nghĩ xa quá rồi cứ xem như người dùng trong hệ thống đề bình thường, không xét tới trường hợp khiếm thị, ... nhé. Trên máy tình thì click chuột, điện thoại thì tick cảm ứng bằng tay nhưng bình thường mà game Caro hiện tại vẫn hoạt động."
+
+"Tôi chọn (a)."
+
+"Tôi chọn (a). Với cả đính chính lại là chúng ta không tự động bật xoay ngang toàn màn hình mà hiện màn chắn yêu cầu bắt buộc người dùng tick vào để bật xoay ngang toàn màn hình."
+
+Ghi chú (spec-writer): ba đoạn trên lần lượt trả lời Q7 (bàn phím / trình đọc màn hình cho bàn cờ: không làm, chỉ chuột và chạm), Q8 (phương án (a): sửa phần vị trí trên màn hình trong SPEC-0004, 0006, 0010, 0011 lúc tổng kết phase) và câu hỏi về iPhone (phương án (a): mở từ "Thêm vào Màn hình chính" coi như toàn màn hình), kèm đính chính ý "tự động xoay ngang và bật chế độ toàn màn hình" của nguyên văn.
+
 ## Đối chiếu
 
 | Ý trong yêu cầu | Spec / mục | Trạng thái |
@@ -43,7 +51,11 @@ Ghi chú (spec-writer): bốn đoạn trên lần lượt trả lời câu hỏi
 | Web luôn là bố cục màn hình ngang | SPEC-0012 §Khung ngang | Đã tách spec |
 | Điện thoại: tự xoay ngang + bật toàn màn hình; hiện thông báo yêu cầu xoay mới cho chơi; nút bật toàn màn hình ở Cài đặt | SPEC-0012 §Khung ngang, §Toàn màn hình bắt buộc | Đổi theo Bổ sung 2027-01-01 |
 | *(Bổ sung 2027-01-01)* Huy hiệu mùa nhỏ lại | SPEC-0012 §Sảnh | Đã tách spec |
-| *(Bổ sung 2027-01-01)* Mở game từ Plexo phải bật toàn màn hình mới cho chơi; thoát toàn màn hình, điện thoại dọc / ngang mà chưa toàn màn hình cũng hiện yêu cầu; bắt buộc mọi lúc, mọi trang | SPEC-0012 §Toàn màn hình bắt buộc — cách xử lý iPhone (Safari không có toàn màn hình cho trang) đang chờ chốt | Chờ làm rõ |
+| *(Bổ sung 2027-01-01)* Mở game từ Plexo phải bật toàn màn hình mới cho chơi; thoát toàn màn hình, điện thoại dọc / ngang mà chưa toàn màn hình cũng hiện yêu cầu; bắt buộc mọi lúc, mọi trang | SPEC-0012 §Toàn màn hình bắt buộc | Đã tách spec |
+| *(Bổ sung 2027-01-01)* Không tự động bật toàn màn hình / xoay ngang; màn chắn bắt buộc người dùng bấm để bật toàn màn hình, xoay ngang | SPEC-0012 §Toàn màn hình bắt buộc | Đã tách spec |
+| *(Bổ sung 2027-01-01)* iPhone: mở từ "Thêm vào Màn hình chính" coi như toàn màn hình | SPEC-0012 §Toàn màn hình bắt buộc (iPhone) | Đã tách spec |
+| *(Bổ sung 2027-01-01)* Chỉ chuột và chạm như hiện tại; không xét bàn phím, trình đọc màn hình | SPEC-0012 §Thao tác, §Ngoài phạm vi | Đã tách spec |
+| *(Bổ sung 2027-01-01)* Sửa phần vị trí trên màn hình trong các spec cũ lúc tổng kết phase | SPEC-0012 §Chỗ đặt các phần hiện có; làm lúc tổng kết phase: `spec-writer` | Đã tách spec |
 | *(Bổ sung 2027-01-01)* Bỏ tùy chọn bật / tắt toàn màn hình ở Cài đặt | SPEC-0012 §Cài đặt | Đã tách spec |
 | *(Bổ sung 2027-01-01)* Máy tính bảng, cửa sổ dọc cũng luôn toàn màn hình | SPEC-0012 §Khung ngang, §Toàn màn hình bắt buộc | Đã tách spec |
 | *(Bổ sung 2027-01-01)* Không có chủ đề sáng / tối | SPEC-0012 §Cài đặt | Đã tách spec |
@@ -56,3 +68,4 @@ Ghi chú (spec-writer): bốn đoạn trên lần lượt trả lời câu hỏi
 |---|---|---|---|
 | 2027-01-01 | REQ-0001 | Bản đầu, tách SPEC-0012 | |
 | 2027-01-01 | REQ-0001 | Bổ sung 2027-01-01: toàn màn hình bắt buộc, bỏ chủ đề, huy hiệu mùa nhỏ | |
+| 2027-01-01 | REQ-0001 | Đã phủ đủ: chốt iPhone, không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase | |

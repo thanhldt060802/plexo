@@ -6,7 +6,7 @@
 | **Trạng thái** | Chờ duyệt |
 | **Tạo** | 2027-01-01 · REQ-0001 |
 | **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · REQ-0001 — Sửa theo góp ý duyệt: toàn màn hình bắt buộc, bỏ chủ đề và âm thanh, đăng xuất trong Cài đặt, huy hiệu mùa nhỏ, phân trang và bảng xếp hạng vừa khung |
+| **Cập nhật** | 2027-01-01 · REQ-0001 — Chốt iPhone (Thêm vào Màn hình chính), không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase |
 | **Triển khai ở** | — |
 | **Repo** | `plexo-caro-game-ui` |
 | **Liên quan** | Prototype: [Sảnh](../prototypes/SPEC-0012-caro-game-ui/home.html) · [Phòng chờ](../prototypes/SPEC-0012-caro-game-ui/room.html) · [Màn chơi](../prototypes/SPEC-0012-caro-game-ui/play.html) · [Lịch sử, xem lại](../prototypes/SPEC-0012-caro-game-ui/history.html) · [Xếp hạng](../prototypes/SPEC-0012-caro-game-ui/ranking.html) · [Cài đặt](../prototypes/SPEC-0012-caro-game-ui/settings.html) · Nghiệp vụ giữ nguyên: [0004](SPEC-0004-caro-matchmaking.md), [0005](SPEC-0005-caro-gameplay.md), [0006](SPEC-0006-caro-history-and-stats.md), [0009](SPEC-0009-caro-betting.md), [0010](SPEC-0010-caro-ranking.md), [0011](SPEC-0011-caro-tickets.md), [0002](SPEC-0002-user-preferences.md) · Vào game: [SPEC-0013](SPEC-0013-caro-game-entry.md) · Kỹ thuật: [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
@@ -41,7 +41,8 @@ Theo D-058, đổi công nghệ chốt ở spec. Chủ dự án giao `orchestrat
 - **Bảng phủ**: màn phụ (lịch sử, xem lại, xếp hạng) hiện thành bảng lớn trên nền sảnh làm mờ.
 - **Thông báo xoay ngang**: lớp phủ toàn màn hình khi thiết bị cảm ứng đang toàn màn hình nhưng cầm dọc.
 - **Toàn màn hình**: chế độ fullscreen của trình duyệt; **bắt buộc** ở mọi màn của Caro.
-- **Màn chắn toàn màn hình**: lớp phủ chặn mọi thao tác khi trang chưa ở chế độ toàn màn hình, có nút *Bật toàn màn hình*.
+- **Màn chắn toàn màn hình**: lớp phủ chặn mọi thao tác khi trang chưa ở chế độ toàn màn hình, có nút *Bật toàn màn hình* (Safari iPhone: hướng dẫn thêm vào Màn hình chính).
+- **Thêm vào Màn hình chính**: tạo biểu tượng Cờ Caro trên màn hình chính của điện thoại, mở ra dạng ứng dụng không có thanh trình duyệt; được coi như toàn màn hình.
 
 ## Quy tắc nghiệp vụ
 
@@ -71,10 +72,14 @@ Theo D-058, đổi công nghệ chốt ở spec. Chủ dự án giao `orchestrat
   - nút chính **Bật toàn màn hình**; lối phụ *Về trang chủ Plexo*;
   - đang trong trận thêm dòng *Bạn vừa thoát toàn màn hình. Trận vẫn tiếp tục và đồng hồ lượt vẫn chạy.*
 - Màn chắn hiện khi: vừa mở game (từ trang chủ Plexo hay đường dẫn), người dùng thoát toàn màn hình (Esc, cử chỉ hệ thống, chuyển ứng dụng), điện thoại xoay dọc hay để ngang mà chưa toàn màn hình. Bật được thì màn chắn tắt ngay, màn bên dưới giữ nguyên trạng thái.
-- **Không tự bật được khi vừa từ Plexo chuyển sang:** trình duyệt chỉ cho bật toàn màn hình từ một cú bấm ngay trên trang game, nên lần đầu luôn phải qua màn chắn. Các bước tải (màn khởi động) vẫn chạy bên dưới màn chắn.
+- **Không tự bật, không tự xoay:** game không tự vào toàn màn hình hay tự xoay ngang, kể cả khi vừa từ Plexo chuyển sang; luôn là màn chắn bắt buộc người dùng bấm *Bật toàn màn hình* (trình duyệt cũng chỉ cho bật toàn màn hình từ một cú bấm ngay trên trang game). Các bước tải (màn khởi động) vẫn chạy bên dưới màn chắn.
 - Bấm *Bật toàn màn hình*: vào toàn màn hình rồi, nếu trình duyệt hỗ trợ (ví dụ Chrome trên Android), khóa hướng ngang. Khóa hướng lỗi thì vẫn giữ toàn màn hình; cầm dọc thì hiện thông báo xoay ngang.
 - Không có tùy chọn bật / tắt toàn màn hình trong Cài đặt.
-- **iPhone:** Safari trên iPhone không có toàn màn hình cho phần tử trang (chỉ video), nên bắt buộc toàn màn hình sẽ chặn người chơi iPhone. *Cách xử lý đang chờ chủ dự án chốt: (a) coi "Thêm vào Màn hình chính" (mở dạng ứng dụng, không có thanh trình duyệt) là toàn màn hình; (b) iPhone miễn bắt buộc toàn màn hình, chỉ yêu cầu xoay ngang; (c) chặn iPhone.*
+- **iPhone** (Safari trên iPhone không có toàn màn hình cho trang web, chỉ cho video):
+  - Mở Caro từ biểu tượng **Thêm vào Màn hình chính** (chạy dạng ứng dụng, không có thanh trình duyệt) được **coi như toàn màn hình**: không hiện màn chắn. Quy tắc này áp dụng cho mọi thiết bị mở Caro ở dạng ứng dụng như vậy.
+  - Mở bằng Safari thường: màn chắn không có nút *Bật toàn màn hình* mà hướng dẫn — tiêu đề *Thêm Cờ Caro vào Màn hình chính để chơi*; dòng *Safari trên iPhone không bật được toàn màn hình cho trang web. Mở Cờ Caro từ Màn hình chính để chơi toàn màn hình.*; các bước *1. Bấm nút Chia sẻ của Safari*, *2. Chọn "Thêm vào MH chính"*, *3. Mở Cờ Caro từ biểu tượng trên màn hình chính*; lối phụ *Về trang chủ Plexo*.
+  - Dạng ứng dụng trên iPhone không khóa được hướng: cầm dọc thì hiện thông báo xoay ngang như thường.
+  - Để thêm được vào Màn hình chính ở dạng ứng dụng, `plexo-caro-game-ui` khai báo thông tin ứng dụng web (tên *Cờ Caro*, biểu tượng, trang mở đầu `/games/caro`, chế độ hiển thị dạng ứng dụng, hướng ngang). Phạm vi ứng dụng phải gồm cả trang đăng nhập của `plexo-main-ui` (cùng origin) để đăng nhập ngay trong ứng dụng. Trên iPhone, ứng dụng ở Màn hình chính giữ phiên đăng nhập riêng với Safari, nên lần đầu mở từ biểu tượng phải đăng nhập lại. Chi tiết `implementer` kiểm và chốt ở checkpoint.
 
 ### Thanh trên
 
@@ -139,14 +144,14 @@ Theo D-058, đổi công nghệ chốt ở spec. Chủ dự án giao `orchestrat
 - Hiệu ứng hình (ngắn, không chặn thao tác, không làm chậm gửi nước đi): nút nhấn lún khi bấm, bảng / hộp thoại hiện mượt, quân đặt xuống, tô nước cuối, tô chuỗi thắng, đếm ngược 3–2–1, đồng hồ lượt sắp hết giờ.
 - Không có âm thanh ở spec này (để Backlog).
 
-### Thao tác và trợ năng
+### Thao tác
 
-- Chuột và chạm cho mọi thao tác; nút và icon có nhãn cho trình đọc màn hình như hiện tại.
-- Bàn cờ canvas không còn từng ô là nút DOM có nhãn như hiện tại: *cách hỗ trợ bàn phím / trình đọc màn hình trên bàn cờ: câu hỏi Q7*.
+- Máy tính bấm chuột, điện thoại / máy tính bảng chạm tay — cho mọi thao tác, kể cả đi quân trên bàn cờ, như Caro hiện tại.
+- Không làm điều khiển bằng bàn phím hay hỗ trợ trình đọc màn hình cho bàn cờ canvas.
 
 ### Chỗ đặt các phần hiện có
 
-Spec này thay các câu về **chỗ đặt** trong các spec dưới đây; nghiệp vụ, chữ và trạng thái của chúng giữ nguyên. Khi spec này được duyệt, phần chỗ đặt ở cột trái không còn áp dụng *(cách cập nhật chữ trong các spec đó: câu hỏi Q8)*.
+Spec này thay các câu về **chỗ đặt** trong các spec dưới đây; nghiệp vụ, chữ và trạng thái của chúng giữ nguyên. Khi spec này được duyệt, phần chỗ đặt ở cột trái không còn áp dụng. Chữ trong các spec đó chưa sửa ngay; lúc tổng kết phase, `spec-writer` sửa phần vị trí trên màn hình của SPEC-0004, 0006, 0010, 0011 (và 0002 về chủ đề cho Caro) cho khớp và trỏ về spec này.
 
 | Hiện tại | Spec gốc | Giao diện mới |
 |---|---|---|
@@ -187,7 +192,8 @@ flowchart LR
 ## Ngoài phạm vi
 
 - Đổi nghiệp vụ, chữ, API / event, backend; tính năng mới (chat, xin hòa, người xem, nhiều mức máy…).
-- Bố cục dọc cho điện thoại; ứng dụng cài đặt (PWA), chế độ ngoại tuyến.
+- Bố cục dọc cho điện thoại; chế độ ngoại tuyến, thông báo đẩy và các tính năng ứng dụng web khác ngoài việc thêm vào Màn hình chính.
+- Điều khiển bằng bàn phím, hỗ trợ trình đọc màn hình cho bàn cờ.
 - Âm thanh (hiệu ứng âm thanh, nhạc nền); ảnh / hoạt cảnh nhân vật.
 - Chủ đề sáng / tối cho Caro.
 - Giao diện `plexo-main-ui` (giữ nguyên); package UI dùng chung (D-013).
@@ -199,3 +205,4 @@ flowchart LR
 |---|---|---|---|
 | 2027-01-01 | REQ-0001 | Bản đầu | |
 | 2027-01-01 | REQ-0001 | Sửa theo góp ý duyệt: toàn màn hình bắt buộc, bỏ chủ đề và âm thanh, đăng xuất trong Cài đặt, huy hiệu mùa nhỏ, phân trang và bảng xếp hạng vừa khung | |
+| 2027-01-01 | REQ-0001 | Chốt iPhone (Thêm vào Màn hình chính), không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase | |

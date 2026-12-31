@@ -8,7 +8,7 @@
  *   data-hover="x,y" = ô đang trỏ, data-preview="X|O" = quân mờ ở ô đang trỏ).
  * - Thông báo xoay ngang: tự hiện khi màn hình dọc trên thiết bị cảm ứng (giống UI thật); trạng thái "rotate" của
  *   prototype ép hiện bằng [data-force-rotate].
- * - Màn chắn toàn màn hình: chỉ hiện khi trạng thái ép bằng [data-force-fullscreen="desktop|phone|match"]
+ * - Màn chắn toàn màn hình: chỉ hiện khi trạng thái ép bằng [data-force-fullscreen="desktop|phone|match|iphone"]
  *   (prototype không bắt người xem bật toàn màn hình).
  * Không có logic thật.
  */
@@ -26,7 +26,19 @@
     ".rotate-notice[data-force]{display:flex}" +
     "@keyframes caro-tilt{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}" +
     ".caro-tilt{animation:caro-tilt 2.4s ease-in-out infinite}" +
-    "@keyframes caro-pulse{0%,100%{opacity:1}50%{opacity:.45}}.caro-pulse{animation:caro-pulse 1s ease-in-out infinite}";
+    "@keyframes caro-pulse{0%,100%{opacity:1}50%{opacity:.45}}.caro-pulse{animation:caro-pulse 1s ease-in-out infinite}" +
+    // Màn chắn iPhone: dọc một cột; ngang (khung thấp ~375px) hai cột; vẫn cuộn được nếu thiếu chỗ.
+    ".ios-gate{position:fixed;inset:0;z-index:9100;overflow-y:auto;background:rgba(7,17,13,.96);color:#f5f1e8;" +
+    "padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));" +
+    "display:flex;box-sizing:border-box}" +
+    ".ios-gate-in{margin:auto;width:100%;max-width:22rem;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}" +
+    ".ios-gate-head{display:flex;flex-direction:column;align-items:center;gap:10px}" +
+    ".ios-gate-steps{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}" +
+    ".ios-gate-icon{width:64px;height:64px}.ios-gate-icon svg{width:38px;height:38px}" +
+    "@media (orientation: landscape){" +
+    ".ios-gate-in{max-width:44rem;flex-direction:row;align-items:center;gap:28px;text-align:left}" +
+    ".ios-gate-head{flex:1;align-items:flex-start}.ios-gate-steps{flex:1}" +
+    ".ios-gate-icon{width:48px;height:48px}.ios-gate-icon svg{width:28px;height:28px}}";
   document.head.appendChild(css);
 
   var P = {
@@ -44,6 +56,8 @@
     "log-in": '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
     maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
     minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+    share: '<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
+    "square-plus": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/>',
     smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
     "rotate-cw": '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
     copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
@@ -134,7 +148,8 @@
   }
 
   // Màn chắn toàn màn hình (SPEC-0012 §Toàn màn hình bắt buộc). Prototype chỉ hiện khi trạng thái ép bằng
-  // [data-force-fullscreen="desktop|phone|match"]; UI thật hiện mỗi khi trang không ở chế độ toàn màn hình.
+  // [data-force-fullscreen="desktop|phone|match|iphone"]; UI thật hiện mỗi khi trang không ở chế độ toàn màn hình
+  // (mở từ "Thêm vào Màn hình chính" được coi như toàn màn hình; Safari iPhone thường → hướng dẫn "iphone").
   function fullscreenGate(kind) {
     var old = document.querySelector(".fs-gate");
     if (old) old.remove();
@@ -142,6 +157,33 @@
     var d = document.createElement("div");
     d.className = "fs-gate fixed inset-0 z-[9100] flex items-center justify-center bg-[#07110d]/95 p-8 text-center text-[#f5f1e8]";
     d.setAttribute("role", "alertdialog");
+    if (kind === "iphone") {
+      var step = function (n, ic, text) {
+        return '<li class="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 text-left text-sm ring-1 ring-white/10">' +
+          '<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-xs font-black text-sky-200">' + n + "</span>" +
+          '<span class="flex-1">' + text + '</span><i data-icon="' + ic + '" class="h-5 w-5 text-sky-300"></i></li>';
+      };
+      d.className = "fs-gate ios-gate";
+      d.setAttribute("aria-label", "Thêm Cờ Caro vào Màn hình chính để chơi");
+      d.innerHTML =
+        '<div class="ios-gate-in">' +
+        '<div class="ios-gate-head">' +
+        '<span class="ios-gate-icon inline-flex shrink-0 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300 ring-1 ring-sky-300/30"><i data-icon="square-plus"></i></span>' +
+        '<p class="text-lg font-black leading-tight">Thêm Cờ Caro vào Màn hình chính để chơi</p>' +
+        '<p class="text-sm leading-snug text-white/70">Safari trên iPhone không bật được toàn màn hình cho trang web. Mở Cờ Caro từ Màn hình chính để chơi toàn màn hình.</p>' +
+        "</div>" +
+        '<div class="ios-gate-steps">' +
+        '<ol class="m-0 flex w-full list-none flex-col gap-2 p-0">' +
+        step(1, "share", "Bấm nút Chia sẻ của Safari") +
+        step(2, "square-plus", "Chọn “Thêm vào MH chính”") +
+        step(3, "smartphone", "Mở Cờ Caro từ biểu tượng trên màn hình chính") +
+        "</ol>" +
+        '<a href="../SPEC-0003-extension-apps/home.html" class="text-sm font-bold text-white/60 underline">Về trang chủ Plexo</a>' +
+        "</div></div>";
+      document.body.appendChild(d);
+      d.querySelectorAll("[data-icon]").forEach(icon);
+      return;
+    }
     d.setAttribute("aria-label", "Bật toàn màn hình để chơi");
     var sub = kind === "phone"
       ? "Cờ Caro chơi ở chế độ toàn màn hình, khung ngang. Bấm nút bên dưới rồi cầm ngang điện thoại."
@@ -156,7 +198,6 @@
       '<p class="text-sm text-white/70">' + sub + "</p>" + note +
       '<button type="button" class="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-700 px-6 py-3 text-lg font-black shadow-[0_5px_0_#064e3b]"><i data-icon="maximize" class="h-5 w-5"></i>Bật toàn màn hình</button>' +
       '<a href="../SPEC-0003-extension-apps/home.html" class="text-sm font-bold text-white/60 underline">Về trang chủ Plexo</a>' +
-      '<p class="text-xs text-white/45">iPhone (Safari không có toàn màn hình cho trang web): cách xử lý đang chờ chốt.</p>' +
       "</div>";
     document.body.appendChild(d);
     d.querySelectorAll("[data-icon]").forEach(icon);

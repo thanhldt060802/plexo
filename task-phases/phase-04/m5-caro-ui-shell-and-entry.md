@@ -56,6 +56,49 @@ Tầng 1, stack local (infra `scripts/start-stack.sh local`; admin / wallet / ca
 
 Chưa kiểm ở tầng 1: thiết bị thật (Android Chrome, iPhone Safari / Màn hình chính, khóa hướng ngang thật) — để tầng 2 trên dev; `ScrollArea` mờ mép chưa có màn M5 nào dùng (danh sách ở M7).
 
+## Kết quả review
+
+**Lần 1 — 2027-01-01** · `plexo-caro-game-ui` `develop..phase-04/m5-caro-ui-shell-and-entry` (`a5070f8`, 116 file) · repo `plexo` `6ad180f`, `4eb056d`, `42e0a62`.
+
+Đối chiếu:
+
+- **Cổng vào game** (SPEC-0013 §Cổng vào game, D7, CP-04-2 ý 6a / 7a, D-070): `GameEntry` chỉ dựng `SessionRealtimeProvider` (mở WebSocket) khi `useMeQuery().data` đã có; `retry: false`, không gọi lại khi quay lại tab / có mạng lại; 401 → `QueryCache.onError` → `redirectToLogin` (`pathname + search`, gồm `basePath`); `apiRequest` `timeoutMs` 10 s, `TimeoutError` → `NETWORK_ERROR`, `AbortError` của bên gọi ném lại; màn lỗi đúng chữ hai loại, đúng hai nút; *Thử lại* = `refetch()` thật, lúc chờ hiện *Đang vào game…* + nút vô hiệu. Bước (2): đếm 10 s từ lúc `RealtimeGate` mount (sau `/me`), có trận dở chờ tới `/play/<uuid>`, kết nối được lúc nào vào lúc đó; thanh trên nằm trong cổng nên không hiện trước khi xong. Bỏ `session/server.ts`, `serverEnv`, `CARO_GAME_API_INTERNAL_URL` sạch (code, `.env.example`, `ui/docker-compose.yaml`; không còn ở `scripts/`, `infrastructure/`, `deployment.md`). `router.refresh()` đọc lại `/me` → `invalidateQueries(meKeys.me)` ở `RoomProvider`, `useSeasonBoundary`.
+- **Khung / toàn màn hình** (SPEC-0012 §Khung ngang, §Toàn màn hình bắt buộc, D8, D-069): `StageTemplate` 960 × 540 `scale(k)` trong `env(safe-area-inset-*)`; `FullscreenGate` đặt ngoài cổng nên phủ cả màn khởi động / lỗi; Fullscreen API trên `documentElement` + `orientation.lock("landscape")` (bị từ chối thì bỏ qua); dạng ứng dụng (`display-mode` standalone / fullscreen, `navigator.standalone`) không chắn; không có Fullscreen API → màn hướng dẫn, không đọc UA (5a); thông báo xoay chỉ khi đã toàn màn hình + con trỏ thô + dọc; dòng nhắc trận qua `InMatchProvider`. Chữ khớp spec (vi / en).
+- **Chữ ≥ 17 px logic:** `tailwind.config.ts` thay hẳn thang `fontSize` (nhỏ nhất `xs` 17); không còn `text-[<n>px]` / `fontSize` tự đặt trong `src/`. Đo lại ở 640 × 360: chữ nhỏ nhất 17 px logic = 11,33 px thật ở màn chắn, sảnh, hộp *Chơi với bạn bè*.
+- **`next-themes`:** không còn trong `package.json`, `pnpm-lock.yaml`, `src/` (`ThemeProvider`, `darkMode`, `dark:` đều không còn). `architecture.md` §14 ghi ngoại lệ.
+- **i18n:** `vi.json` / `en.json` cùng tập khóa (không thiếu / thừa giữa hai bên); mọi khóa tĩnh dùng trong code đều có; khóa đã bỏ (`theme.*`, `session.menu`, `nav.main/play/plexo_games`) không còn ai dùng. Khóa mới lấy đúng chữ spec / prototype (`entry.*`, `fullscreen.*`, `lobby.or_enter_code`, `wallet.unit`, `ranking.badge_*_hint`); `common.screen_pending` theo 8a'. Khóa chưa dùng còn lại là của màn M6 / M7 — đúng 8a.
+- **Xóa code cũ:** `typecheck` / `lint` / `build` đạt nên không còn import chết; file không ai import chỉ còn hook nghiệp vụ giữ cho M6 / M7 (`useMatch`, `useReplay`, `useMatchLabels`, `useCountdown`) và file cấu hình next-intl — đúng D-068.
+- **ESLint chặn `phaser`:** `PHASER_PATTERN` có trong luật Atomic Design của `components/**` và khối riêng cho `src/**` trừ `components/**`, `features/board/**`; Phaser chưa cài (M6) — đúng.
+- **Quyền:** mỗi commit chỉ đổi file của `implementer` [WF-10a], [GP-4b]: code `src/`, checkpoint, `doc:architecture`, `doc:repositories`, `ui/` (`[owners]`), mục của implementer trong file mốc, dòng D-068 – D-070 (nguồn CP-04-2) trong `doc:decisions`; `task-phases/README.md` do `charter index` sinh. Không chạm `.charter/` [AS-5a].
+- **Tài liệu** [DC-1a]: `architecture.md` §14 (*Caro: giao diện kiểu game*), `repositories/plexo-caro-game-ui.md` (cấu trúc, route, cổng vào game, biến môi trường) khớp code. *Cập nhật* khớp dòng cuối *Lịch sử* ở file mốc và CP-04-2 [DC-4b]. Không có secret [AS-2a] (`.env` local bị `.gitignore`).
+- ***Ảnh hưởng server*** (D-059): đúng — image mới không đọc biến, compose cũ còn dòng vẫn vô hại, không có bước bắt buộc trước merge; dòng compose gỡ ở lần `git pull` + `docker compose up -d` tầng `ui` kế tiếp.
+- **Kiểm thử local** [WF-3b]: đủ ca D7, D8 (trừ thiết bị thật — để tầng 2), D12 phần M5. Thiếu ca D10 cho sảnh ở tiếng Anh và các trạng thái huy hiệu mùa ngoài *mùa đang diễn ra* — chính là chỗ lỗi 1, 2 dưới đây.
+
+Kiểm lại (máy local, 2027-01-01):
+
+| Lệnh / ca | Kết quả |
+|---|---|
+| `pnpm install --frozen-lockfile && pnpm format:check && pnpm typecheck && pnpm lint && pnpm build` trong `src/plexo-caro-game-ui` | ✅ |
+| `pnpm dev` + Playwright, giả lập API / WebSocket: `/me` 500 → màn lỗi, 1 lần gọi `/me`, 0 WebSocket sau 3,5 s; đúng 2 nút; bật toàn màn hình → *Thử lại* → `/me` gọi lần 2, mở WebSocket, vào đúng `/history/abc` | ✅ |
+| `/me` 401 → `localhost:3000/login?returnTo=%2Fgames%2Fcaro%2Fhistory%2Fabc%3Fx%3D1` | ✅ |
+| `/me` treo → chữ lỗi mạng sau 12,5 s tính từ lúc mở trang (gồm thời gian tải trang `pnpm dev`), 0 WebSocket | ✅ |
+| WebSocket đóng ngay → *Đang kết nối…* rồi lỗi sau ≈ 10,9 s, không có thanh trên; *Thử lại* → mở kết nối mới, vào sảnh sau ≈ 120 ms | ✅ |
+| Sảnh 1280 × 720, `vi` / `en` × huy hiệu mùa (đang diễn ra / mùa sắp bắt đầu / chưa có lịch) | ❌ lỗi 1, 2 |
+| `charter index`, `charter check` | ✅ sạch |
+
+Phải sửa:
+
+1. **Trung bình** — `src/features/ranking/components/SeasonBadge.tsx:80` đè thẻ *Đấu* (`src/features/lobby/components/LobbyView.tsx:107`, `:117`): huy hiệu `absolute bottom-3`, cao theo nội dung; thẻ *Đấu* chiếm y 188 – 420 (logic), x 155 – 475. Ở trạng thái **không có mùa đang diễn ra** (*Chưa có thông tin mùa giải mới*, *Mùa … bắt đầu sau N ngày*, nghỉ giữa mùa) dòng chính xuống 2 dòng và dòng phụ 2 dòng → đỉnh huy hiệu ở y ≈ 392 (`vi`), 371 (`en`) — đè 28 – 49 px lên phần dưới thẻ *Đấu*, che chữ mô tả *… chỉ tính cược (chưa có mùa giải đang diễn ra)* và một phần vùng bấm. Lệch SPEC-0012 §Sảnh (*huy hiệu mùa — nhỏ, ở góc dưới trái*) và prototype `home.html` (trạng thái `break` / chưa có lịch), D10. Chỉ trạng thái *mùa đang diễn ra* (ảnh `10-lobby.png` của implementer) là không đè. Đề xuất: giới hạn chiều cao huy hiệu (dòng chính `truncate` / `line-clamp-1`, dòng phụ `line-clamp-1` hoặc rộng hơn), hoặc nâng / thu thẻ chế độ, và kiểm cả ba trạng thái ở hai ngôn ngữ.
+2. **Trung bình** — `src/features/lobby/components/LobbyView.tsx:42-43` (`sideCard` `h-[110px]` cố định) với `en`: *Play vs computer* / *Play with friends* xuống 2 dòng + mô tả 3 dòng → chữ tràn ra ngoài thẻ (dòng *first.*, *code.* nằm dưới mép thẻ, tiêu đề sát / vượt mép trên). Lệch D10 (mọi màn khớp spec, đổi ngôn ngữ trong Cài đặt là tính năng M5). Đề xuất: thu cỡ / độ dài chữ trong khuôn (ví dụ tiêu đề `text-lg` khi dài, `line-clamp`), hoặc nới rộng thẻ bên phải; kiểm ở cả `vi` và `en`.
+
+Nhận xét không chặn:
+
+3. **Thấp** — `src/lib/realtime/socket.ts:63`: `reconnectNow()` không làm gì khi socket đang `OPEN`. Trường hợp kết nối đã mở nhưng chưa nhận `session.ready` (thử bằng WebSocket giả không gửi gì), *Thử lại* chỉ đếm lại 10 s, không kết nối lại — khác câu *Thử lại (kết nối lại ngay)* của SPEC-0013. Bình thường server gửi `session.ready` ngay khi mở nên hiếm gặp. Đề xuất: khi gọi từ cổng vào game thì đóng và mở lại cả khi đang `OPEN` (ví dụ tham số `force`).
+4. **Thấp** — `src/features/stage/components/FullscreenGate.tsx:24` ẩn màn chắn tới khi `useMounted` (effect) chạy, còn `StageTemplate` hiện ngay sau layout effect đo `k` → có thể lộ màn khởi động một khung hình trước khi màn chắn phủ. Đề xuất: dùng `useSyncExternalStore` (như `useFullscreen`) thay `useMounted`, hoặc ẩn khung tới khi biết trạng thái toàn màn hình.
+5. **Thấp** — chú thích / mã thừa sau khi bỏ `getMe` phía server: `src/middleware.ts:7` còn ghi "*(game)/layout.tsx kiểm tra (gọi /me)*" (nay là `GameEntry` phía trình duyệt); `src/lib/api-client.ts:24-25` tùy chọn `token` ("*dùng khi gọi từ server*") không còn ai dùng. Sửa cùng lần sửa 1, 2.
+
+**Kết luận: chưa sạch** — sửa 1, 2 (và nên sửa 3 – 5 cùng lúc), bổ sung vào *Kiểm thử local* ca sảnh ở `en` và đủ trạng thái huy hiệu mùa, rồi review lại.
+
 ## Lịch sử
 
 | Ngày | Nguồn | Thay đổi |

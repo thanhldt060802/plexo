@@ -101,6 +101,15 @@ Nhận xét không chặn:
 
 **Kết luận: sạch** — có thể mở PR (`plexo-common-go` vào `main`, repo `plexo`). Tag `v0.2.0` là việc sau merge, chưa tạo — đúng [`release.md` §6](../../docs/release.md#6-phát-hành-plexo-common-go).
 
+**Lần 2 — 2027-01-01** · chỉ phần sửa nhận xét 1 của lần 1: `plexo-common-go` `5d912bc`, repo `plexo` `072b60e`.
+
+- `clients/admin/client.go:111`: nhánh 401 → `auth.ErrUnauthenticated` nay chỉ khi `!withProblem` (`Verify`); `LookupUsers` nhận 401 có `code` → `*apperror.Problem` (giữ `Status`), không `code` → `ErrUnavailable`. Khớp CP-04-1 *Thiết kế chi tiết* và `clients/wallet`; chú thích `do` cập nhật đúng hành vi. `Verify` không đổi (ca token sai vẫn → `ErrUnauthenticated`).
+- `clients/admin/client_test.go`: thêm hai ca (`internal_base_url` trỏ nhầm API công khai → 401 `AUTH_UNAUTHENTICATED` là `*apperror.Problem`, không phải `ErrUnauthenticated`; 401 không body → `ErrUnavailable`). Bản sao tạm trả nhánh 401 về như cũ → `TestClient` lỗi — test bắt đúng.
+- `docs/repositories/plexo-common-go.md` đã ghi "4xx có `code` của API nội bộ → `*apperror.Problem`", không cần sửa. File mốc (`072b60e`) chỉ đổi bảng đầu, *Triển khai*, *Kiểm thử local*, *Lịch sử* — mục của `implementer` [WF-10a]; dòng *Cập nhật* khớp dòng cuối *Lịch sử* [DC-4b].
+- Kiểm lại: `GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...` trong `src/plexo-common-go` ✅ mọi package `ok`, lint `0 issues`; `charter index`, `charter check` ✅ sạch.
+
+**Kết luận: sạch** — nhận xét 1 của lần 1 đã xử lý; có thể mở PR.
+
 ## Lịch sử
 
 <!-- Mỗi lần đổi trạng thái một dòng; dòng Cập nhật ở bảng đầu ghi giống dòng cuối. -->

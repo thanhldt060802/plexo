@@ -26,6 +26,7 @@ Dùng cho cả ba nơi:
 | Đăng nhập / Đăng ký / Đăng xuất | Sign in / Sign up / Sign out | — | Không dùng *Log in*, *Register*, *Log out* trên UI | [0001](specs/SPEC-0001-account-and-session.md) |
 | Ngôn ngữ, Chủ đề (Sáng / Tối / Theo hệ thống) | Language, Theme (Light / Dark / System) | — | | [0002](specs/SPEC-0002-user-preferences.md) |
 | Quản trị viên | Admin | `X-Admin-Key` | Gọi API quản trị bằng admin key (mỗi service một khóa) | [`architecture.md` §12](architecture.md#12-xác-thực) |
+| Góc nhìn quản trị | Admin view | `ratings` | Quản trị đọc tài nguyên "của người chơi" (chi tiết trận, bảng xếp hạng): trường "của mình" để `null`, dữ liệu trình bày theo từng bên | [0006](specs/SPEC-0006-caro-history-and-stats.md#quản-trị-xem-chi-tiết-trận), [0010](specs/SPEC-0010-caro-ranking.md#quản-trị-xem-bảng-xếp-hạng-và-điểm-trong-trận) |
 | API nội bộ, khóa nội bộ | Internal API, internal key | `/<service>/internal/…` | Service gọi service, không ra Internet | [`architecture.md` §12](architecture.md#12-xác-thực) |
 
 ## Ví Plexo Coin

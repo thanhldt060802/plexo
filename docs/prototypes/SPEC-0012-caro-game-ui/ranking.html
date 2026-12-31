@@ -4,7 +4,8 @@
   Trạng thái: Bản nháp — chờ duyệt cùng SPEC-0012 (2027-01-01).
   Spec: ../../specs/SPEC-0012-caro-game-ui.md (bảng phủ trên sảnh); nghiệp vụ, chữ và trạng thái giữ nguyên SPEC-0010.
   Bản cũ để đối chiếu đủ trạng thái: ../SPEC-0010-caro-ranking/leaderboard.html
-  Góp ý duyệt 2027-01-01: bảng không được tràn khung — danh sách top cuộn bên trong bảng, dòng của mình ghim dưới.
+  Góp ý duyệt 2027-01-01: bảng không được tràn khung — danh sách top cuộn bên trong bảng, dòng của mình ghim dưới;
+  ẩn thanh cuộn, mờ dần mép khi còn nội dung (caro-stage.js); thêm trạng thái in-room (lối tắt trạng thái phòng).
 -->
 <html lang="vi">
 <head>
@@ -34,6 +35,24 @@
       <a href="history.html" aria-label="Lịch sử" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="history" class="h-5 w-5"></i></a>
       <a href="ranking.html" aria-current="page" aria-label="Xếp hạng" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/40 ring-2 ring-amber-300"><i data-icon="trophy" class="h-5 w-5 text-amber-100"></i></a>
       <a href="settings.html" aria-label="Cài đặt" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="settings" class="h-5 w-5"></i></a>
+    </div>
+  </header>
+</template>
+
+<template data-part="topbar-in-room">
+  <header class="absolute inset-x-0 top-0 z-20 flex h-16 items-center justify-between px-5">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 rounded-2xl bg-black/30 py-1.5 pl-1.5 pr-4 ring-1 ring-white/10">
+        <span aria-hidden="true" class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-b from-emerald-300 to-emerald-600 text-base font-black text-emerald-950">AN</span>
+        <span class="leading-tight"><span class="block text-[17px] font-extrabold">An Nguyễn</span><span class="block text-xs text-white/60">@an_nguyen</span></span>
+      </div>
+      <a href="room.html#custom-waiting" class="inline-flex h-11 items-center gap-2 rounded-2xl bg-sky-500/25 px-3 text-sm font-black ring-2 ring-sky-300/60"><i data-icon="hourglass" class="h-4 w-4"></i>Chờ đối thủ · <span class="tracking-widest">K7Q2PX</span><span class="rounded-lg bg-black/25 px-2 py-0.5 text-xs">Về phòng chờ</span></a>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span role="status" class="mr-1 inline-flex h-11 items-center gap-2 rounded-2xl bg-black/30 px-4 text-lg font-black tabular-nums text-amber-200 ring-1 ring-amber-300/30"><i data-icon="coins" class="h-5 w-5 text-amber-300"></i>1.250<span class="text-xs font-bold text-amber-200/70">PXC</span></span>
+      <a href="history.html" aria-label="Lịch sử" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="history" class="h-5 w-5"></i></a>
+      <a href="ranking.html" aria-current="page" aria-label="Xếp hạng" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/40 ring-2 ring-amber-300"><i data-icon="trophy" class="h-5 w-5 text-amber-100"></i></a>
+      <a href="settings.html#in-room" aria-label="Cài đặt" class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><i data-icon="settings" class="h-5 w-5"></i></a>
     </div>
   </header>
 </template>
@@ -78,6 +97,15 @@
 <template data-state="current" data-label="Mùa hiện tại (dòng của mình ghim dưới)">
 <div data-stage>
   <div data-include="bg"></div><div data-include="topbar"></div>
+  <section role="dialog" aria-label="Bảng xếp hạng" class="absolute inset-x-5 bottom-3 top-[72px] z-10 flex flex-col rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
+    <div data-include="head"></div><div class="flex min-h-0 flex-1 gap-4"><div data-include="me-card"></div><div data-include="table"></div></div>
+  </section>
+</div>
+</template>
+
+<template data-state="in-room" data-label="Đang ở phòng chờ (phòng của bạn, chờ đối thủ) · lối tắt trạng thái phòng trên thanh trên">
+<div data-stage>
+  <div data-include="bg"></div><div data-include="topbar-in-room"></div>
   <section role="dialog" aria-label="Bảng xếp hạng" class="absolute inset-x-5 bottom-3 top-[72px] z-10 flex flex-col rounded-3xl bg-[#11231b]/95 p-5 ring-1 ring-white/15 shadow-2xl">
     <div data-include="head"></div><div class="flex min-h-0 flex-1 gap-4"><div data-include="me-card"></div><div data-include="table"></div></div>
   </section>

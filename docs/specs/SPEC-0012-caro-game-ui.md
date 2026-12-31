@@ -6,7 +6,7 @@
 | **Trạng thái** | Chờ duyệt |
 | **Tạo** | 2027-01-01 · REQ-0001 |
 | **Duyệt** | — |
-| **Cập nhật** | 2027-01-01 · REQ-0001 — Chốt iPhone (Thêm vào Màn hình chính), không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase |
+| **Cập nhật** | 2027-01-01 · REQ-0001 — Sửa theo góp ý duyệt: ẩn thanh cuộn kèm mờ mép, lối tắt trạng thái phòng phủ cả Cài đặt |
 | **Triển khai ở** | — |
 | **Repo** | `plexo-caro-game-ui` |
 | **Liên quan** | Prototype: [Sảnh](../prototypes/SPEC-0012-caro-game-ui/home.html) · [Phòng chờ](../prototypes/SPEC-0012-caro-game-ui/room.html) · [Màn chơi](../prototypes/SPEC-0012-caro-game-ui/play.html) · [Lịch sử, xem lại](../prototypes/SPEC-0012-caro-game-ui/history.html) · [Xếp hạng](../prototypes/SPEC-0012-caro-game-ui/ranking.html) · [Cài đặt](../prototypes/SPEC-0012-caro-game-ui/settings.html) · Nghiệp vụ giữ nguyên: [0004](SPEC-0004-caro-matchmaking.md), [0005](SPEC-0005-caro-gameplay.md), [0006](SPEC-0006-caro-history-and-stats.md), [0009](SPEC-0009-caro-betting.md), [0010](SPEC-0010-caro-ranking.md), [0011](SPEC-0011-caro-tickets.md), [0002](SPEC-0002-user-preferences.md) · Vào game: [SPEC-0013](SPEC-0013-caro-game-entry.md) · Kỹ thuật: [`plexo-caro-game-ui`](../repositories/plexo-caro-game-ui.md) |
@@ -58,6 +58,7 @@ Theo D-058, đổi công nghệ chốt ở spec. Chủ dự án giao `orchestrat
 ### Khung ngang
 
 - Mọi màn vẽ trong **một khung ngang 16:9** có hệ tọa độ logic cố định (prototype dùng 960 × 540). Khung co giãn đều cho vừa vùng hiển thị, giữ tỉ lệ; phần thừa là viền nền. Không có bố cục dọc, không cuộn cả trang; nội dung dài (danh sách trận, bảng xếp hạng, nước đi) cuộn bên trong bảng của nó.
+- **Danh sách cuộn** (mọi chỗ cuộn trong khung: danh sách lịch sử, bảng xếp hạng, danh sách nước đi, hộp thoại dài…): **không hiện thanh cuộn**; vẫn cuộn bằng con lăn chuột, bàn di chuột hay kéo chạm. Còn nội dung phía trên / dưới chưa thấy thì mép đó **mờ dần** (khoảng 28 px logic) để người dùng biết còn cuộn được; cuộn tới đầu / cuối thì mép đó hết mờ.
 - Khung nằm trong vùng an toàn của màn hình (tai thỏ, thanh cử chỉ).
 - Chữ nhỏ nhất vẫn đọc được khi khung co về điện thoại ngang (cạnh ngắn khoảng 360 px): tối thiểu 11 px thật. Cỡ chữ logic cụ thể chốt ở checkpoint.
 - **Máy tính:** luôn là khung ngang, luôn toàn màn hình ([Toàn màn hình bắt buộc](#toàn-màn-hình-bắt-buộc)).
@@ -85,7 +86,7 @@ Theo D-058, đổi công nghệ chốt ở spec. Chủ dự án giao `orchestrat
 
 - **Trái:** avatar (chữ cái đầu tên, như hiện tại) + tên hiển thị + `@username`. Chỉ để xem (không còn menu tài khoản; *Đăng xuất* chuyển vào [Cài đặt](#cài-đặt)).
 - **Phải:** số dư PXC (chỉ xem — D-021; không đọc được ví thì ẩn như hiện tại; cập nhật khi trận bắt đầu / chia tiền — [0009](SPEC-0009-caro-betting.md#hiển-thị-trong-caro)), rồi ba icon **Lịch sử**, **Xếp hạng**, **Cài đặt** (có nhãn khi trỏ / đọc màn hình; icon của bảng đang mở được tô sáng).
-- **Lối tắt trạng thái phòng** ([0004](SPEC-0004-caro-matchmaking.md#trong-lúc-chờ-chưa-vào-trận)): đang ở phòng chờ mà mở lịch sử / xem lại / xếp hạng → chip cạnh tên trên thanh trên với đúng nhãn hiện tại (*Phòng chờ · chưa tìm*, *Đang tìm trận · m:ss*, *Chờ đối thủ* + mã, *Phòng chờ · 2/2*) và *Về phòng chờ*. Ở sảnh, lối tắt là thẻ phòng chờ thay nút *Đấu* ([Sảnh](#sảnh-màn-chính)).
+- **Lối tắt trạng thái phòng** ([0004](SPEC-0004-caro-matchmaking.md#trong-lúc-chờ-chưa-vào-trận)): đang ở phòng chờ mà mở bất kỳ bảng phủ hay hộp nào trên thanh trên — lịch sử, xem lại, xếp hạng, **cài đặt** — → chip cạnh tên trên thanh trên với đúng nhãn hiện tại (*Phòng chờ · chưa tìm*, *Đang tìm trận · m:ss*, *Chờ đối thủ* + mã, *Phòng chờ · 2/2*) và *Về phòng chờ*. Ở sảnh, lối tắt là thẻ phòng chờ thay nút *Đấu* ([Sảnh](#sảnh-màn-chính)); mở Cài đặt từ sảnh thì thẻ đó bị nền mờ che, nên chip cũng hiện trên thanh trên. Mở Cài đặt ngay trong phòng chờ thì không có chip. Bấm chip khi Cài đặt đang mở → đóng Cài đặt, về phòng chờ.
 - **Màn chơi:** thanh trên gọn — trái là chip thông tin trận (chế độ, mức cược, thời gian mỗi lượt; tên đã ở thẻ người chơi), phải là số dư và ba icon; Lịch sử / Xếp hạng bị vô hiệu, trỏ / chạm hiện *Đang trong trận, không thể thao tác!*; Cài đặt vẫn dùng được.
 - **Thanh vé** (chỉ ở sảnh, ngay dưới thanh trên): *Vé điểm* + đủ 4 loại kèm số (*−50% ×2*, *−100% ×1*, *+50% ×0*, *+100% ×3*; loại 0 vé mờ, kể cả khi chưa có vé nào); trỏ / chạm hiện ghi chú *Chọn vé trong phòng Đấu. Vé chỉ bị dùng khi có tác dụng.*; cập nhật sau trận ([0011](SPEC-0011-caro-tickets.md#hiển-thị)).
 
@@ -132,7 +133,7 @@ Theo D-058, đổi công nghệ chốt ở spec. Chủ dự án giao `orchestrat
 
 ### Cài đặt
 
-- Hộp thoại mở từ icon Cài đặt ở **mọi màn**, kể cả trong trận:
+- Hộp thoại giữa khung, mở từ icon Cài đặt ở **mọi màn**, kể cả trong trận. Màn bên dưới làm mờ nhưng **thanh trên vẫn hiện rõ** như với bảng phủ (icon Cài đặt tô sáng; có lối tắt trạng thái phòng khi đang ở phòng chờ — [Thanh trên](#thanh-trên)). Nút đóng (✕) về màn đã mở nó. Nội dung:
   - **Ngôn ngữ** (*Tiếng Việt / English*, cookie dùng chung — [0002](SPEC-0002-user-preferences.md)).
   - **Về trang chủ Plexo** — thay mục *Plexo Games* của rail cũ; trong trận bị vô hiệu, trỏ / chạm hiện *Đang trong trận, không thể thao tác!* (như hiện tại).
   - **Đăng xuất** — chuyển từ menu tài khoản cũ sang; đang xử lý thì nút quay vòng; xong thì sang trang đăng nhập như hiện tại.
@@ -206,3 +207,4 @@ flowchart LR
 | 2027-01-01 | REQ-0001 | Bản đầu | |
 | 2027-01-01 | REQ-0001 | Sửa theo góp ý duyệt: toàn màn hình bắt buộc, bỏ chủ đề và âm thanh, đăng xuất trong Cài đặt, huy hiệu mùa nhỏ, phân trang và bảng xếp hạng vừa khung | |
 | 2027-01-01 | REQ-0001 | Chốt iPhone (Thêm vào Màn hình chính), không tự bật toàn màn hình, chỉ chuột / chạm, sửa chỗ đặt ở spec cũ lúc tổng kết phase | |
+| 2027-01-01 | REQ-0001 | Sửa theo góp ý duyệt: ẩn thanh cuộn kèm mờ mép, lối tắt trạng thái phòng phủ cả Cài đặt | |

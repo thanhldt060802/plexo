@@ -8,6 +8,7 @@
  *   data-hover="x,y" = ô đang trỏ, data-preview="X|O" = quân mờ ở ô đang trỏ).
  * - Thông báo xoay ngang: tự hiện khi màn hình dọc trên thiết bị cảm ứng (giống UI thật); trạng thái "rotate" của
  *   prototype ép hiện bằng [data-force-rotate].
+ * - Danh sách cuộn trong khung (.overflow-y-auto / .overflow-auto): ẩn thanh cuộn, mờ dần mép trên / dưới khi còn nội dung.
  * - Màn chắn toàn màn hình: chỉ hiện khi trạng thái ép bằng [data-force-fullscreen="desktop|phone|match|iphone"]
  *   (prototype không bắt người xem bật toàn màn hình).
  * Không có logic thật.
@@ -27,6 +28,11 @@
     "@keyframes caro-tilt{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}" +
     ".caro-tilt{animation:caro-tilt 2.4s ease-in-out infinite}" +
     "@keyframes caro-pulse{0%,100%{opacity:1}50%{opacity:.45}}.caro-pulse{animation:caro-pulse 1s ease-in-out infinite}" +
+    // Danh sách cuộn (SPEC-0012 §Khung ngang): ẩn thanh cuộn, mờ dần ở mép còn nội dung.
+    "[data-stage] *{scrollbar-width:none}[data-stage] *::-webkit-scrollbar{display:none}" +
+    ".caro-scroll[data-fade=bottom]{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}" +
+    ".caro-scroll[data-fade=top]{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28px);mask-image:linear-gradient(to bottom,transparent,#000 28px)}" +
+    ".caro-scroll[data-fade=both]{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 28px,#000 calc(100% - 28px),transparent)}" +
     // Màn chắn iPhone: dọc một cột; ngang (khung thấp ~375px) hai cột; vẫn cuộn được nếu thiếu chỗ.
     ".ios-gate{position:fixed;inset:0;z-index:9100;overflow-y:auto;background:rgba(7,17,13,.96);color:#f5f1e8;" +
     "padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));" +
@@ -203,6 +209,23 @@
     d.querySelectorAll("[data-icon]").forEach(icon);
   }
 
+  // Mờ dần mép trên / dưới của danh sách cuộn khi còn nội dung phía đó.
+  function fade(el) {
+    var top = el.scrollTop > 1;
+    var bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+    var v = top && bottom ? "both" : top ? "top" : bottom ? "bottom" : "";
+    if (v) el.setAttribute("data-fade", v); else el.removeAttribute("data-fade");
+  }
+  function scrollers(root) {
+    root.querySelectorAll("[data-stage] .overflow-y-auto, [data-stage] .overflow-auto, [data-stage] .overflow-y-scroll").forEach(function (el) {
+      el.classList.add("caro-scroll");
+      fade(el);
+    });
+  }
+  document.addEventListener("scroll", function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains("caro-scroll")) fade(e.target);
+  }, true);
+
   function process(root) {
     var guard = 0, inc;
     while ((inc = root.querySelector("[data-include]")) && guard++ < 200) {
@@ -221,12 +244,14 @@
       }
       fit(stage);
     });
+    scrollers(document);
+    setTimeout(function () { scrollers(document); }, 300); // chờ Tailwind CDN dựng xong kiểu
     rotateNotice(!!root.querySelector("[data-force-rotate]"));
     var fs = root.querySelector("[data-force-fullscreen]");
     fullscreenGate(fs ? fs.getAttribute("data-force-fullscreen") : "");
   }
 
-  window.addEventListener("resize", function () { document.querySelectorAll("[data-stage]").forEach(fit); });
+  window.addEventListener("resize", function () { document.querySelectorAll("[data-stage]").forEach(fit); scrollers(document); });
   function start() {
     var root = document.getElementById("proto-root");
     if (!root) { setTimeout(start, 20); return; }

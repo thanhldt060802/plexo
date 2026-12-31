@@ -9,7 +9,7 @@
 
 | Mốc | Nội dung | Trạng thái | File |
 |---|---|---|---|
-| M1 | `plexo-common-go`: `database` coi kết nối đã chết (`57P01`, lỗi mạng) là hỏng để pool bỏ và thử kết nối khác, có test; `clients/admin` thêm hàm tra User qua API nội bộ (+ DTO dùng chung, theo pattern `clients/wallet`); phát hành tag mới theo `doc:release` | Chưa làm | m1-common-go-db-and-user-client.md |
+| M1 | `plexo-common-go`: `database` coi kết nối đã chết (`57P01`, lỗi mạng) là hỏng để pool bỏ và thử kết nối khác, có test; `clients/admin` thêm hàm tra User qua API nội bộ (+ DTO dùng chung, theo pattern `clients/wallet`); phát hành tag mới theo `doc:release` | Đang làm | [m1-common-go-db-and-user-client.md](phase-04/m1-common-go-db-and-user-client.md) |
 | M2 | `plexo-admin-service`: API nội bộ tra User (`X-Internal-Key`, cặp khóa caro → admin), nâng common-go; `plexo-wallet-service`, `plexo-gift-service` nâng common-go; contract admin-service; cấu hình / secret khóa nội bộ mới ở `plexo` (D-059) | Chưa làm | m2-admin-internal-user-api.md |
 | M3 | `plexo-caro-game-service`: sửa `keepAlive` (B6); tra tên User qua API nội bộ, bỏ chuyển token người xem (B9b); test SPEC-0013 §Service; nâng common-go | Chưa làm | m3-caro-service-realtime-and-user-lookup.md |
 | M4 | `plexo-caro-game-service`: `GET /ranking/seasons/{uuid}`, `GET /matches/{uuid}` nhận `X-Admin-Key` + format góc nhìn quản trị; contract caro; thao tác quản trị trong `docs/operations.md`; ca hồi quy liên quan (báo `tester`) | Chưa làm | m4-caro-admin-view.md |

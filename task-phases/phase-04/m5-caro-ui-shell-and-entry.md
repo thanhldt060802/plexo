@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Đang làm |
+| **Trạng thái** | Chờ PR |
 | **Spec / DoD** | [Mốc M5](phase.md#mốc) — SPEC-0012 §Khung ngang, §Toàn màn hình bắt buộc, §Thanh trên, §Sảnh, §Cài đặt, §Hiệu ứng · SPEC-0013 §Cổng vào game · D7, D8, D10 (phần M5), D12 (phần M5), D13 (phần nền) |
 | **Nhánh** | `phase-04/m5-caro-ui-shell-and-entry` (repo `plexo`, `plexo-caro-game-ui`) |
-| **PR** | — |
+| **PR** | [plexo-caro-game-ui#2](https://github.com/thanhldt-plexo/plexo-caro-game-ui/pull/2) (→ `develop`) · [plexo#8](https://github.com/thanhldt060802/plexo/pull/8) (tài liệu, merge sau) |
 | **Checkpoint** | [CP-04-2](cp-04-2-caro-ui-foundation.md) — Đã duyệt 2027-01-01 (D-068, D-069, D-070) |
 | **Vấn đề** | — |
-| **Cập nhật** | 2027-01-01 · PH-04/M5 — Sửa theo review lần 1, tầng 1 đạt |
+| **Cập nhật** | 2027-01-01 · PH-04/M5 — Review sạch, đã mở PR; mốc → Chờ PR |
 
 <!-- File mốc là nhật ký: không chép kế hoạch, link về mốc trong phase.md. Mỗi vai trò chỉ ghi thêm vào mục của mình [WF-10a], [DC-5a].
      Trạng thái [WF-2f]: Chưa làm → Đang làm ⇄ Chờ làm rõ → Chờ PR → Đã merge → Đã kiểm trên dev | Hoãn.
@@ -139,3 +139,4 @@ Kiểm lại (máy local, 2027-01-01):
 | 2027-01-01 | PH-04/M5 | CP-04-2 đã duyệt, bắt đầu code |
 | 2027-01-01 | PH-04/M5 | Code xong, tầng 1 đạt, chờ review |
 | 2027-01-01 | PH-04/M5 | Sửa theo review lần 1, tầng 1 đạt |
+| 2027-01-01 | PH-04/M5 | Review sạch, đã mở PR; mốc → Chờ PR |

@@ -50,7 +50,7 @@ Theo [CP-04-1](cp-04-1-admin-internal-user-lookup.md#thiết-kế-chi-tiết) đ
 | 6 | Merge PR `plexo-admin-service` vào `develop` → CI deploy image mới (tạo lại container, đọc config mới) | Kiểm: `docker exec plexo-dev-plexo-admin-service wget -qO- http://localhost:8080/admin/internal/health`; gọi thử theo [`deployment.md` → *Vận hành*](../../docs/deployment.md#vận-hành) (khóa lấy trên server) |
 | — | PR `plexo-wallet-service`, `plexo-gift-service` | Không phụ thuộc cấu hình mới, merge được bất kỳ lúc nào sau bước 1 |
 
-Nếu image admin mới lỡ chạy với config cũ (chưa có `internal_http` / `internal`): service vẫn lên, server nội bộ nghe cổng ngẫu nhiên và mọi lời gọi bị 403 — không ảnh hưởng API công khai; chạy bước 2–3 rồi `docker compose restart plexo-admin-service` trong `service/`. M3 (caro dùng `LookupUsers`) chỉ merge sau khi M2 lên dev.
+Nếu image admin mới lỡ chạy với config cũ (chưa có `internal_http` / `internal`): service vẫn lên, API công khai không ảnh hưởng. Thiếu `internal_http` → server nội bộ nghe `:0` (cổng ngẫu nhiên, `base_path` rỗng; log `http server listening addr=:0`), bên gọi vào `:8080` bị từ chối kết nối (`clients/admin` trả `ErrUnavailable`), không phải 403; có `internal_http` mà thiếu khối `internal` → mọi lời gọi 403 `AUTH_INVALID_INTERNAL_KEY`. Cả hai trường hợp: chạy bước 2–3 rồi `docker compose restart plexo-admin-service` trong `service/`. M3 (caro dùng `LookupUsers`) chỉ merge sau khi M2 lên dev.
 
 ## Kiểm thử local
 

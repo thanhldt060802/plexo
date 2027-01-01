@@ -36,7 +36,8 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 7 repo source c
                                                                └─────────────────────────────────────────────┘
        Cookie plexo_session (httpOnly, SameSite=Lax, Domain=thanhldt.site) gửi kèm tới cả FE lẫn API (REST + WebSocket)
 
-   plexo-caro-game-service ──(network nội bộ, Bearer token của User)──▶ plexo-admin-service: verify, lấy thông tin User
+   plexo-caro-game-service ──(network nội bộ, Bearer token của User)──▶ plexo-admin-service: verify
+   plexo-caro-game-service ──(:8080 nội bộ, X-Internal-Key)──▶ plexo-admin-service: tra thông tin User (từ PH-04/M3)
    plexo-admin-service     ──▶ Postgres (plexo_admin)     + Redis (prefix admin:)
    plexo-caro-game-service ──▶ Postgres (plexo_caro_game) + Redis (prefix caro:)
    plexo-wallet-service    ──▶ Postgres (plexo_wallet)
@@ -53,7 +54,7 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 7 repo source c
 | plexo-main-ui | `plexo.thanhldt.site/` | `http://localhost:3000` |
 | plexo-caro-game-ui | `plexo.thanhldt.site/games/caro` | `http://localhost:3001/games/caro`, nên mở qua `localhost:3000/games/caro` (plexo-main-ui chuyển tiếp bằng Next.js `rewrites`) để cùng origin như production |
 | plexo-notification-service | `api-plexo.thanhldt.site/notification` | `http://localhost:8001/notification` |
-| plexo-admin-service | `api-plexo.thanhldt.site/admin` | `http://localhost:8002/admin` |
+| plexo-admin-service | `api-plexo.thanhldt.site/admin`; API nội bộ `http://plexo-admin-service:8080/admin/internal` (chỉ trong mạng stack) | `http://localhost:8002/admin`; nội bộ `http://localhost:8102/admin/internal` |
 | plexo-caro-game-service | `api-plexo.thanhldt.site/caro-game`; API nội bộ `http://plexo-caro-game-service:8080/caro-game/internal` (chỉ trong mạng stack) | `http://localhost:8003/caro-game`; nội bộ `http://localhost:8103/caro-game/internal` |
 | plexo-wallet-service | `api-plexo.thanhldt.site/wallet`; API nội bộ `http://plexo-wallet-service:8080/wallet/internal` (chỉ trong mạng stack) | `http://localhost:8004/wallet`; nội bộ `http://localhost:8104/wallet/internal` |
 | plexo-gift-service | `api-plexo.thanhldt.site/gift` | `http://localhost:8005/gift` |
@@ -154,7 +155,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../task-phases/ba
 - **Repo `plexo`**: `infrastructure/` (Postgres, Redis, Traefik, cloudflared — Traefik / cloudflared thuộc profile `server`), `service/` (compose + config BE), `ui/` (compose FE) — mỗi thư mục một compose project (`<STACK_NAME>-infrastructure|service|ui`), chung network `<STACK_NAME>`.
 - **Tên trong compose**: tên repo kebab-case (`plexo-admin-service`, `plexo-caro-game-service`, `plexo-notification-service`, `plexo-wallet-service`, `plexo-gift-service`, `plexo-main-ui`, `plexo-caro-game-ui`) dùng chung cho tên service compose (cũng là hostname nội bộ, ví dụ `http://plexo-admin-service:8000`), container `<STACK_NAME>-<tên>`, thư mục `service/<tên>/` và `COMPOSE_SERVICE` trong CI. Tag image **riêng từng ứng dụng**: biến `<TÊN_SNAKE_HOA>_IMAGE_TAG` trong `service/.env` / `ui/.env` (ví dụ `PLEXO_ADMIN_SERVICE_IMAGE_TAG`) để ghim / rollback từng ứng dụng.
 - **Triển khai**: mỗi môi trường một bản clone repo `plexo` (`/srv/plexo/prod`, `/srv/plexo/dev`), cấu hình sinh bằng `scripts/setup-stack.sh dev|prod` (chỉ sinh file), tài khoản Postgres / Redis tạo bằng `infrastructure/postgres/setup.sh`, `infrastructure/redis/setup.sh` (đều chạy lại được: đã có thì giữ, thiếu thì tạo); mọi tên theo `STACK_NAME=<app>-<env>`.
-- **Local**: chạy trực tiếp từng service (`go run`, `pnpm dev`), Postgres / Redis từ `infrastructure/` của repo `plexo` (`STACK_NAME=plexo-local`). Port: `plexo-main-ui` 3000, `plexo-caro-game-ui` 3001, `plexo-notification-service` 8001, `plexo-admin-service` 8002, `plexo-caro-game-service` 8003, `plexo-wallet-service` 8004 (nội bộ 8104), `plexo-gift-service` 8005. `plexo-main-ui` chuyển tiếp `/games/*` sang app game (`rewrites`, biến `*_DEV_URL`).
+- **Local**: chạy trực tiếp từng service (`go run`, `pnpm dev`), Postgres / Redis từ `infrastructure/` của repo `plexo` (`STACK_NAME=plexo-local`). Port: `plexo-main-ui` 3000, `plexo-caro-game-ui` 3001, `plexo-notification-service` 8001, `plexo-admin-service` 8002 (nội bộ 8102), `plexo-caro-game-service` 8003 (nội bộ 8103), `plexo-wallet-service` 8004 (nội bộ 8104), `plexo-gift-service` 8005. `plexo-main-ui` chuyển tiếp `/games/*` sang app game (`rewrites`, biến `*_DEV_URL`).
 
 ## 10. GitHub và CI/CD
 
@@ -210,7 +211,7 @@ Hướng xử lý và các tồn đọng khác: [`Backlog.md`](../task-phases/ba
   | Service khác (API nội bộ) | `InternalKeyGuard` | `RequireInternalKey` |
 
   Handler nhận guard qua constructor (tạo một lần ở `internal/app`), không tự ghép middleware. Lấy thông tin trong handler: `auth.UserFrom(ctx)` / `auth.TokenFrom(ctx)` (không có khi quản trị gọi), `auth.IsAdmin(ctx)`. Trang docs (`<base_path>/docs`) có security scheme `session` (Bearer), `adminKey`, `internalKey` — nhập token / khóa một lần cho mọi API.
-- **API nội bộ giữa các service** (ví dụ gift → wallet, game → wallet): HTTP server thứ hai trong container ở port **8080**, base path `/<service>/internal`, **không có label Traefik** (chỉ gọi trong mạng Docker). Yêu cầu header **`X-Internal-Key`**: bên nhận cấu hình `internal.api_keys` = `{tên bên gọi: khóa}`, mỗi cặp (gọi → nhận) một khóa do `setup-stack.sh` sinh (placeholder `shared.service.internal.<bên gọi>.<bên nhận>.api_key`); `auth.InternalKeyGuard(cfg)` (sai khóa → 403 `AUTH_INVALID_INTERNAL_KEY`), tên bên gọi lấy bằng `auth.CallerFrom(ctx)` và được ghi log.
+- **API nội bộ giữa các service** (ví dụ gift → wallet, game → wallet, game → admin): HTTP server thứ hai trong container ở port **8080**, base path `/<service>/internal`, **không có label Traefik** (chỉ gọi trong mạng Docker). Yêu cầu header **`X-Internal-Key`**: bên nhận cấu hình `internal.api_keys` = `{tên bên gọi: khóa}`, mỗi cặp (gọi → nhận) một khóa do `setup-stack.sh` sinh (placeholder `shared.service.internal.<bên gọi>.<bên nhận>.api_key`); `auth.InternalKeyGuard(cfg)` (sai khóa → 403 `AUTH_INVALID_INTERNAL_KEY`), tên bên gọi lấy bằng `auth.CallerFrom(ctx)` và được ghi log.
   - **Handler giftcode**: mỗi handler `<service>.<loại>` là một API nội bộ `POST /<service>/internal/v1/gift-parts/<loại>` ở service sở hữu quà (hợp đồng chung: [contract handler](contracts/plexo-gift-service.md#hợp-đồng-handler-mức-luồng)); trao quà kiểu mới → thêm handler + API mới; handler của service Plexo khai báo trong `seed.handlers` của gift (chi tiết: [`plexo-gift-service` → *Tổ chức handler*](repositories/plexo-gift-service.md#tổ-chức-handler-nguyên-tắc)).
 
 ## 13. Backend (Go)

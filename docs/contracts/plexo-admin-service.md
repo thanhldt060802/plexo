@@ -22,6 +22,16 @@ Auth ([`architecture.md` mục 12](../architecture.md#12-xác-thực)): `Session
 | `PATCH /admin/v1/extension-apps/{uuid}` | AdminKey | Cập nhật một phần | SPEC-0003 |
 | `DELETE /admin/v1/extension-apps/{uuid}` | AdminKey | Xóa | SPEC-0003 |
 
+### API nội bộ
+
+HTTP server thứ hai của service: port 8080 trong container (local 8102), base `/admin/internal`, không qua Traefik — chỉ service khác trong mạng stack gọi được ([`architecture.md` mục 12](../architecture.md#12-xác-thực), D-017). Header `X-Internal-Key` khớp khóa của một bên gọi trong `internal.api_keys`; thiếu / sai → `403 AUTH_INVALID_INTERNAL_KEY`. Khóa của `caro`: placeholder `shared.service.internal.caro.admin.api_key`. Client dùng chung: `plexo-common-go/clients/admin.LookupUsers` (D-067).
+
+| Endpoint | Bên gọi | Mô tả | Dùng ở |
+|---|---|---|---|
+| `GET /admin/internal/v1/users?uuids=a,b` | `plexo-caro-game-service` (`caro`) | Tra nhiều User để hiện tên (service game: đối thủ, lịch sử, xếp hạng, phòng chờ) mà không cần phiên của người xem. `uuids`: 1 – 100 UUID (`MaxUserUUIDs`), phân tách bằng dấu phẩy; thiếu / sai định dạng / quá 100 → `422 VALIDATION_FAILED`. `200 {"items": [User]}` — cùng schema với `GET /admin/v1/users` (`UsersResponse` trong `plexo-common-go/services/admin/dto`); UUID không tồn tại bị bỏ qua, không theo thứ tự gửi | SPEC-0004, SPEC-0006, SPEC-0010 |
+
+`User` = `{uuid, username, display_name, created_at, updated_at}` (`plexo-common-go/auth.User`), như API công khai.
+
 ## SPEC-0001
 
 Tách từ [SPEC-0001](../specs/SPEC-0001-account-and-session.md) khi chuyển sang kit (D-060).

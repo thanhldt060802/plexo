@@ -72,7 +72,7 @@ bash scripts/start-stack.sh local
 | `bash scripts/stop-stack.sh local` | Tắt (giữ container) |
 | `bash scripts/down-stack.sh local` | Gỡ container / network — **dữ liệu giữ nguyên** (`infrastructure/*/data`); xóa dữ liệu: [`deployment.md`](deployment.md) *Thiết lập stack* |
 
-Tắt / gỡ hạ tầng khi BE đang chạy: tắt BE trước, hoặc khởi động lại BE sau khi bật lại — kết nối Postgres cũ trong pool trả lỗi 500 ở lần dùng đầu ([Backlog](../task-phases/backlog.md)).
+Tắt / bật lại Postgres khi BE đang chạy: trong lúc Postgres tắt, request cần database lỗi (`/health` 503); bật lại thì BE dùng `plexo-common-go` `v0.2.0` trở lên tự bỏ kết nối cũ đã chết và mở kết nối mới, không cần khởi động lại BE (D-066, [`operations.md`](operations.md#3-sự-cố-thường-gặp) *Postgres khởi động lại*). `plexo-caro-game-service` nâng lên `v0.2.0` ở PH-04/M3 — trước đó kết nối cũ trong pool của caro vẫn trả lỗi 500 ở lần dùng đầu (tắt BE trước, hoặc khởi động lại BE sau khi bật lại).
 
 Tài khoản hạ tầng theo file mẫu trong `infrastructure/`. Thêm repo mới: clone vào `src/` rồi chạy lại; repo BE có database thì thêm user / database vào `infrastructure/postgres/*.sql.example`, rồi chạy lại cả ba lệnh. Chi tiết script: [`deployment.md`](deployment.md) (*Thiết lập stack*).
 
@@ -92,7 +92,7 @@ Mỗi server HTTP của BE có trang doc riêng theo `base_path`: `<base_path>/d
 
 | Service | API công khai | API nội bộ (service gọi nhau, header `X-Internal-Key`) |
 |---|---|---|
-| `plexo-admin-service` | http://localhost:8002/admin/docs | — |
+| `plexo-admin-service` | http://localhost:8002/admin/docs | http://localhost:8102/admin/internal/docs |
 | `plexo-caro-game-service` | http://localhost:8003/caro-game/docs | http://localhost:8103/caro-game/internal/docs |
 | `plexo-wallet-service` | http://localhost:8004/wallet/docs | http://localhost:8104/wallet/internal/docs |
 | `plexo-gift-service` | http://localhost:8005/gift/docs | — |
@@ -117,7 +117,7 @@ Mở `http://localhost:3000`; game Caro mở qua `http://localhost:3000/games/ca
 | `plexo-main-ui` | http://localhost:3000 |
 | `plexo-caro-game-ui` | http://localhost:3001/games/caro (mở qua `localhost:3000/games/caro`) |
 | `plexo-notification-service` | http://localhost:8001/notification |
-| `plexo-admin-service` | http://localhost:8002/admin |
+| `plexo-admin-service` | http://localhost:8002/admin (API nội bộ http://localhost:8102/admin/internal) |
 | `plexo-caro-game-service` | http://localhost:8003/caro-game (API nội bộ http://localhost:8103/caro-game/internal) |
 | `plexo-wallet-service` | http://localhost:8004/wallet (API nội bộ http://localhost:8104/wallet/internal) |
 | `plexo-gift-service` | http://localhost:8005/gift (handler `wallet.coin` gọi API nội bộ của wallet ở 8104, `caro.ticket` gọi caro ở 8103) |

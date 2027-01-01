@@ -1,6 +1,6 @@
 # plexo-admin-service
 
-**BE (Go)** · module `plexo-admin-service` · route `api-plexo.thanhldt.site/admin` (local `http://localhost:8002/admin`) · OpenAPI `/admin/docs`
+**BE (Go)** · module `plexo-admin-service` · route `api-plexo.thanhldt.site/admin` (local `http://localhost:8002/admin`) · OpenAPI `/admin/docs` · API nội bộ port 8080 trong container (local `http://localhost:8102/admin/internal`, OpenAPI `/admin/internal/docs`), không qua Traefik
 
 Quy ước chung (tầng, lỗi, thư viện `plexo-common-go`…): [`architecture.md` → B](../architecture.md#b-quy-ước). Tài liệu này chỉ nêu phần riêng của repo.
 
@@ -10,6 +10,7 @@ Nguồn sự thật duy nhất về **User** của cả hệ sinh thái và **x�
 
 - Đăng ký, đăng nhập (đặt cookie phiên), đăng xuất, verify token → thông tin User đầy đủ.
 - Lấy User theo UUID / nhiều UUID (cho service khác ghép tên người chơi…).
+- API nội bộ tra nhiều User (`X-Internal-Key`): service game lấy tên User mà không cần phiên của người xem (D-067).
 - Danh sách ứng dụng mở rộng (người dùng: đang hoạt động; quản trị: tất cả); quản trị thêm / sửa / xóa (header `X-Admin-Key`).
 - Seed tài khoản dev khi khởi động (`seed.dev_users`, chỉ dùng local / dev).
 
@@ -26,10 +27,11 @@ API, event, mã lỗi: [`contracts/plexo-admin-service.md`](../contracts/plexo-a
 
 ```
 internal/model/        user.go, extension_app.go, session.go
-internal/dto/          auth.go, user.go, extension_app.go
+internal/dto/          auth.go, user.go (body UsersResponse từ plexo-common-go), extension_app.go
 internal/service/      iauth.go + auth.go, iuser.go + user.go, iextension_app.go + extension_app.go, password.go, errors.go
 internal/repository/   iuser.go, iextension_app.go, isession.go · db/ (user, extension_app) · redis/ (session)
 internal/api/v1/       auth.go, user.go, extension_app.go
+internal/api/internalv1/ user.go (API nội bộ, InternalKeyGuard)
 ```
 
 ## Bảng dữ liệu
@@ -53,10 +55,12 @@ Redis (ACL user dùng chung `user_plexo`, prefix `admin:`):
 | Khóa | Ý nghĩa |
 |---|---|
 | `http.base_path`, `http.cors_allowed_origins` | `/admin`; origin FE được gọi kèm credentials |
+| `internal_http.*` | API nội bộ (local 8102, container 8080), `base_path` `/admin/internal`, không có CORS |
 | `database.*`, `redis.*` | Kết nối Postgres (`host`, `port`, `username`, `password`, `name`, `ssl_mode`, `auto_migrate`) và Redis (`addr`, `username`, `password`, `db`) bằng user riêng của service |
 | `auth.cookie_name` / `cookie_domain` / `cookie_secure` | Tên cookie theo môi trường; domain `thanhldt.site` trên server, để trống ở local |
 | `auth.session_idle_ttl` / `session_max_age` | Mặc định `168h` / `720h` |
 | `auth.admin_api_key` | Khóa cho API quản trị |
+| `internal.api_keys` | `{tên bên gọi: khóa}` — `caro` (placeholder `shared.service.internal.caro.admin.api_key`, PH-04) |
 | `seed.dev_users` | Tài khoản tạo sẵn (để trống ở prod) |
 
 ## Quy ước code

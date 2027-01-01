@@ -34,6 +34,7 @@ services:
     networks:
       - stack
 
+  # API nội bộ ở port 8080 (/admin/internal — tra User cho service game): KHÔNG có label Traefik.
   plexo-admin-service:
     image: ${DOCKERHUB_USERNAME}/plexo-admin-service:${PLEXO_ADMIN_SERVICE_IMAGE_TAG}
     container_name: ${STACK_NAME}-plexo-admin-service

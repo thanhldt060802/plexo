@@ -48,6 +48,8 @@
     "services": {
         "admin": {
             "base_url": "http://plexo-admin-service:8000/admin/v1",
+            "internal_base_url": "http://plexo-admin-service:8080/admin/internal/v1",
+            "api_key": "{shared.service.internal.caro.admin.api_key}",
             "timeout": "3s"
         },
         "wallet": {

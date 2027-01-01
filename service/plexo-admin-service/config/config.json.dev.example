@@ -10,6 +10,10 @@
             "https://plexo-dev.thanhldt.site"
         ]
     },
+    "internal_http": {
+        "port": 8080,
+        "base_path": "/admin/internal"
+    },
     "log": {
         "level": "info",
         "format": "json",
@@ -39,6 +43,11 @@
         "session_idle_ttl": "168h",
         "session_max_age": "720h",
         "admin_api_key": "{private.service.plexo-admin-service.auth.admin_api_key}"
+    },
+    "internal": {
+        "api_keys": {
+            "caro": "{shared.service.internal.caro.admin.api_key}"
+        }
     },
     "seed": {
         "dev_users": [

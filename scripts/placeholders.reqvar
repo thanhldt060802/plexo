@@ -31,3 +31,4 @@ private.service.plexo-gift-service.security.handler_key_secret                  
 shared.service.internal.gift.wallet.api_key                                     gen
 shared.service.internal.caro.wallet.api_key                                     gen
 shared.service.internal.gift.caro.api_key                                       gen
+shared.service.internal.caro.admin.api_key                                      gen

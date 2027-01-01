@@ -18,7 +18,9 @@
 
 Theo [CP-04-1](cp-04-1-admin-internal-user-lookup.md#thiết-kế-chi-tiết) đã duyệt (1A · 2a · 3a · 4a · 5a, D-067); không có lựa chọn kỹ thuật mới ngoài checkpoint.
 
-**`plexo-admin-service`** (`425c941`):
+SHA commit code sau khi sửa message theo review lần 1 (`git commit --amend` chỉ đổi message, nội dung không đổi; *Kết quả review* lần 1 ghi SHA cũ): admin `425c941` → `b6d6452`, wallet `16bdc74` → `96c40d3`, gift `f1dc1d1` → `d21834b`.
+
+**`plexo-admin-service`** (`b6d6452`):
 
 - HTTP server nội bộ thứ hai **trong cùng tiến trình**, theo khuôn `plexo-wallet-service` (`internal/app/app.go`): `config.InternalHTTP` (`internal_http`: port 8080 trong container, local 8102, base `/admin/internal`, không CORS), `config.Internal` (`internal.api_keys`), chạy song song server công khai bằng `runner.Run(ctx, a.http, a.internal)`; `/admin/internal/health` kiểm database.
 - `internal/api/internalv1/` (`v1.go`, `user.go`): `GET /admin/internal/v1/users?uuids=…` với `auth.InternalKeyGuard(cfg.Internal)`; dùng lại `dto.ListUsersInput` (1 – 100, `maxItems:"100"`) và `service.GetMany` của API công khai — UUID sai định dạng / thiếu / quá 100 → 422 `VALIDATION_FAILED`, UUID không tồn tại bị bỏ qua.
@@ -27,7 +29,7 @@ Theo [CP-04-1](cp-04-1-admin-internal-user-lookup.md#thiết-kế-chi-tiết) đ
 - `config/config.json.example` (local: `internal_http` 8102, `internal.api_keys.caro`), `Dockerfile` (`EXPOSE 8000 8080`), `README.md`.
 - `go.mod`: `plexo-common-go` `v0.1.4` → `v0.2.0`.
 
-**`plexo-wallet-service`** (`16bdc74`), **`plexo-gift-service`** (`f1dc1d1`): chỉ nâng `plexo-common-go` lên `v0.2.0` (`go get …@v0.2.0 && go mod tidy`, `GOWORK=off`), không đổi code — D1 có hiệu lực cho hai BE này.
+**`plexo-wallet-service`** (`96c40d3`), **`plexo-gift-service`** (`d21834b`): chỉ nâng `plexo-common-go` lên `v0.2.0` (`go get …@v0.2.0 && go mod tidy`, `GOWORK=off`), không đổi code — D1 có hiệu lực cho hai BE này.
 
 **Repo `plexo`** — khóa nội bộ caro → admin và cấu hình mẫu:
 

@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Đang làm |
+| **Trạng thái** | Chờ PR |
 | **Spec / DoD** | [Mốc M2](phase.md#mốc) — Backlog B5, B9a · D1 (admin, wallet, gift trên local), D2, D4 (phía admin-service), D13 (contract admin, deployment) |
 | **Nhánh** | `phase-04/m2-admin-internal-user-api` (repo `plexo`, `plexo-admin-service`, `plexo-wallet-service`, `plexo-gift-service`) |
-| **PR** | — |
+| **PR** | [plexo#9](https://github.com/thanhldt060802/plexo/pull/9), [plexo-admin-service#2](https://github.com/thanhldt-plexo/plexo-admin-service/pull/2), [plexo-wallet-service#1](https://github.com/thanhldt-plexo/plexo-wallet-service/pull/1), [plexo-gift-service#1](https://github.com/thanhldt-plexo/plexo-gift-service/pull/1) — thứ tự merge: plexo#9 → việc trên server (*Ảnh hưởng server*, D-059) → plexo-admin-service#2; wallet#1, gift#1 độc lập |
 | **Checkpoint** | [CP-04-1](cp-04-1-admin-internal-user-lookup.md) — Đã duyệt 2027-01-01 (D-067) |
 | **Vấn đề** | — |
-| **Cập nhật** | 2027-01-01 · PH-04/M2 — Xong ở local, sẵn sàng review |
+| **Cập nhật** | 2027-01-01 · PH-04/M2 — Chờ PR: plexo#9, plexo-admin-service#2, plexo-wallet-service#1, plexo-gift-service#1 |
 
 <!-- File mốc là nhật ký: không chép kế hoạch, link về mốc trong phase.md. Mỗi vai trò chỉ ghi thêm vào mục của mình [WF-10a], [DC-5a].
      Trạng thái [WF-2f]: Chưa làm → Đang làm ⇄ Chờ làm rõ → Chờ PR → Đã merge → Đã kiểm trên dev | Hoãn.
@@ -111,3 +111,4 @@ Nhận xét không chặn:
 |---|---|---|
 | 2027-01-01 | PH-04/M2 | Bắt đầu mốc |
 | 2027-01-01 | PH-04/M2 | Xong ở local, sẵn sàng review |
+| 2027-01-01 | PH-04/M2 | Chờ PR: plexo#9, plexo-admin-service#2, plexo-wallet-service#1, plexo-gift-service#1 |

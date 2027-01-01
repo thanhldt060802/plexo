@@ -43,7 +43,6 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      - CARO_GAME_API_INTERNAL_URL=http://plexo-caro-game-service:8000/caro-game/v1
       - SESSION_COOKIE_NAME=${SESSION_COOKIE_NAME}
     labels:
       - "plexo.stack=${STACK_NAME}"

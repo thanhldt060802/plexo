@@ -8,7 +8,7 @@
 | **PR** | — |
 | **Checkpoint** | [CP-04-2](cp-04-2-caro-ui-foundation.md) — Đã duyệt 2027-01-01 (D-068, D-069, D-070) |
 | **Vấn đề** | — |
-| **Cập nhật** | 2027-01-01 · PH-04/M5 — Code xong, tầng 1 đạt, chờ review |
+| **Cập nhật** | 2027-01-01 · PH-04/M5 — Sửa theo review lần 1, tầng 1 đạt |
 
 <!-- File mốc là nhật ký: không chép kế hoạch, link về mốc trong phase.md. Mỗi vai trò chỉ ghi thêm vào mục của mình [WF-10a], [DC-5a].
      Trạng thái [WF-2f]: Chưa làm → Đang làm ⇄ Chờ làm rõ → Chờ PR → Đã merge → Đã kiểm trên dev | Hoãn.
@@ -27,6 +27,12 @@
   - Quyết định nhỏ: thêm khóa i18n `entry.*`, `fullscreen.*`, `common.screen_pending`, `nav.plexo_home`, `ranking.badge_*_hint`; bỏ `theme`, `session.menu`, `nav.main/play/plexo_games`. Hộp thoại / tooltip nằm trong khung (không portal). Cỡ một số thẻ sảnh chỉnh so với prototype để huy hiệu mùa không đè thẻ *Đấu* ở chữ 17 px.
 - Tài liệu cập nhật: [`architecture.md` §14](../../docs/architecture.md#14-frontend-nextjs) (ngoại lệ `next-themes`, phần *Caro: giao diện kiểu game*), [`repositories/plexo-caro-game-ui.md`](../../docs/repositories/plexo-caro-game-ui.md) (cấu trúc, route, cổng vào game, bỏ `CARO_GAME_API_INTERNAL_URL`), `ui/docker-compose.yaml` (bỏ dòng `CARO_GAME_API_INTERNAL_URL`). `development.md` / `deployment.md` không nhắc biến này — không đổi.
 - **Ảnh hưởng server** (D-059): không bắt buộc thao tác trước merge — image mới không đọc `CARO_GAME_API_INTERNAL_URL`, compose cũ còn dòng này cũng vô hại. Sau merge: CI build / deploy image như thường; dòng compose được gỡ ở lần `git pull` trong thư mục stack dev + `docker compose up -d` của tầng `ui` tiếp theo. Không đổi biến GitHub, không đổi `.env` server.
+- 2027-01-01, sửa theo review lần 1 (`plexo-caro-game-ui` `37c55d5`):
+  - (1) Huy hiệu mùa: mỗi dòng nằm trên một hàng (`truncate`); rộng theo nội dung, tối đa 600 px logic. Huy hiệu cao cố định ≈ 86 px, đỉnh ở y = 442, nên luôn nằm dưới thẻ chế độ (đáy y = 420) ở mọi trạng thái mùa, cả `vi` và `en`.
+  - (2) Thẻ *Chơi với máy* / *Chơi với bạn bè* rộng 360 px (cụm thẻ x 130 – 830), tiêu đề `text-lg` một dòng, mô tả tối đa 2 dòng. Thẻ *Đấu*: icon 64 px, mô tả tối đa 3 dòng.
+  - (3) `GameSocket.reconnectNow(force)`; cổng vào game gọi `reconnectNow(true)`, nên đóng và mở kết nối mới cả khi socket `OPEN` mà chưa có `session.ready`.
+  - (4) `FullscreenGate`: trước khi mount, phủ một lớp nền trơn (cùng màu nền màn chắn) thay vì không hiện gì. Với code cũ, không tái hiện được khung hình lộ màn khởi động: đã đo từng khung hình, cả `pnpm dev` lẫn bản build. Vẫn giữ lớp phủ để không phụ thuộc vào thứ tự chạy effect của React.
+  - (5) Sửa chú thích `middleware.ts`; bỏ tùy chọn `token` không dùng của `apiRequest`.
 
 ## Kiểm thử local
 
@@ -53,6 +59,11 @@ Tầng 1, stack local (infra `scripts/start-stack.sh local`; admin / wallet / ca
 | Giả lập iPhone (không có Fullscreen API) → màn hướng dẫn thêm vào Màn hình chính, không có nút bật; dạng ứng dụng (`display-mode: standalone` / `navigator.standalone`) → không chắn, cầm dọc vẫn có thông báo xoay ngang | Đạt (giả lập bằng init script — Chrome headless không giả lập được `display-mode`) |
 | Phòng đóng: `player2` tạo phòng, `player1` vào bằng mã (chữ thường) → chủ phòng tự về `/room`; chủ phòng *Rời phòng* → `player1` về sảnh + thông báo *Chủ phòng đã rời…*, đóng được | Đạt |
 | *Đăng xuất* → `localhost:3000/login?returnTo=/games/caro` | Đạt |
+| Review lần 1: sảnh 1280 × 720, `vi` và `en` × 6 trạng thái huy hiệu mùa. Đang diễn ra: chưa xếp hạng; hạng #1.234, 12.345 điểm, chuỗi 12. Chưa có lịch. Sắp bắt đầu. Nghỉ giữa mùa: chưa có lịch / có mùa sắp tới. Giả lập `/me`, `/ranking/seasons`, tên mùa dài. Đo hộp trong khung: huy hiệu không giao thẻ nào, không chữ nào ra ngoài thẻ / huy hiệu | Đạt 12/12 (huy hiệu y 442 – 528, rộng 339 – 574; đáy thẻ y 420) |
+| Review lần 1: thẻ phòng chờ ở sảnh `en` | Đạt |
+| Review lần 1: WebSocket mở nhưng không gửi `session.ready` → lỗi mạng sau ≈ 11 s; *Thử lại* → mở kết nối mới ngay, vào sảnh | Đạt |
+| Review lần 1: đo từng khung hình lúc tải trang (3 lần mỗi bản `pnpm dev` và `next start`), đếm khung có khung game hiện mà không có lớp phủ màn chắn | 0 khung |
+| Review lần 1, chạy lại: format / typecheck / lint / build. E2E: sảnh / Cài đặt / *Chơi với bạn bè* / phòng chờ / đổi ngôn ngữ; cổng vào game (`/me` 500 / lỗi mạng / quá giờ / 401 / không cookie; `session.ready` quá giờ; có trận dở + Thử lại → màn chơi); 640 × 360 / xoay / iPhone / dạng ứng dụng; phòng đóng; đăng xuất | Đạt |
 
 Chưa kiểm ở tầng 1: thiết bị thật (Android Chrome, iPhone Safari / Màn hình chính, khóa hướng ngang thật) — để tầng 2 trên dev; `ScrollArea` mờ mép chưa có màn M5 nào dùng (danh sách ở M7).
 
@@ -106,3 +117,4 @@ Nhận xét không chặn:
 | 2027-01-01 | PH-04/M5 | Bắt đầu mốc; CP-04-2 chờ duyệt |
 | 2027-01-01 | PH-04/M5 | CP-04-2 đã duyệt, bắt đầu code |
 | 2027-01-01 | PH-04/M5 | Code xong, tầng 1 đạt, chờ review |
+| 2027-01-01 | PH-04/M5 | Sửa theo review lần 1, tầng 1 đạt |

@@ -73,6 +73,55 @@ Tầng 1, máy local, 2027-01-01, nhánh `phase-04/m3-caro-service-realtime-and-
 
 Chưa chạy: CI trên GitHub (chạy khi mở PR — job mới có Postgres service và `-race`).
 
+## Kết quả review
+
+**Lần 1 — 2027-01-01** · `plexo-caro-game-service` `develop..phase-04/m3-caro-service-realtime-and-user-lookup` (`37a4197`) · repo `plexo` `main..phase-04/m3-caro-service-realtime-and-user-lookup` (`5099de9`).
+
+Đối chiếu:
+
+- **B6 / D3 — `keepAlive`** (`internal/api/v1/realtime.go:304`): chỉ `return` khi ctx hủy, ping lỗi (kèm `c.cancel()`), hoặc `closeUnauthenticated` trả `true` (chỉ khi `errors.Is(err, ErrUnauthenticated)`; goroutine đóng 4401 + `cancel` như cũ). Lỗi tạm → log, ticker chạy tiếp. Không rò goroutine: `keepAlive` dừng theo ctx của kết nối, hai ticker `Stop` bằng `defer`. Nhánh `match.move` chỉ bỏ qua giá trị trả về — hành vi không đổi. `pingEvery` / `reverifyEvery` mặc định bằng hằng cũ trong `NewRealtimeHandler`. Test bắt đúng lỗi cũ (kiểm lại bên dưới).
+- **B9b / D4 phía caro:** `UserDirectory.LookupUsers`, bỏ `token` ở `HistoryService.List` / `Get`, `RankingService.Leaderboard`, handler `match.go`, `ranking.go`; `grep` không còn `TokenFrom`, `GetUsers`, `/admin/v1/users`. Nâng `plexo-common-go` `v0.2.0` (D2). Khớp CP-04-1 / D-067.
+- **`lookupUsers` (4xx → 500)** (`internal/service/history.go:153`): nằm trong phạm vi CP-04-1 — CP chỉ chốt hành vi client thư viện (4xx có `code` → `*apperror.Problem`, như `clients/wallet`); cách caro đổi lỗi đó cho người xem là việc của caro. Đúng tầng (service, như `walletError` ở `internal/service/bet.go:52`), có test, có log, tài liệu (`operations.md`, repo doc) khớp code. Không phải vá tạm theo D-058: lỗi cấu hình của caro không được lộ ra thành 403 của người xem. Lệch nhỏ về đồng nhất, xem nhận xét 3.
+- **D6:** đúng 3 test, tên ghi ở *Triển khai*; test Postgres dùng migration thật, schema tạm, 20 goroutine. Cơ chế `SKIP` khi thiếu DSN theo mẫu `plexo-common-go/repository/db`; CI mới đặt `PLEXO_TEST_DATABASE_DSN` nên test chạy trong CI — nhưng không có gì bảo đảm nó không bị `SKIP` lặng lẽ, xem nhận xét 2.
+- **Ảnh hưởng server** [EN-3a], D-059: đúng thứ tự — M3 không thêm secret / placeholder / compose; cần PR M2 đã merge, lên dev và đã chạy `setup-stack.sh dev` trước khi merge PR caro. Đã đối chiếu nhánh M2 (`cb96e87`): `service/plexo-caro-game-service/config/config.json.dev.example` có `internal_base_url` `http://plexo-admin-service:8080/admin/internal/v1` + `api_key` `{shared.service.internal.caro.admin.api_key}`, `placeholders.reqvar:34` có khóa — khớp `config/config.json.example` của caro. Hậu quả nếu sai thứ tự (503 ở lịch sử / xếp hạng) đã ghi.
+- **Quyền** [WF-10a], [GP-4b]: commit caro chỉ đổi code / CI / README của repo; commit `plexo` chỉ đổi file của `implementer` (`doc:architecture`, `doc:repositories`, `doc:operations`, mục của implementer trong file mốc, dòng D-071 nguồn file mốc), `task-phases/README.md` do `charter index` sinh. Không chạm `.charter/` [AS-5a]. Ghi dòng `D-` từ file mốc của mình đúng quyền `implementer` (như D-066) — vấn đề của D-071 là thủ tục duyệt, không phải quyền ghi (nhận xét 1).
+- **Đánh số D-071:** không va — D-068..070 đã dùng ở nhánh M5 (`4eb056d`, CP-04-2). Khi PR thứ hai trong hai PR M3 / M5 merge, `decisions.md` sẽ xung đột (cùng thêm sau D-067; `git merge-tree` xác nhận) — giữ cả hai khối, xếp D-068..070 trước D-071. Với nhánh M2 chỉ xung đột `task-phases/README.md` (sinh lại bằng `charter index`); `architecture.md` mục 1 tự gộp được.
+- **Kiểm thử local** [WF-3b]: đủ ca D1 (caro, stop / start và restart), D2, D3 (unit + service thật: tắt / bật admin, đăng xuất), D4 / E2E (tên, admin tắt, khóa sai), D6. Chưa có CI — đúng, chạy khi mở PR.
+- **Tài liệu** [DC-1a]: repo doc (WebSocket, Khởi tạo Player, Tên User, cấu hình, quy ước test), `architecture.md` mục 1, `operations.md` cập nhật đúng hành vi; contract caro không đổi là đúng. Dòng *Cập nhật* khớp dòng cuối *Lịch sử* [DC-4b]. Không secret [AS-2a]: tài khoản `plexo_test` trong `release.yaml` chỉ tồn tại trong container của job.
+
+Kiểm lại (máy local, 2027-01-01; Postgres tạm `postgres:18-alpine` chạy riêng ở port 55432, dừng và xóa sau khi xong; `plexo-local-postgres` giữ nguyên trạng thái tắt):
+
+| Lệnh | Kết quả |
+|---|---|
+| `GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...` (có `PLEXO_TEST_DATABASE_DSN`) | ✅ mọi package `ok`, lint `0 issues` |
+| `go test -race -count=3 -v -run 'TestEnsurePlayerConcurrentSameUser\|TestKeepAlive\|TestGetMeFails…\|TestRealtimeRejects…\|TestLookupUsers' ./internal/...` | ✅ cả 3 lần `PASS`, test Postgres chạy thật (không `SKIP`) |
+| Bản sao tạm (worktree): `reverify` trả về code cũ (`closeUnauthenticated` rồi `return` vô điều kiện) → `TestKeepAlive` | ❌ cả hai ca (`timeout waiting for verify after recovery`; `connection not closed after the session expired`) — test bắt đúng lỗi |
+| Bản sao tạm: bỏ `.On("CONFLICT (user_uuid) DO NOTHING")` → `TestEnsurePlayerConcurrentSameUser` | ❌ `ensure player: unique violation` — test bắt đúng |
+| Không đặt DSN: `go test -v -run TestEnsurePlayer ./internal/repository/db/` | `SKIP`, package vẫn `ok` |
+| `go build ./...` qua `src/go.work` | ✅ |
+| `charter index`, `charter check` | ✅ sạch |
+
+**Chưa sạch:**
+
+1. **Trung bình** — D-071 và CI có Postgres là quy ước chung mới, chốt không qua checkpoint. `task-phases/decisions.md:77` viết D-071 thành quy ước cho *mọi service* ("Test cần Postgres thật của service … CI của service chạy chúng … Áp dụng đầu tiên ở `plexo-caro-game-service`"), trong khi:
+   - `architecture.md:273` (§13) quy định test nghiệp vụ dùng fake, "không cần database"; `architecture.md:165` (§10) yêu cầu `release.yaml` "cùng một khuôn ở mọi repo source code" — job `checks` của caro (`.github/workflows/release.yaml:39-52`, `:93`) giờ khác khuôn đó;
+   - [AR-2a] coi đổi "quy ước chung toàn hệ thống" là đổi kiến trúc, phải có checkpoint đã duyệt trước khi code; D-058 (`architecture.md:134`) cũng yêu cầu chốt ở spec / checkpoint rồi ghi quy ước mới vào phần B;
+   - tài liệu tự mâu thuẫn: repo doc (`docs/repositories/plexo-caro-game-service.md:96-98`) ghi là quy ước *riêng repo*, còn D-071 ghi là quy ước chung; phần B không có dòng nào.
+
+   D6 ("CI chạy và đạt, kể cả `-race`") buộc caro phải có cách chạy test cần Postgres thật trong CI, nên hướng kỹ thuật hợp lý và nằm trong phạm vi mốc. Chỉ thiếu việc chọn phương án (service container trong mọi CI, hay testcontainers, hay chỉ caro) và phạm vi áp dụng — đó là chỗ [WF-11a] yêu cầu checkpoint. Không phải vượt quyền ghi `doc:decisions`. Đề xuất `orchestrator` hỏi chủ dự án chọn một trong hai:
+   - **(a)** Thành quy ước chung: implementer mở checkpoint nhỏ (CP-04-3) ghi phương án đã làm và các lựa chọn khác; sau khi chủ dự án duyệt, D-071 đổi nguồn sang CP (dòng chưa merge nên sửa trực tiếp được), thêm quy ước vào §13 (test tích hợp repository, `PLEXO_TEST_DATABASE_DSN`) và §10 (job `checks` có thể có service Postgres, chạy `-race`); repo doc chỉ link tới §13.
+   - **(b)** Chỉ áp dụng cho caro (ngoại lệ do D6): implementer sửa D-071 thành quyết định riêng của `plexo-caro-game-service`, không nêu là quy ước cho service khác; ghi trong §10 / §13 rằng caro có thêm test tích hợp Postgres; chủ dự án xác nhận ngoại lệ (ghi tại chỗ trong file mốc).
+
+   Code không cần đổi ở cả hai phương án.
+
+**Không chặn:**
+
+2. **Thấp** — `internal/repository/db/player_test.go:28`: thiếu DSN thì `t.Skip`, và `go test` không `-v` không in dòng `SKIP`. Nếu service container hoặc biến môi trường trong CI hỏng / bị xóa sau này, CI vẫn xanh mà không chạy ca thứ ba của D6 — bằng chứng "CI chạy và đạt" không đáng tin. Đề xuất: khi `CI=true` (GitHub Actions luôn đặt) mà thiếu DSN thì `t.Fatal` thay vì `Skip`; hoặc ít nhất khi mở PR, `orchestrator` / `tester` xác nhận trong log CI là test đã chạy. Nếu chọn (a) ở nhận xét 1, ghi luôn cách này vào quy ước.
+3. **Thấp** — đồng nhất cách xử lý lỗi client nội bộ (D-058): với ví, caro gom mọi lỗi không phải nghiệp vụ (kể cả 4xx do khóa sai) thành một lỗi của caro, có log theo thao tác (`walletError`, `bet.go:52` → 503 `WALLET_UNAVAILABLE`). Còn `lookupUsers` trả 4xx → 500, mạng → 503 `UPSTREAM_UNAVAILABLE`. Cách của `lookupUsers` có lý hơn cho lỗi cấu hình và đã ghi tài liệu, nên không bắt sửa. Chỉ góp ý: hàm dùng chung cho `history.go` và `ranking.go:101` nhưng đặt trong `history.go`; nên chuyển sang file riêng cạnh `UserDirectory` (ví dụ `internal/service/user_directory.go`), giống `walletError` nằm trong `bet.go` cạnh chỗ gọi ví. Nếu sửa thì làm cùng lần sửa nhận xét 1, không cần review riêng.
+4. **Thông tin, ngoài phạm vi** — `internal/service/history.go:103`: một trang lịch sử (`page_size` tối đa 100) có thể cần tra tới 101 User (mình + 100 đối thủ khác nhau), vượt giới hạn 100 UUID của API nội bộ (D-067) → 422 → giờ thành 500. Lỗi có từ trước (`GetUsers` cũ cũng giới hạn 100), rất khó gặp. Đề xuất `planner` ghi Backlog: không tra chính mình, hoặc chia lô.
+
+**Kết luận lần 1: chưa sạch** — cần chủ dự án chốt nhận xét 1 và implementer sửa tài liệu theo phương án được chọn; review lại phần tài liệu (code đã sạch).
+
 ## Lịch sử
 
 <!-- Mỗi lần đổi trạng thái một dòng; dòng Cập nhật ở bảng đầu ghi giống dòng cuối. -->

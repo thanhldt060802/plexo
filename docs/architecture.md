@@ -36,7 +36,8 @@ Repo `plexo` public ở tài khoản cá nhân `thanhldt060802`; 7 repo source c
                                                                └─────────────────────────────────────────────┘
        Cookie plexo_session (httpOnly, SameSite=Lax, Domain=thanhldt.site) gửi kèm tới cả FE lẫn API (REST + WebSocket)
 
-   plexo-caro-game-service ──(network nội bộ, Bearer token của User)──▶ plexo-admin-service: verify, lấy thông tin User
+   plexo-caro-game-service ──(network nội bộ, Bearer token của User)──▶ plexo-admin-service: verify
+   plexo-caro-game-service ──(:8080 nội bộ, X-Internal-Key)──▶ plexo-admin-service: tra thông tin User (từ PH-04/M3)
    plexo-admin-service     ──▶ Postgres (plexo_admin)     + Redis (prefix admin:)
    plexo-caro-game-service ──▶ Postgres (plexo_caro_game) + Redis (prefix caro:)
    plexo-wallet-service    ──▶ Postgres (plexo_wallet)

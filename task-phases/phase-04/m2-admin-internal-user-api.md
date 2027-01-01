@@ -69,6 +69,38 @@ Tầng 1, máy local, 2027-01-01, nhánh `phase-04/m2-admin-internal-user-api`. 
 
 Chưa chạy (ngoài phạm vi tầng 1 của M2): caro gọi `LookupUsers` vào admin (M3); D1 với caro (M3); kiểm trên dev (tầng 2, `tester`, sau bước 6 ở *Ảnh hưởng server*).
 
+## Kết quả review
+
+**Lần 1 — 2027-01-01** · `plexo-admin-service` `develop..phase-04/m2-admin-internal-user-api` (`425c941`) · `plexo-wallet-service` (`16bdc74`) · `plexo-gift-service` (`f1dc1d1`) · repo `plexo` `main..phase-04/m2-admin-internal-user-api` (`6d85ec2`).
+
+Đối chiếu:
+
+- **Nội dung:** khớp mốc M2 ([`phase.md`](phase.md#mốc); D1 phần admin / wallet / gift, D2, D4 phía admin, D13 contract admin + deployment) và CP-04-1 *Thiết kế chi tiết* (1A · 2a · 3a · 4a · 5a): HTTP server thứ hai trong cùng tiến trình (`internal_http`, 8080 / local 8102, `/admin/internal`, không CORS, không label Traefik), `GET /admin/internal/v1/users` dùng lại `dto.ListUsersInput` + `service.GetMany`, `InternalKeyGuard(cfg.Internal)`, body `admindto.UsersResponse`. Khuôn giống hệt wallet: `internal/app/app.go` (server nội bộ + health `database` + `runner.Run(ctx, a.http, a.internal)`), `internalv1/v1.go` trùng từng dòng với `plexo-wallet-service/internal/api/internalv1/v1.go`, handler cùng dạng `balance.go` (D-058 đồng nhất). Wallet / gift chỉ đổi `go.mod` / `go.sum`. Cấu hình caro mẫu thêm ở M2 đúng bảng *Ảnh hưởng* của CP-04-1 (repo `plexo` — M2). Không làm ngoài phạm vi.
+- **API công khai không đổi:** so trên bản sao tạm của repo (cùng test, code `develop` vs nhánh): JSON `GET /admin/v1/users` giống hệt (rỗng → `{"items":[]}`, một User → cùng 5 trường, không có `password_hash`); schema OpenAPI của `User` và tham số `uuids` (`minItems 1`, `maxItems 100`) giống hệt; chỉ tên schema body đổi `ListUsersOutputBody` → `UsersResponse` — không repo nào trong `src/` tham chiếu tên này. `maxItems:"100"` khớp `admindto.MaxUserUUIDs` (test `TestListUsersInputMaxItemsMatchesShared`); `model.User.Public()` không chứa mật khẩu, test nội bộ kiểm body không có `secret-hash` / `password`.
+- **Khóa:** `shared.service.internal.caro.admin.api_key` đúng quy ước `<gọi>.<nhận>` (`architecture.md` §12), `gen`, mọi môi trường; bên nhận `internal.api_keys.caro`, bên gọi `services.admin.api_key` — khớp mô tả mới ở `deployment.md`. Caro `v0.1.4` không vỡ với hai khóa mới: `commonconfig.Load` của `v0.1.4` dùng `viper.Unmarshal` không bật `ErrorUnused`, `admin.Config` `v0.1.4` chỉ có `base_url`, `timeout`.
+- **Thiếu `internal_http` (điểm orchestrator hỏi):** không phải fallback mới do M2 đưa vào. `httpserver.New` (`plexo-common-go` `v0.2.0`, `httpserver/server.go`) dựng `Addr` từ `cfg.Port` mà không kiểm, `config.Load` không kiểm khóa bắt buộc — hành vi chung cho **mọi** server HTTP của mọi BE (cả `http` công khai, cả `internal_http` của wallet / caro hiện nay). Thêm fail-fast riêng ở admin sẽ lệch wallet / caro (trái "đồng nhất" D-058); sửa đúng gốc là ở thư viện (ví dụ `httpserver` từ chối `port = 0` / `base_path` rỗng, hoặc kiểm cấu hình khi `Load`) rồi các BE nâng tag — ngoài phạm vi M2, xem nhận xét 2. Hệ quả hiện tại an toàn: cổng ngẫu nhiên không publish ra host; `RequireInternalKey` bỏ khóa rỗng nên thiếu `internal` → từ chối mọi lời gọi (đóng, không mở); log `http server listening addr=:0` cho thấy ngay; bước kiểm `wget …:8080/admin/internal/health` ở bước 6 sẽ thất bại nên phát hiện được.
+- **Ảnh hưởng server:** đúng thứ tự D-059 (merge `plexo` → `git pull` → `setup-stack.sh dev` → `infrastructure/*/setup.sh` (không cần) → `docker compose up -d` → merge service), có lệnh kiểm sau deploy, ghi rõ wallet / gift không phụ thuộc, M3 chờ M2 lên dev. Đủ để chủ dự án làm theo. Câu chữ ca lỗi chưa chính xác — nhận xét 1.
+- **Quyền:** `425c941`, `16bdc74`, `f1dc1d1` chỉ đổi code repo của `implementer`; `6d85ec2` đổi `scripts/`, `service/` (`[owners]` của `implementer`), `doc:contracts`, `doc:architecture`, `doc:repositories`, `doc:development`, `doc:deployment`, mục của implementer trong file mốc; `task-phases/README.md` do `charter index` sinh [WF-10a], [GP-4b]. Không chạm `.charter/` [AS-5a].
+- **Kiểm thử local** [WF-3b]: đủ ca DoD của mốc — D2 (build / vet / test / lint ba repo, caro vẫn build theo `go.mod`), D4 phía admin (test API: khóa đúng / thiếu / sai → 200 / 403, 422, biên 100 / 101, gọi qua `clients/admin.LookupUsers`; E2E với admin thật, Postgres / Redis local), D1 với admin / wallet / gift thật (`docker restart` và dừng / bật, có đối chứng bản `v0.1.4` lỗi `57P01`). Ca D1 caro và tầng 2 ghi rõ để M3 / `tester`.
+- **Tài liệu** [DC-1a]: contract admin (*API nội bộ*: đường dẫn, khóa, 1 – 100, 422, 403, schema `User`), `architecture.md` (sơ đồ §1, bảng route + port local §2 / §9, ví dụ §12), `repositories/plexo-admin-service.md`, `development.md` (doc / URL nội bộ 8102; ghi chú Postgres theo D-066, link `operations.md` *Postgres khởi động lại* đúng), `deployment.md` (*Khai báo secret*: khóa nội bộ theo cặp) — khớp code (port, base path, tên khóa, giới hạn, mã lỗi). Tài liệu khuôn mở đổi vẫn phủ nội dung tối thiểu [DC-9c]. Dòng *Cập nhật* khớp dòng cuối *Lịch sử* [DC-4b]. Không có secret [AS-2a].
+
+Kiểm lại (máy local, 2027-01-01):
+
+| Lệnh | Kết quả |
+|---|---|
+| `GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./... && golangci-lint run ./...` trong `src/plexo-admin-service`, `src/plexo-wallet-service`, `src/plexo-gift-service` | ✅ mọi package `ok`, lint `0 issues` cả ba repo |
+| Bản sao tạm admin: test ghi JSON + OpenAPI của `GET /admin/v1/users`, chạy trên nhánh rồi trên `develop` | ✅ body và schema như nhau, chỉ khác tên schema body |
+| `charter index`, `charter check` | ✅ sạch |
+
+Nhận xét không chặn:
+
+1. **Thấp** — file mốc, đoạn dưới bảng *Ảnh hưởng server* ("server nội bộ nghe cổng ngẫu nhiên và mọi lời gọi bị 403"): chưa đúng. Thiếu `internal_http` → server nghe `:0` với `base_path` rỗng, không ai gọi tới được: bên gọi vào `:8080` bị từ chối kết nối (`clients/admin` trả `ErrUnavailable`), không phải 403; 403 chỉ xảy ra khi có `internal_http` mà thiếu `internal`. Đề xuất sửa câu chữ (việc vẫn vậy: bước 2–3 rồi restart admin) để người trực không đi tìm lỗi khóa.
+2. **Thấp, ngoài phạm vi M2** — thiếu kiểm cấu hình bắt buộc của server HTTP (`port`, `base_path`) là lỗ hổng chung của `plexo-common-go/httpserver` cho mọi BE. Đề xuất `orchestrator` chuyển `planner` ghi Backlog: fail-fast khi khởi động (thư viện), các BE nâng tag cùng lượt — không sửa riêng admin.
+3. **Thấp** — commit `425c941` (admin), `16bdc74` (wallet), `f1dc1d1` (gift) thiếu dòng trống giữa tiêu đề và thân, nên git / GitHub coi cả đoạn đầu là tiêu đề (`git log --oneline` in cả đoạn). Vẫn đúng [GP-4a]; nếu muốn lịch sử gọn thì implementer sửa thông điệp (amend + force-push nhánh mốc) trước khi mở PR, hoặc sửa tiêu đề khi merge — `orchestrator` quyết.
+4. **Thông tin** — tên schema OpenAPI của body `GET /admin/v1/users` đổi `ListUsersOutputBody` → `UsersResponse`; không ai sinh code từ tên này, không cần làm gì.
+
+**Kết luận: sạch** — có thể mở PR (`plexo-admin-service`, `plexo-wallet-service`, `plexo-gift-service` vào `develop`; repo `plexo` vào `main`). Merge theo thứ tự *Ảnh hưởng server* (D-059).
+
 ## Lịch sử
 
 <!-- Mỗi lần đổi trạng thái một dòng; dòng Cập nhật ở bảng đầu ghi giống dòng cuối. -->

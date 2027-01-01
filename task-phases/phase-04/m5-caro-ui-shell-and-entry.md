@@ -110,6 +110,27 @@ Nhận xét không chặn:
 
 **Kết luận: chưa sạch** — sửa 1, 2 (và nên sửa 3 – 5 cùng lúc), bổ sung vào *Kiểm thử local* ca sảnh ở `en` và đủ trạng thái huy hiệu mùa, rồi review lại.
 
+**Lần 2 — 2027-01-01** · chỉ phần sửa theo lần 1: `plexo-caro-game-ui` `37c55d5` (7 file), repo `plexo` `a20021e` (file mốc).
+
+- **(1) Huy hiệu mùa** (`SeasonBadge.tsx:80`, `:101-102`): mỗi dòng `truncate`, `max-w-[600px]` → huy hiệu cao cố định, đỉnh y = 442 > đáy thẻ chế độ (420) ở mọi trạng thái. Đo lại 6 trạng thái × `vi` / `en` (đang diễn ra có hạng / chưa xếp hạng; nghỉ giữa mùa có / không có mùa sắp tới; mùa đầu sắp bắt đầu; chưa có lịch — mock `/ranking/seasons` đúng dạng `{items}`): không giao thẻ nào, **không dòng nào bị cắt** (rộng nhất 574 px logic, `en` *From …, Duel games add or remove ranking points.*). Đủ nội dung SPEC-0012 §Sảnh / SPEC-0010 (tên mùa, điểm, hạng, chuỗi, còn bao lâu; nghỉ giữa mùa / chưa có mùa). Chỉ khi tên mùa dài bất thường (thử 40 ký tự) dòng chính mới bị cắt đuôi (*… starts in 2 …*); ngày bắt đầu vẫn còn ở dòng phụ, bấm mở *Xếp hạng* xem đủ; prototype `home.html` cũng `truncate` tiêu đề — chấp nhận được.
+- **(2) Thẻ chế độ** (`LobbyView.tsx:42-43`, `:114-193`): thẻ phụ 360 px, tiêu đề một dòng `text-lg`, mô tả `line-clamp-2`; *Đấu* `line-clamp-3`. Ở `vi` / `en` tiêu đề và mô tả đều nằm gọn trong thẻ, không dòng nào bị cắt (đo hộp chữ; ảnh `en` *Play vs computer* / *Play with friends* vừa 1 dòng, mô tả 2 dòng). Cụm thẻ x 130 – 830 vẫn cân giữa khung như prototype.
+- **(3) `reconnectNow(force)`** (`socket.ts:63`, `GameEntry.tsx:96`): WebSocket giả mở nhưng im → lỗi sau ≈ 10 s → *Thử lại* mở kết nối mới (2 → 3) và vào sảnh. Các chỗ khác không truyền `force` nên hành vi cũ giữ nguyên.
+- **(4) `FullscreenGate.tsx:25-26`:** trước mount phủ nền trơn `z-[9100]` cùng màu màn chắn, `aria-hidden`; sau mount thay bằng màn chắn / không gì — đúng.
+- **(5) Bỏ `token` / `Authorization: Bearer` trong `apiRequest`:** không có lời gọi nào truyền `token` (mọi `apiRequest` ở `ticket`, `session`, `history`, `ranking`, `wallet` chỉ truyền `method` / `timeoutMs`); `send` luôn `credentials: "include"` → cookie phiên đi kèm như trước. Không còn Server Component / server action nào gọi API (`preferences/api.ts` chỉ ghi cookie ngôn ngữ) — khớp `architecture.md` §14 *Không có Server Component gọi API*. Chú thích `middleware.ts:7` đúng hành vi mới.
+- **Quyền / tài liệu:** `37c55d5` chỉ `src/`; `a20021e` chỉ bảng đầu, *Triển khai*, *Kiểm thử local*, *Lịch sử* — mục của `implementer` [WF-10a], [GP-4b]. *Cập nhật* khớp dòng cuối *Lịch sử* [DC-4b]. Thay đổi không ảnh hưởng `architecture.md` / repo doc. *Kiểm thử local* đã bổ sung ca sảnh `en` và đủ trạng thái huy hiệu mùa [WF-3b].
+
+Kiểm lại (máy local, 2027-01-01):
+
+| Lệnh / ca | Kết quả |
+|---|---|
+| `pnpm install --frozen-lockfile && pnpm format:check && pnpm typecheck && pnpm lint && pnpm build` | ✅ |
+| `pnpm dev` + Playwright: sảnh 1280 × 720, 6 trạng thái huy hiệu × `vi` / `en` — giao nhau, chữ tràn / cắt | ✅ 12/12 không giao, không tràn, không cắt |
+| Tên mùa 40 ký tự (`en` sắp bắt đầu, `vi` đang diễn ra hạng #1.234) | ✅ không đè; `en` dòng chính cắt đuôi, dòng phụ đủ ngày |
+| WebSocket mở nhưng không gửi `session.ready` → *Thử lại* | ✅ kết nối mới, vào sảnh |
+| `charter index`, `charter check` | ✅ sạch |
+
+**Kết luận: sạch** — 5 ý của lần 1 đã xử lý; có thể mở PR (`plexo-caro-game-ui` vào `develop`, repo `plexo` vào `main`). PR ghi *Ảnh hưởng server* như mục *Triển khai* (D-059); kiểm thiết bị thật ở tầng 2.
+
 ## Lịch sử
 
 | Ngày | Nguồn | Thay đổi |
